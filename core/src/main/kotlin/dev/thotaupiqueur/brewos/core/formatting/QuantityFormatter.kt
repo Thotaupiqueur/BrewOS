@@ -12,6 +12,7 @@ import dev.thotaupiqueur.brewos.core.units.PressureUnit
 import dev.thotaupiqueur.brewos.core.units.Temperature
 import dev.thotaupiqueur.brewos.core.units.TemperatureUnit
 import dev.thotaupiqueur.brewos.core.units.UnitPreferences
+import dev.thotaupiqueur.brewos.core.units.ValueRange
 import dev.thotaupiqueur.brewos.core.units.Volume
 import dev.thotaupiqueur.brewos.core.units.VolumeUnit
 import java.math.BigDecimal
@@ -44,6 +45,29 @@ class QuantityFormatter(val preferences: UnitPreferences = UnitPreferences.METRI
         val decimals = unsigned.substringAfter('.', "").trimEnd('0').padEnd(minDecimals, '0')
         return if (decimals.isEmpty()) sign + integer else "$sign$integer,$decimals"
     }
+
+    /**
+     * "a à b", or the single bound as "≥ a" or "≤ b": a bound is never shown as an actual value.
+     * Throws [IllegalArgumentException] on an invalid range.
+     */
+    fun range(range: ValueRange, format: (Double) -> String): String {
+        require(range.isValid) { "Invalid range: $range" }
+        val low = range.min
+        val high = range.max
+        return when {
+            low != null && high != null -> if (low == high) format(low) else "${format(low)} à ${format(high)}"
+            low != null -> "≥ ${format(low)}"
+            else -> "≤ ${format(checkNotNull(high))}"
+        }
+    }
+
+    /** A range of plain numbers followed once by [unit]. */
+    fun numberRange(range: ValueRange, unit: String, maxDecimals: Int = 2): String =
+        withUnit(range(range) { number(it, maxDecimals = maxDecimals) }, unit)
+
+    /** A single plain number followed by [unit]. */
+    fun measure(value: Double, unit: String, maxDecimals: Int = 2): String =
+        withUnit(number(value, maxDecimals = maxDecimals), unit)
 
     fun percent(value: Double): String = withUnit(number(value, 1, 1), "%")
 
