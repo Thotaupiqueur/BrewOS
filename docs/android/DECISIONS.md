@@ -284,3 +284,12 @@ Pages consultées le 2026-11-28 ; les références sont aussi dans `BrewingRefer
 - Les nouveaux écrans ont leurs textes français dans le code Kotlin, non dans `strings.xml` : **écart** avec la convention des écrans précédents, à reprendre si une traduction est envisagée.
 - Saisie en unités de base ; les résultats suivent les préférences, mais les écrans de brassin affichent les mesures en unités de base.
 
+## Icône et démarrage
+
+### A-036 · Icône adaptative et écran de démarrage (2026-11-28) · validé
+- Icône : chope de bière ambrée à anse cuivrée sur fond brun cuivré, en vecteurs, avec une couche monochrome dédiée pour les icônes à thème.
+- `androidx.core:core-splashscreen` 1.2.0. L'écran de démarrage reste affiché pendant le chargement du profil, qui contient l'apparence choisie ; il se ferme aussi si ce chargement échoue, pour laisser accès à « Réessayer ».
+- Fond de démarrage identique en clair et en sombre.
+- Les dix anciennes icônes `ic_launcher*.webp` des dossiers `mipmap-*dpi` sont supprimées avec l'accord de l'utilisateur : avec `minSdk` 26, l'icône adaptative de `mipmap-anydpi-v26` les remplace.
+- Validé par l'utilisateur le 2026-11-28.
+

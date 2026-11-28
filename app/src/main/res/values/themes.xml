@@ -1,4 +1,11 @@
 <resources>
     <!-- Window theme only: the interface is themed in Compose. -->
     <style name="Theme.BrewOS" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!-- Launch only: MainActivity switches to Theme.BrewOS when it installs the splash screen. -->
+    <style name="Theme.BrewOS.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.BrewOS</item>
+    </style>
 </resources>
