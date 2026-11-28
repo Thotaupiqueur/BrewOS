@@ -39,6 +39,7 @@ class ProfilePersistenceTest {
         val reloaded = withStorage { it.userProfiles.loadOrCreate() }
 
         assertEquals(UserProfile.DEFAULT_NAME, created.displayName)
+        assertEquals(true, created.setupPending)
         assertEquals(created, reloaded)
     }
 
@@ -59,6 +60,8 @@ class ProfilePersistenceTest {
                 avatar = Avatar(byteArrayOf(-1, -40, -1)),
                 units = UnitPreferences(volume = VolumeUnit.GALLONS_US, gravity = GravityUnit.PLATO),
                 appearance = AppearancePreference.DARK,
+                breweryName = "Brasserie du Port",
+                setupPending = false,
             )
             storage.userProfiles.save(profile)
             profile

@@ -33,6 +33,7 @@ import dev.thotaupiqueur.brewos.domain.water.WaterProfile
 import java.time.Instant
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -85,6 +86,7 @@ internal object BackupFixtures {
         profile = UserProfile(
             "Brasseuse", now, Avatar(byteArrayOf(1, 2, 3, -1)),
             UnitPreferences(temperature = TemperatureUnit.FAHRENHEIT), AppearancePreference.DARK,
+            breweryName = "Brasserie d'essai",
         ),
         recipes = listOf(recipe),
         brewing = BrewingData(
@@ -123,7 +125,33 @@ class BackupCodecTest {
 
     @Test
     fun aNewerVersionIsNamedAsSuch() {
-        assertTrue(refused(text.replace("\"version\": 1", "\"version\": 2")).contains("plus récente"))
+        assertTrue(refused(text.replace("\"version\": 2", "\"version\": 3")).contains("plus récente"))
+    }
+
+    private fun String.withVersion(from: Int, to: Int) = replace("\"version\": $from", "\"version\": $to")
+
+    /** A version 1 file is a version 2 file without the brewery name. */
+    private fun versionOne() = text.withVersion(2, 1).replace(Regex(""",\s*"breweryName": "[^"]*""" + "\""), "")
+
+    @Test
+    fun aVersionOneBackupIsStillReadWithoutABreweryName() {
+        val old = versionOne()
+        assertFalse(old.contains("breweryName"))
+
+        assertEquals(data.copy(profile = data.profile?.copy(breweryName = "")), BackupCodec.decode(old))
+    }
+
+    @Test
+    fun theBreweryNameMustMatchTheVersion() {
+        refused(text.withVersion(2, 1))
+        refused(versionOne().withVersion(1, 2))
+    }
+
+    @Test
+    fun aRestoredProfileNeverAsksForTheFirstLaunchSetupAgain() {
+        val pending = data.copy(profile = data.profile?.copy(setupPending = true))
+
+        assertEquals(false, BackupCodec.decode(BackupCodec.encode(pending)).profile?.setupPending)
     }
 
     @Test

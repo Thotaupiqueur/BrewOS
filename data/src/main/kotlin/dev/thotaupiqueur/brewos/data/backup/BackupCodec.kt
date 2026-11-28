@@ -33,6 +33,8 @@ internal data class ProfileDocument(
     val colorUnit: String,
     val pressureUnit: String,
     val appearance: String,
+    /** Added by version 2: absent from a version 1 file. */
+    val breweryName: String? = null,
 )
 
 /** No section has a default value: a file without one of them is refused. */
@@ -53,7 +55,10 @@ internal data class BackupDocument(
 /** The BrewOS backup file: strict on reading, so that a restore never loses data silently. */
 internal object BackupCodec {
     const val FORMAT = "brewos-backup"
-    const val VERSION = 1
+    const val VERSION = 2
+
+    /** The first version with the brewery name. Older files are still read. */
+    private const val BREWERY_NAME_VERSION = 2
 
     private val json = Json {
         prettyPrint = true
@@ -86,8 +91,15 @@ internal object BackupCodec {
         if (version > VERSION) {
             throw BackupException("Sauvegarde créée par une version plus récente de BrewOS (format $version).")
         }
-        if (version != VERSION) throw BackupException("Version de sauvegarde inconnue : $version.")
-        val data = toDomain(json.decodeFromString<BackupDocument>(text))
+        if (version < 1) throw BackupException("Version de sauvegarde inconnue : $version.")
+        val document = json.decodeFromString<BackupDocument>(text)
+        document.profile?.let { profile ->
+            // Each version has an exact shape: nothing is added or ignored silently.
+            require((profile.breweryName != null) == (version >= BREWERY_NAME_VERSION)) {
+                "The brewery name does not match the backup version."
+            }
+        }
+        val data = toDomain(document)
         checkIdentifiers(data)
         data
     } catch (error: SerializationException) {
@@ -134,7 +146,7 @@ internal object BackupCodec {
             displayName, createdAt.toString(),
             avatar?.let { Base64.getEncoder().encodeToString(it.toByteArray()) },
             units.volume.name, units.mass.name, units.temperature.name, units.gravity.name,
-            units.color.name, units.pressure.name, appearance.name,
+            units.color.name, units.pressure.name, appearance.name, breweryName,
         )
     }
 
@@ -147,6 +159,9 @@ internal object BackupCodec {
                 enumValueOf(gravityUnit), enumValueOf(colorUnit), enumValueOf(pressureUnit),
             ),
             enumValueOf(appearance),
+            breweryName = breweryName.orEmpty(),
+            // A profile that was backed up has been used: the first launch setup is not shown again.
+            setupPending = false,
         )
     }
 }

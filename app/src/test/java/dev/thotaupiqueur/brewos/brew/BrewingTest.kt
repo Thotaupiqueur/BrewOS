@@ -3,7 +3,6 @@ package dev.thotaupiqueur.brewos.brew
 import dev.thotaupiqueur.brewos.domain.backup.BackupData
 import dev.thotaupiqueur.brewos.domain.backup.BackupException
 import dev.thotaupiqueur.brewos.domain.backup.BackupRepository
-import dev.thotaupiqueur.brewos.domain.brew.BrewRepository
 import dev.thotaupiqueur.brewos.domain.brew.BrewSession
 import dev.thotaupiqueur.brewos.domain.brew.BrewingData
 import dev.thotaupiqueur.brewos.domain.equipment.EquipmentProfile
@@ -17,7 +16,6 @@ import java.io.IOException
 import java.time.Instant
 import java.time.LocalDate
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -30,43 +28,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 private val now: Instant = Instant.parse("2026-11-28T10:00:00Z")
-
-private class FakeBrewRepository : BrewRepository {
-    var data = BrewingData()
-    var failOnLoad = false
-    var failOnWrite = false
-    var writeDelayMillis = 0L
-
-    override suspend fun load(): BrewingData {
-        if (failOnLoad) throw IOException("lecture impossible")
-        return data
-    }
-
-    private suspend fun write(change: BrewingData.() -> BrewingData) {
-        delay(writeDelayMillis)
-        if (failOnWrite) throw IOException("écriture impossible")
-        data = data.change()
-    }
-
-    override suspend fun saveEquipment(equipment: EquipmentProfile) =
-        write { copy(equipment = this.equipment.filterNot { it.id == equipment.id } + equipment) }
-
-    override suspend fun deleteEquipment(id: String) = write { copy(equipment = equipment.filterNot { it.id == id }) }
-
-    override suspend fun saveWaterProfile(profile: WaterProfile) =
-        write { copy(waterProfiles = waterProfiles.filterNot { it.id == profile.id } + profile) }
-
-    override suspend fun deleteWaterProfile(id: String) =
-        write { copy(waterProfiles = waterProfiles.filterNot { it.id == id }) }
-
-    override suspend fun saveRecipeSettings(settings: RecipeBrewSettings) =
-        write { copy(recipeSettings = recipeSettings.filterNot { it.recipeId == settings.recipeId } + settings) }
-
-    override suspend fun saveSession(session: BrewSession) =
-        write { copy(sessions = sessions.filterNot { it.id == session.id } + session) }
-
-    override suspend fun deleteSession(id: String) = write { copy(sessions = sessions.filterNot { it.id == id }) }
-}
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class BrewingStoreTest {

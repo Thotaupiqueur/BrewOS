@@ -293,3 +293,24 @@ Pages consultées le 2026-11-28 ; les références sont aussi dans `BrewingRefer
 - Les dix anciennes icônes `ic_launcher*.webp` des dossiers `mipmap-*dpi` sont supprimées avec l'accord de l'utilisateur : avec `minSdk` 26, l'icône adaptative de `mipmap-anydpi-v26` les remplace.
 - Validé par l'utilisateur le 2026-11-28.
 
+## Configuration au premier lancement
+
+La demande de l'utilisateur fixe le périmètre : accueil local, nom et brasserie, photo facultative, unités, recherche d'eau Hub'Eau facultative, premier matériel, le tout passable puis modifiable dans les réglages, sans authentification externe. Les choix ci-dessous ont été faits pendant le travail.
+
+L'utilisateur a validé A-037 et A-038 le 2026-11-28. La liste de ce qui n'est pas vérifié (`COMMANDS.md`) reste inchangée.
+
+### A-037 · Assistant de premier lancement (2026-11-28) · validé
+- **Étapes :** accueil, puis profil, unités, eau, matériel (quatre étapes numérotées) et récapitulatif. L'accueil permet de tout passer ; chaque étape se passe séparément. « Passer cette étape » abandonne ce qui a été saisi sur cette étape seulement.
+- **Quand :** uniquement pour un profil créé par cette version (`setupPending`). Un profil existant, mis à niveau depuis le schéma 3, ne voit pas l'assistant. Une fois terminé ou passé, il ne réapparaît pas, et aucun écran ne permet de le relancer.
+- **Écriture :** rien n'est enregistré avant « Terminer ». L'eau et le matériel sont écrits d'abord, le profil en dernier : tant qu'il ne l'est pas, l'assistant reste ouvert. Si l'utilisateur abandonne après un échec, ce que la tentative avait écrit est supprimé.
+- **Limite :** l'eau, le matériel et le profil ne sont pas écrits dans une même transaction. Le brouillon survit à la rotation, **pas à la fermeture du processus** (comme A-026). Si le processus est fermé entre ces écritures, une eau ou un matériel peut rester alors que l'assistant revient.
+- **Nom :** laissé vide, le profil garde « Brasseur ». Le nom de brasserie est facultatif, 60 points de code au maximum (**limite choisie, sans référence**).
+- **Matériel :** tous les champs vides ne créent aucun matériel. Sinon le nom est obligatoire ; aucune valeur par défaut (A-030). L'assistant ne rattache ni le matériel ni l'eau à une recette.
+- **Eau :** seule la recherche Hub'Eau (A-032) est proposée ; la saisie manuelle et la copie depuis le catalogue restent dans « Eaux ».
+- **Réglages :** nouvelle section « Brasserie » avec les écrans existants « Matériel » et « Eaux », aussi accessibles depuis l'onglet Brassage. Le nom de brasserie se modifie dans l'écran Profil et s'affiche sous le nom dans les réglages. L'apparence n'est pas dans l'assistant.
+- Les textes de l'assistant sont dans `strings.xml` ; les champs repris du matériel et de la recherche d'eau gardent leurs textes en Kotlin (écart d'A-035).
+
+### A-038 · Base v4 et sauvegarde version 2 (2026-11-28) · validé · complète A-017 et A-035
+- Schéma **v4** (`AutoMigration(3, 4)`) : `brewery_name` (défaut vide) et `setup_pending` (défaut 0, pour les profils existants) dans `user_profile`.
+- Sauvegarde `brewos-backup` **version 2** : ajoute `breweryName` au profil. La version 1 reste lue ; chaque version a une forme exacte. Une version antérieure de l'application refuse un fichier version 2.
+- `setupPending` n'est pas sauvegardé : un profil restauré ne redemande pas la configuration.

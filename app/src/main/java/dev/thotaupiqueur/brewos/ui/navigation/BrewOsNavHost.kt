@@ -121,6 +121,8 @@ private fun NavGraphBuilder.settingsDestinations(
             onOpenProfile = dropUnlessResumed { navController.open(Routes.PROFILE) },
             onOpenUnits = dropUnlessResumed { navController.open(Routes.UNITS) },
             onOpenAppearance = dropUnlessResumed { navController.open(Routes.APPEARANCE) },
+            onOpenEquipment = dropUnlessResumed { navController.open(Routes.EQUIPMENT_LIST) },
+            onOpenWater = dropUnlessResumed { navController.open(Routes.WATER_LIST) },
             onOpenBackup = dropUnlessResumed { navController.open(Routes.BACKUP) },
         )
     }

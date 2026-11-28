@@ -30,7 +30,13 @@ import kotlinx.coroutines.runBlocking
  * The real screens, storage and bundled catalogue, in a database and a folder of their own. Only the
  * network is replaced.
  */
-class AppUnderTest(private val composeRule: ComposeContentTestRule, name: String) {
+class AppUnderTest(
+    private val composeRule: ComposeContentTestRule,
+    name: String,
+    /** Starts on the first launch setup. Otherwise the setup is already done. */
+    private val firstLaunch: Boolean = false,
+    private val water: WaterQualitySource = UnavailableWater,
+) {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val database = "$name.db"
     private val catalogDirectory = File(context.cacheDir, "$name-catalog")
@@ -51,24 +57,22 @@ class AppUnderTest(private val composeRule: ComposeContentTestRule, name: String
                 throw IOException("réseau coupé pour le test")
             },
         )
+        if (!firstLaunch) {
+            runBlocking {
+                storage.userProfiles.save(storage.userProfiles.loadOrCreate().copy(setupPending = false))
+            }
+        }
         val profileStore = ProfileStore(storage.userProfiles, scope)
         val recipeStore = RecipeStore(storage.recipes, scope)
         val catalogStore = CatalogStore(catalog, scope)
         val brewingStore = BrewingStore(storage.brewing, scope)
-        val water = object : WaterQualitySource {
-            override fun searchSectors(query: String): List<WaterSector> =
-                throw WaterSourceException("réseau coupé pour le test")
-
-            override fun fetchProfile(sector: WaterSector, consultedOn: LocalDate, id: String): WaterImport =
-                throw WaterSourceException("réseau coupé pour le test")
-        }
         val brewing = BrewingServices(brewingStore, water, storage.backups) {
             profileStore.reload()
             recipeStore.reload()
             brewingStore.reload()
         }
         composeRule.setContent { BrewOsApp(profileStore, recipeStore, catalogStore, brewing) }
-        waitForText("Yuzu Haze")
+        waitForText(if (firstLaunch) "Préparez votre profil de brassage" else "Yuzu Haze")
     }
 
     fun stop() {
@@ -91,4 +95,12 @@ class AppUnderTest(private val composeRule: ComposeContentTestRule, name: String
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L
     }
+}
+
+private object UnavailableWater : WaterQualitySource {
+    override fun searchSectors(query: String): List<WaterSector> =
+        throw WaterSourceException("réseau coupé pour le test")
+
+    override fun fetchProfile(sector: WaterSector, consultedOn: LocalDate, id: String): WaterImport =
+        throw WaterSourceException("réseau coupé pour le test")
 }

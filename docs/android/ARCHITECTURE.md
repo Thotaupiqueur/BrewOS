@@ -1,6 +1,6 @@
 # BrewOS Android : architecture
 
-Dernière mise à jour : brassage complet (après la Phase 4).
+Dernière mise à jour : configuration au premier lancement (A-037, A-038).
 
 ## État
 
@@ -56,7 +56,8 @@ La lecture renvoie un catalogue valide ou lève `CatalogException` (`ResourceMis
 - `ProfileStore` expose un `StateFlow` : chargement, échec, ou profil. Une modification est enregistrée avant d'être publiée ; les écritures se font une à une, chacune appliquée au dernier profil.
 - Room reste interne à `:data`. Le schéma est exporté dans `data/schemas/` : un schéma publié ne se modifie plus (nouvelle version, migration et test).
 - La base et les fichiers locaux sont exclus de la sauvegarde et du transfert Android (A-022).
-- Schéma courant : v3 (A-034). Migrations 1 → 2 et 2 → 3 testées.
+- Schéma courant : v4 (A-038). Migrations 1 → 2, 2 → 3 et 3 → 4 testées.
+- Premier lancement (A-037) : tant que `setupPending` est vrai, `BrewOsApp` affiche `ui/setup` à la place de la navigation. `SetupViewModel` garde le brouillon, puis écrit par `BrewingStore` et en dernier par `ProfileStore`.
 - `AppContainer` (`BrewOsApplication.kt`) assemble les dépendances à la main.
 - Une seule Activity, Navigation Compose. Une destination n'existe que si la fonctionnalité est utilisable.
 

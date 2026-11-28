@@ -65,6 +65,17 @@ class SettingsFlowTest {
     }
 
     @Test
+    fun theBreweryNameCanBeAddedLater() {
+        composeRule.onNodeWithText("Brasseur").performClick()
+        composeRule.onNodeWithText("Nom de la brasserie (facultatif)").performTextReplacement("Brasserie du Port")
+        composeRule.onNodeWithText("Enregistrer").performClick()
+
+        app.waitForText("Profil et réglages")
+        composeRule.onNodeWithText("Brasserie du Port").assertIsDisplayed()
+        assertEquals("Brasserie du Port", app.storedProfile().breweryName)
+    }
+
+    @Test
     fun editingTheNameSavesAndGoesBackToTheSettings() {
         composeRule.onNodeWithText("Brasseur").performClick()
         composeRule.onNodeWithText("Enregistrer").assertIsNotEnabled()

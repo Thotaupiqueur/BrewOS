@@ -156,3 +156,24 @@ Après un changement de schéma Room, le premier `connectedDebugAndroidTest` peu
 
 L'APK release n'est pas couvert par les tests instrumentés : refaire le contrôle après tout changement des documents JSON (R8).
 
+## Résultats après la configuration au premier lancement (2026-11-28)
+
+| Vérification | Résultat |
+| --- | --- |
+| Avant le commit de l'icône et du démarrage (A-036) : vérification complète | Réussie, 419 tests locaux et 44 sur appareil ; APK release lancé, icône vue dans la fiche système |
+| Vérification complète avec `clean` et `--rerun-tasks` | Réussie |
+| Tests `:core` | 135 sur 135 |
+| Tests `:domain` | 68 sur 68 |
+| Tests locaux `:data` | 112 sur 112 |
+| Tests locaux `:app` | 131 sur 131 |
+| Tests instrumentés `:data`, émulateur API 37 | 18 sur 18 |
+| Tests instrumentés `:app`, émulateur API 37 | 31 sur 31 |
+| Lint `:core`, `:domain`, `:data` | Aucun problème |
+| Lint `:app` | 0 erreur, 5 avertissements (versions disponibles et dossier `mipmap-anydpi-v26`) |
+| APK release, mise à niveau depuis l'APK release d'A-036 | Pas d'assistant ; nom et préférence °F conservés |
+| APK release, première installation | Assistant complet avec photo, recherche Hub'Eau réelle (INSEE 35238) et matériel ; conservé après arrêt forcé |
+| APK release, export, effacement, assistant passé, restauration | Fichier version 2 ; nom de brasserie et eau retrouvés après arrêt forcé |
+
+Le parcours sur l'APK release a révélé un chevauchement de textes au récapitulatif avec un nom d'eau long, qu'aucun test ne détectait : corrigé et revu sur le même écran. Une faute d'accord (« Aucun » pour la photo et l'eau) a ensuite été corrigée.
+
+**Non vérifié :** API 26 à 36 ; téléphone physique ; TalkBack, grandes polices, paysage et rotation pendant l'assistant ; thème sombre sur l'assistant ; fermeture du processus par le système pendant l'assistant ; écrans d'échec d'enregistrement de l'assistant (logique couverte par les tests locaux) ; restauration d'une sauvegarde version 1 sur appareil (couverte par les tests locaux).

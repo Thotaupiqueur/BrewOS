@@ -25,6 +25,8 @@ fun SettingsScreen(
     onOpenProfile: () -> Unit,
     onOpenUnits: () -> Unit,
     onOpenAppearance: () -> Unit,
+    onOpenEquipment: () -> Unit,
+    onOpenWater: () -> Unit,
     onOpenBackup: () -> Unit,
 ) {
     SettingsScaffold(
@@ -34,7 +36,9 @@ fun SettingsScreen(
     ) {
         ListItem(
             headlineContent = { Text(profile.displayName, style = MaterialTheme.typography.titleMedium) },
-            supportingContent = { Text(stringResource(R.string.local_profile)) },
+            supportingContent = {
+                Text(profile.breweryName.ifEmpty { stringResource(R.string.local_profile) })
+            },
             leadingContent = { AvatarView(profile.avatar, profile.displayName, size = 56.dp) },
             modifier = Modifier.clickable(
                 onClickLabel = stringResource(R.string.edit_profile),
@@ -42,6 +46,10 @@ fun SettingsScreen(
                 onClick = onOpenProfile,
             ),
         )
+        HorizontalDivider()
+        SectionHeader(stringResource(R.string.brewing_setup_section))
+        NavigationRow(stringResource(R.string.equipment_title), onOpenEquipment)
+        NavigationRow(stringResource(R.string.water_title), onOpenWater)
         HorizontalDivider()
         SectionHeader(stringResource(R.string.display_section))
         NavigationRow(stringResource(R.string.units_title), onOpenUnits)

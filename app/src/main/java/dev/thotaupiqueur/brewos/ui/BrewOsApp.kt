@@ -18,6 +18,7 @@ import dev.thotaupiqueur.brewos.profile.ProfileState
 import dev.thotaupiqueur.brewos.profile.ProfileStore
 import dev.thotaupiqueur.brewos.recipes.RecipeStore
 import dev.thotaupiqueur.brewos.ui.navigation.BrewOsNavHost
+import dev.thotaupiqueur.brewos.ui.setup.SetupFlow
 import dev.thotaupiqueur.brewos.ui.theme.BrewOsTheme
 import dev.thotaupiqueur.brewos.ui.theme.isDark
 
@@ -38,7 +39,11 @@ fun BrewOsApp(
             when (val current = state) {
                 ProfileState.Loading -> LaunchScreen()
                 ProfileState.LoadFailed -> LaunchScreen(onRetry = { profileStore.load() })
-                is ProfileState.Ready -> BrewOsNavHost(profileStore, current, recipeStore, catalogStore, brewing)
+                is ProfileState.Ready -> if (current.profile.setupPending) {
+                    SetupFlow(profileStore, brewing)
+                } else {
+                    BrewOsNavHost(profileStore, current, recipeStore, catalogStore, brewing)
+                }
             }
         }
     }

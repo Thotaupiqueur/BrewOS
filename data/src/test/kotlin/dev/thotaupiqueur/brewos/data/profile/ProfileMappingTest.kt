@@ -30,6 +30,8 @@ class ProfileMappingTest {
             pressure = PressureUnit.PSI,
         ),
         appearance = AppearancePreference.DARK,
+        breweryName = "Brasserie du Port",
+        setupPending = true,
     )
 
     @Test
@@ -82,6 +84,8 @@ class ProfileMappingTest {
             colorUnit = entity.colorUnit,
             pressureUnit = entity.pressureUnit,
             appearance = entity.appearance,
+            breweryName = entity.breweryName,
+            setupPending = entity.setupPending,
         )
 
         assertThrows(IllegalArgumentException::class.java) { unknown.toDomain() }

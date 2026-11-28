@@ -3,8 +3,10 @@ package dev.thotaupiqueur.brewos.domain.profile
 import dev.thotaupiqueur.brewos.core.units.UnitPreferences
 import java.time.Instant
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class UserProfileTest {
@@ -18,6 +20,15 @@ class UserProfileTest {
         assertNull(profile.avatar)
         assertEquals(UnitPreferences.METRIC, profile.units)
         assertEquals(AppearancePreference.SYSTEM, profile.appearance)
+        assertEquals("", profile.breweryName)
+    }
+
+    @Test
+    fun onlyANewlyCreatedProfileStillWaitsForTheFirstLaunchSetup() {
+        val now = Instant.ofEpochMilli(1_800_000_000_000)
+
+        assertTrue(UserProfile.default(now).setupPending)
+        assertFalse(UserProfile("Thomas", now).setupPending)
     }
 
     @Test

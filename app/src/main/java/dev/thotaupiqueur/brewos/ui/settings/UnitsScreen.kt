@@ -44,42 +44,7 @@ fun UnitsScreen(
     ) {
         SupportingText(stringResource(R.string.units_footer))
 
-        UnitGroup(
-            title = R.string.unit_volume,
-            options = listOf(VolumeUnit.LITERS to R.string.liters, VolumeUnit.GALLONS_US to R.string.gallons_us),
-            selected = units.volume,
-        ) { choice -> onUnitsChange { it.copy(volume = choice) } }
-        UnitGroup(
-            title = R.string.unit_mass,
-            options = listOf(MassUnit.METRIC to R.string.grams_kilograms, MassUnit.POUNDS to R.string.pounds),
-            selected = units.mass,
-        ) { choice -> onUnitsChange { it.copy(mass = choice) } }
-        UnitGroup(
-            title = R.string.unit_temperature,
-            options = listOf(
-                TemperatureUnit.CELSIUS to R.string.celsius,
-                TemperatureUnit.FAHRENHEIT to R.string.fahrenheit,
-            ),
-            selected = units.temperature,
-        ) { choice -> onUnitsChange { it.copy(temperature = choice) } }
-        UnitGroup(
-            title = R.string.unit_gravity,
-            options = listOf(
-                GravityUnit.SPECIFIC_GRAVITY to R.string.specific_gravity,
-                GravityUnit.PLATO to R.string.plato,
-            ),
-            selected = units.gravity,
-        ) { choice -> onUnitsChange { it.copy(gravity = choice) } }
-        UnitGroup(
-            title = R.string.unit_color,
-            options = listOf(ColorUnit.EBC to R.string.ebc, ColorUnit.SRM to R.string.srm),
-            selected = units.color,
-        ) { choice -> onUnitsChange { it.copy(color = choice) } }
-        UnitGroup(
-            title = R.string.unit_pressure,
-            options = listOf(PressureUnit.BAR to R.string.bar, PressureUnit.PSI to R.string.psi),
-            selected = units.pressure,
-        ) { choice -> onUnitsChange { it.copy(pressure = choice) } }
+        UnitChoices(units, onUnitsChange)
 
         HorizontalDivider(Modifier.padding(top = Spacing.s))
         SectionHeader(stringResource(R.string.preview_section))
@@ -96,6 +61,50 @@ fun UnitsScreen(
             Text(stringResource(R.string.reset_metric))
         }
     }
+}
+
+/** One group of choices per quantity. [onUnitsChange] receives a change, as in [UnitsScreen]. */
+@Composable
+internal fun UnitChoices(
+    units: UnitPreferences,
+    onUnitsChange: ((UnitPreferences) -> UnitPreferences) -> Unit,
+) {
+    UnitGroup(
+        title = R.string.unit_volume,
+        options = listOf(VolumeUnit.LITERS to R.string.liters, VolumeUnit.GALLONS_US to R.string.gallons_us),
+        selected = units.volume,
+    ) { choice -> onUnitsChange { it.copy(volume = choice) } }
+    UnitGroup(
+        title = R.string.unit_mass,
+        options = listOf(MassUnit.METRIC to R.string.grams_kilograms, MassUnit.POUNDS to R.string.pounds),
+        selected = units.mass,
+    ) { choice -> onUnitsChange { it.copy(mass = choice) } }
+    UnitGroup(
+        title = R.string.unit_temperature,
+        options = listOf(
+            TemperatureUnit.CELSIUS to R.string.celsius,
+            TemperatureUnit.FAHRENHEIT to R.string.fahrenheit,
+        ),
+        selected = units.temperature,
+    ) { choice -> onUnitsChange { it.copy(temperature = choice) } }
+    UnitGroup(
+        title = R.string.unit_gravity,
+        options = listOf(
+            GravityUnit.SPECIFIC_GRAVITY to R.string.specific_gravity,
+            GravityUnit.PLATO to R.string.plato,
+        ),
+        selected = units.gravity,
+    ) { choice -> onUnitsChange { it.copy(gravity = choice) } }
+    UnitGroup(
+        title = R.string.unit_color,
+        options = listOf(ColorUnit.EBC to R.string.ebc, ColorUnit.SRM to R.string.srm),
+        selected = units.color,
+    ) { choice -> onUnitsChange { it.copy(color = choice) } }
+    UnitGroup(
+        title = R.string.unit_pressure,
+        options = listOf(PressureUnit.BAR to R.string.bar, PressureUnit.PSI to R.string.psi),
+        selected = units.pressure,
+    ) { choice -> onUnitsChange { it.copy(pressure = choice) } }
 }
 
 @Composable

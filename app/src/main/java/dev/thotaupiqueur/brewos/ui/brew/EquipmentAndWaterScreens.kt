@@ -68,39 +68,7 @@ fun EquipmentEditorScreen(
     val errors = draft.errors()
     ScreenScaffold("Matériel", onBack, errorMessage = errorMessage, onDismissError = onDismissError) {
         ScrollingColumn {
-            FormField("Nom du matériel", draft.name, { onChange(draft.copy(name = it)) })
-            SelectField(
-                label = "Technique",
-                options = listOf<Pair<BrewTechnique?, String>>(null to "Non précisée") +
-                    BrewTechnique.entries.map { it to it.label },
-                selected = draft.technique,
-                onSelect = { onChange(draft.copy(technique = it)) },
-            )
-            SupportingText(
-                "Aucune valeur par défaut. Une valeur sans source est enregistrée mais n'entre dans aucun " +
-                    "calcul. Indiquez comment vous l'avez obtenue : mesure et date, notice, ouvrage.",
-            )
-            EquipmentField.entries.forEach { field ->
-                val entry = draft.entry(field)
-                SectionHeader(field.label)
-                FormField(
-                    "${field.label} (${field.unit})", entry.value,
-                    { text -> onChange(draft.withValue(field) { it.copy(value = text) }) },
-                    keyboardType = KeyboardType.Decimal,
-                )
-                if (entry.value.isNotBlank()) {
-                    FormField(
-                        "Source : ${field.label}", entry.citation,
-                        { text -> onChange(draft.withValue(field) { it.copy(citation = text) }) },
-                    )
-                    SelectField(
-                        label = "Nature de la source",
-                        options = Reliability.entries.map { it to it.sourceLabel },
-                        selected = entry.reliability,
-                        onSelect = { choice -> onChange(draft.withValue(field) { it.copy(reliability = choice) }) },
-                    )
-                }
-            }
+            EquipmentFields(draft, onChange)
             Problems(errors)
             PrimaryAction("Enregistrer le matériel", enabled = errors.isEmpty(), onClick = onSave)
             if (!isNew) SecondaryAction("Supprimer ce matériel") { confirmDeletion = true }
@@ -118,6 +86,44 @@ fun EquipmentEditorScreen(
             },
             onDismiss = { confirmDeletion = false },
         )
+    }
+}
+
+/** The fields of an equipment profile. No value is filled in beforehand. */
+@Composable
+internal fun EquipmentFields(draft: EquipmentDraft, onChange: (EquipmentDraft) -> Unit) {
+    FormField("Nom du matériel", draft.name, { onChange(draft.copy(name = it)) })
+    SelectField(
+        label = "Technique",
+        options = listOf<Pair<BrewTechnique?, String>>(null to "Non précisée") +
+            BrewTechnique.entries.map { it to it.label },
+        selected = draft.technique,
+        onSelect = { onChange(draft.copy(technique = it)) },
+    )
+    SupportingText(
+        "Aucune valeur par défaut. Une valeur sans source est enregistrée mais n'entre dans aucun " +
+            "calcul. Indiquez comment vous l'avez obtenue : mesure et date, notice, ouvrage.",
+    )
+    EquipmentField.entries.forEach { field ->
+        val entry = draft.entry(field)
+        SectionHeader(field.label)
+        FormField(
+            "${field.label} (${field.unit})", entry.value,
+            { text -> onChange(draft.withValue(field) { it.copy(value = text) }) },
+            keyboardType = KeyboardType.Decimal,
+        )
+        if (entry.value.isNotBlank()) {
+            FormField(
+                "Source : ${field.label}", entry.citation,
+                { text -> onChange(draft.withValue(field) { it.copy(citation = text) }) },
+            )
+            SelectField(
+                label = "Nature de la source",
+                options = Reliability.entries.map { it to it.sourceLabel },
+                selected = entry.reliability,
+                onSelect = { choice -> onChange(draft.withValue(field) { it.copy(reliability = choice) }) },
+            )
+        }
     }
 }
 
@@ -224,6 +230,7 @@ fun WaterSearchScreen(
     onSave: (WaterProfile) -> Unit,
     onClosePreview: () -> Unit,
     onBack: () -> Unit,
+    saveLabel: String = "Enregistrer cette eau",
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     val preview = state.preview
@@ -265,7 +272,7 @@ fun WaterSearchScreen(
                     SectionHeader("Valeurs non importées")
                     preview.notes.forEach { SupportingText(it) }
                 }
-                PrimaryAction("Enregistrer cette eau") { onSave(profile) }
+                PrimaryAction(saveLabel) { onSave(profile) }
                 SecondaryAction("Revenir aux résultats", onClick = onClosePreview)
             }
         }

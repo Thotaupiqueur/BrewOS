@@ -47,6 +47,10 @@ data class EquipmentDraft(
         return copy(entries = entries + (field to after))
     }
 
+    /** Nothing was entered: such a draft describes no equipment. */
+    val isBlank: Boolean
+        get() = name.isBlank() && technique == null && entries.values.all { it.value.isBlank() }
+
     fun errors(): List<String> = buildList {
         if (name.isBlank()) add("Le nom est obligatoire.")
         EquipmentField.entries.forEach { field ->

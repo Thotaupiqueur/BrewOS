@@ -84,6 +84,29 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun fromVersion3AnExistingProfileIsNotAskedToSetUpAgain(): Unit = runBlocking {
+        file.parentFile?.mkdirs()
+        helper.createDatabase(3).use { connection ->
+            connection.execSQL(
+                "INSERT INTO user_profile (id, display_name, created_at_epoch_millis, avatar_jpeg, " +
+                    "volume_unit, mass_unit, temperature_unit, gravity_unit, color_unit, pressure_unit, " +
+                    "appearance) VALUES " +
+                    "(1, 'Ancien profil', 1000, NULL, 'LITERS', 'METRIC', 'CELSIUS', " +
+                    "'SPECIFIC_GRAVITY', 'EBC', 'BAR', 'SYSTEM')",
+            )
+        }
+
+        helper.runMigrationsAndValidate(4).close()
+
+        BrewOsStorage(instrumentation.targetContext, DATABASE).use { storage ->
+            val profile = storage.userProfiles.loadOrCreate()
+            assertEquals("Ancien profil", profile.displayName)
+            assertEquals("", profile.breweryName)
+            assertEquals(false, profile.setupPending)
+        }
+    }
+
     private companion object {
         const val DATABASE = "migration-test.db"
     }

@@ -18,6 +18,9 @@ internal class UserProfileEntity(
     @ColumnInfo(name = "color_unit") val colorUnit: String,
     @ColumnInfo(name = "pressure_unit") val pressureUnit: String,
     val appearance: String,
+    @ColumnInfo(name = "brewery_name", defaultValue = "''") val breweryName: String,
+    /** The default is for profiles written before version 4: they are not asked to set up again. */
+    @ColumnInfo(name = "setup_pending", defaultValue = "0") val setupPending: Boolean,
 ) {
     companion object {
         const val SINGLE_ROW_ID = 1

@@ -18,6 +18,8 @@ internal fun UserProfile.toEntity() = UserProfileEntity(
     colorUnit = units.color.name,
     pressureUnit = units.pressure.name,
     appearance = appearance.name,
+    breweryName = breweryName,
+    setupPending = setupPending,
 )
 
 /** Throws [IllegalArgumentException] on an unknown stored value. */
@@ -34,4 +36,6 @@ internal fun UserProfileEntity.toDomain() = UserProfile(
         pressure = enumValueOf(pressureUnit),
     ),
     appearance = enumValueOf(appearance),
+    breweryName = breweryName,
+    setupPending = setupPending,
 )

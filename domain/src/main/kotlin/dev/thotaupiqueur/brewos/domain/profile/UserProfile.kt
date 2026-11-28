@@ -28,10 +28,14 @@ data class UserProfile(
     val avatar: Avatar? = null,
     val units: UnitPreferences = UnitPreferences.METRIC,
     val appearance: AppearancePreference = AppearancePreference.SYSTEM,
+    /** Optional: an empty text means that no brewery name was given. */
+    val breweryName: String = "",
+    /** True from the creation of the profile until the first launch setup is finished or skipped. */
+    val setupPending: Boolean = false,
 ) {
     companion object {
         const val DEFAULT_NAME = "Brasseur"
 
-        fun default(createdAt: Instant) = UserProfile(DEFAULT_NAME, createdAt)
+        fun default(createdAt: Instant) = UserProfile(DEFAULT_NAME, createdAt, setupPending = true)
     }
 }

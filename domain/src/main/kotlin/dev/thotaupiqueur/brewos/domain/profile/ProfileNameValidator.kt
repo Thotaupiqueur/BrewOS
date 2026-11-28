@@ -9,17 +9,24 @@ sealed interface ProfileNameResult {
     data class TooLong(val maxLength: Int) : ProfileNameResult
 }
 
-/** Rule for the displayed name of the local profile. */
+/** Rules for the displayed name of the local profile and for the optional brewery name. */
 object ProfileNameValidator {
     /** Counted in Unicode code points. */
     const val MAX_LENGTH = 40
+    const val MAX_BREWERY_LENGTH = 60
 
     fun validate(raw: String): ProfileNameResult {
         val cleaned = raw.trim()
-        return when {
-            cleaned.isEmpty() -> ProfileNameResult.Empty
-            cleaned.codePointCount(0, cleaned.length) > MAX_LENGTH -> ProfileNameResult.TooLong(MAX_LENGTH)
-            else -> ProfileNameResult.Valid(cleaned)
-        }
+        return if (cleaned.isEmpty()) ProfileNameResult.Empty else limited(cleaned, MAX_LENGTH)
     }
+
+    /** The brewery name may stay empty: the result is never [ProfileNameResult.Empty]. */
+    fun validateBrewery(raw: String): ProfileNameResult = limited(raw.trim(), MAX_BREWERY_LENGTH)
+
+    private fun limited(cleaned: String, maxLength: Int): ProfileNameResult =
+        if (cleaned.codePointCount(0, cleaned.length) > maxLength) {
+            ProfileNameResult.TooLong(maxLength)
+        } else {
+            ProfileNameResult.Valid(cleaned)
+        }
 }

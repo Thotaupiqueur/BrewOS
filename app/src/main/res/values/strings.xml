@@ -15,6 +15,51 @@
     <string name="display_section">Affichage</string>
     <string name="no_account">Profil local : BrewOS ne propose aucun compte en ligne.</string>
 
+    <string name="brewing_setup_section">Brasserie</string>
+    <string name="equipment_title">Matériel</string>
+    <string name="water_title">Eaux</string>
+
+    <string name="brewery_section">Brasserie</string>
+    <string name="brewery_label">Nom de la brasserie (facultatif)</string>
+
+    <string name="setup_welcome_title">Bienvenue</string>
+    <string name="setup_welcome_heading">Préparez votre profil de brassage</string>
+    <string name="setup_welcome_text">Quatre étapes facultatives : votre profil, vos unités, votre eau et votre matériel.</string>
+    <string name="setup_local_only">Aucun compte ni connexion : ces informations sont enregistrées sur cet appareil. Seule la recherche d\'eau, si vous la lancez, interroge le service public Hub\'Eau.</string>
+    <string name="setup_editable_later">Tout reste modifiable plus tard dans Réglages.</string>
+    <string name="setup_start">Configurer mon profil</string>
+    <string name="setup_skip_all">Passer la configuration</string>
+    <string name="setup_continue">Continuer</string>
+    <string name="setup_skip_step">Passer cette étape</string>
+    <string name="setup_finish">Terminer</string>
+    <string name="setup_progress">Étape %1$d sur %2$d</string>
+    <string name="setup_identity_title">Votre profil</string>
+    <string name="setup_name_default">Sans nom, le profil s\'appelle « %1$s ».</string>
+    <string name="setup_units_title">Vos unités</string>
+    <string name="setup_water_title">Votre eau</string>
+    <string name="setup_water_text">Hub\'Eau publie le contrôle sanitaire de l\'eau potable en France. Une analyse peut aussi être saisie à la main plus tard, dans Réglages, Eaux.</string>
+    <string name="setup_water_search">Rechercher mon eau (Hub\'Eau)</string>
+    <string name="setup_water_replace">Choisir une autre eau</string>
+    <string name="setup_water_remove">Retirer cette eau</string>
+    <string name="setup_water_keep">Retenir cette eau</string>
+    <string name="setup_water_values">Valeurs renseignées par l\'analyse : %1$d.</string>
+    <string name="setup_equipment_title">Votre matériel</string>
+    <string name="setup_equipment_text">Laissez tout vide pour ne créer aucun matériel. Pour en créer un, seul le nom est obligatoire.</string>
+    <string name="setup_summary_title">Récapitulatif</string>
+    <string name="setup_summary_name">Nom</string>
+    <string name="setup_summary_brewery">Brasserie</string>
+    <string name="setup_summary_photo">Photo</string>
+    <string name="setup_summary_units">Unités</string>
+    <string name="setup_summary_water">Eau</string>
+    <string name="setup_summary_equipment">Matériel</string>
+    <string name="setup_summary_none">Aucun</string>
+    <string name="setup_summary_none_feminine">Aucune</string>
+    <string name="setup_summary_photo_chosen">Choisie</string>
+    <string name="setup_summary_metric">Métriques</string>
+    <string name="setup_summary_custom">Personnalisées</string>
+    <string name="setup_brewing_failed">L\'eau ou le matériel n\'a pas pu être enregistré. Réessayez, ou revenez en arrière et passez ces étapes.</string>
+    <string name="setup_profile_failed">Le profil n\'a pas pu être enregistré. Réessayez.</string>
+
     <string name="profile_title">Profil</string>
     <string name="photo_section">Photo</string>
     <string name="choose_photo">Choisir une photo</string>

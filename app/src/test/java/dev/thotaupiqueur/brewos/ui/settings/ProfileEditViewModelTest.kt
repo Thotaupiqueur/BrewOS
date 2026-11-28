@@ -127,4 +127,28 @@ class ProfileEditViewModelTest {
         assertNull(viewModel.avatar)
         assertTrue(viewModel.canSave)
     }
+
+    @Test
+    fun theBreweryNameIsTrimmedStoredAndCanBeCleared() = editTest { _, viewModel ->
+        viewModel.onBreweryNameChange("  Brasserie du Port ")
+        assertTrue(viewModel.canSave)
+        viewModel.save()
+        assertEquals("Brasserie du Port", repository.stored?.breweryName)
+        assertEquals("Brasserie du Port", viewModel.breweryName)
+
+        viewModel.onBreweryNameChange("")
+        assertTrue(viewModel.canSave)
+        viewModel.save()
+        assertEquals("", repository.stored?.breweryName)
+    }
+
+    @Test
+    fun aTooLongBreweryNameBlocksTheSave() = editTest { _, viewModel ->
+        viewModel.onBreweryNameChange("a".repeat(61))
+        viewModel.save()
+
+        assertEquals(ProfileNameResult.TooLong(60), viewModel.breweryResult)
+        assertFalse(viewModel.canSave)
+        assertEquals(0, repository.saveCount)
+    }
 }

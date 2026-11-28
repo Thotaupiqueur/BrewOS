@@ -1,5 +1,7 @@
 package dev.thotaupiqueur.brewos.ui.brew
 
+import dev.thotaupiqueur.brewos.domain.equipment.BrewTechnique
+import org.junit.Assert.assertFalse
 import dev.thotaupiqueur.brewos.core.formatting.QuantityFormatter
 import dev.thotaupiqueur.brewos.core.provenance.DataSource
 import dev.thotaupiqueur.brewos.core.provenance.Reliability
@@ -27,6 +29,15 @@ import org.junit.Test
 private val now: Instant = Instant.parse("2026-11-28T10:00:00Z")
 
 class EquipmentDraftTest {
+    @Test
+    fun anUntouchedEquipmentDraftIsBlank() {
+        val draft = EquipmentDraft.new("e")
+        assertTrue(draft.isBlank)
+        assertFalse(draft.copy(name = "Cuve").isBlank)
+        assertFalse(draft.copy(technique = BrewTechnique.BIAB).isBlank)
+        assertFalse(draft.withValue(EquipmentField.MASH_LOSS_LITERS) { it.copy(value = "1") }.isBlank)
+    }
+
     private val imported = SourcedValue(
         3.25,
         DataSource("Mesuré au brassin", Reliability.USER_ENTERED, "détail", null, LocalDate.of(2026, 1, 2)),

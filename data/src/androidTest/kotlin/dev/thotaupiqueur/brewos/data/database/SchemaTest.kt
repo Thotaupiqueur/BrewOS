@@ -33,7 +33,8 @@ class SchemaTest {
         helper.createDatabase(1).close()
 
         BrewOsStorage(instrumentation.targetContext, DATABASE).use { storage ->
-            assertEquals(UserProfile.DEFAULT_NAME, storage.userProfiles.loadOrCreate().displayName)
+            val migrated = storage.userProfiles.loadOrCreate()
+            assertEquals(UserProfile.DEFAULT_NAME, migrated.displayName)
         }
     }
 
