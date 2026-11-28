@@ -23,7 +23,7 @@ Le chemin du SDK vient de `local.properties` (non versionné).
 Démarrer l'AVD `Medium_Phone_API_37.0`, puis :
 
 ```powershell
-.\gradlew :app:connectedDebugAndroidTest
+.\gradlew :data:connectedDebugAndroidTest :app:connectedDebugAndroidTest
 ```
 
 ## Rapports
@@ -62,3 +62,19 @@ Les tests de fumée de `:core` et `:domain` vérifient qu'aucune classe Android 
 | Lint `:core`, `:domain`, `:data` | Aucun problème |
 | Lint `:app` | 0 erreur, 5 avertissements |
 | Tests sur appareil | Non relancés en Phase 1 |
+
+## Résultats à la fin de la Phase 2 (2026-11-28)
+
+La commande de vérification complète ci-dessus, avec `--rerun-tasks`, puis les tests sur appareil : réussi.
+
+| Vérification | Résultat |
+| --- | --- |
+| Tests `:core` | 76 sur 76 |
+| Tests `:domain` | 21 sur 21 (dont 1 test de fumée) |
+| Tests `:data` | 31 sur 31 (dont 1 test de fumée) |
+| Tests instrumentés `:data` et `:app`, émulateur API 37 | 1 sur 1 et 2 sur 2 |
+| Catalogue dans les APK | Présent en debug et release ; empreinte vérifiée sur l'APK debug |
+| Lint `:core`, `:domain`, `:data` | Aucun problème |
+| Lint `:app` | 0 erreur, 5 avertissements |
+
+**Non vérifié :** lecture du catalogue dans un build release (R8) sur appareil, car `:app` ne l'appelle pas encore ; exécution sur API 26 ; extraction Git neuve avec la règle de fins de ligne (seul `git check-attr` a été contrôlé).

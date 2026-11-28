@@ -1,0 +1,20 @@
+package dev.thotaupiqueur.brewos.data.catalog
+
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Checks on a device that the asset is packaged and that Android can read and decode it. */
+@RunWith(AndroidJUnit4::class)
+class PackagedCatalogTest {
+
+    @Test
+    fun loadsTheCatalogFromTheApplicationAssets() {
+        val assets = InstrumentationRegistry.getInstrumentation().targetContext.assets
+        val catalog = BundledCatalogRepository.fromAssets(assets).loadCatalog()
+        assertEquals("2026-11-20.1", catalog.catalogVersion)
+        assertEquals(15, catalog.entries.size)
+    }
+}

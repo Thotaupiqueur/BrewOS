@@ -1,0 +1,266 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "2026-11-20.1",
+  "sources": {
+    "src.fermentis.us05.product": {
+      "title": "Fermentis : SafAle US-05 (page produit)",
+      "reference": "Dosage 50 à 80 g/hL, idéalement à 18-26 °C",
+      "url": "https://fermentis.com/en/product/safale-us-05",
+      "verifiedOn": "2026-11-20",
+      "reliability": "manufacturer"
+    },
+    "src.fermentis.us05.datasheet": {
+      "title": "Fermentis : fiche technique SafAle US-05",
+      "reference": "Atténuation apparente 78-82 %, sédimentation moyenne. Copie de la fiche hébergée par un revendeur : révision non vérifiée.",
+      "url": "https://www.themaltmiller.co.uk/wp-content/uploads/2017/04/US-05-Data-Sheet.pdf",
+      "verifiedOn": "2026-11-20",
+      "reliability": "manufacturer"
+    },
+    "src.weyermann.premium-pilsner.2022": {
+      "title": "Weyermann : Premium Pilsner Malt, spécification produit (récolte 2022)",
+      "reference": "Valide après le 2022-09-17. Copie hébergée par un distributeur.",
+      "url": "https://charlesfaram.com/ca/wp-content/uploads/2023/01/Weyermann%C2%AE-Premium-Pilsner-Malt_Specification.pdf",
+      "verifiedOn": "2026-11-20",
+      "reliability": "manufacturer"
+    },
+    "src.hopsteiner.magnum": {
+      "title": "Hopsteiner : Hallertauer Magnum (fiche variété)",
+      "reference": "Acides alpha 11,0-16,0 %, acides bêta 5,0-7,0 %, cohumulone 21-29 %",
+      "url": "https://pim.hopsteiner.de/en/varieties/hmg",
+      "verifiedOn": "2026-11-20",
+      "reliability": "manufacturer"
+    },
+    "src.barthhaas.magnum": {
+      "title": "BarthHaas : Hallertauer Magnum, data sheet",
+      "reference": "Huiles totales 1,6-2,6 mL/100 g. Copie hébergée par un revendeur.",
+      "url": "https://hops.com.au/downloads/data-sheet/europe/Hallertauer-Magnum-Data-Sheet.pdf",
+      "verifiedOn": "2026-11-20",
+      "reliability": "manufacturer"
+    },
+    "src.haas.citra": {
+      "title": "John I. Haas : Citra (page variété)",
+      "reference": "Alpha 11-13 %, bêta 3,5-4,5 %, huiles totales 2,2-2,8 (la page indique « mL » ; unité mL/100 g retenue d'après les fiches Haas d'autres variétés)",
+      "url": "https://www.johnihaas.com/products/hops/citra/",
+      "verifiedOn": "2026-11-20",
+      "reliability": "manufacturer"
+    },
+    "src.haas.mosaic": {
+      "title": "John I. Haas : Mosaic HBC 369 (fiche variété)",
+      "reference": "Alpha 11,5-13,5 %, bêta 3,2-3,9 %, huiles totales 1,0-1,5 mL/100 g",
+      "url": "https://www.johnihaas.com/wp-content/uploads/2020/09/MiniSpecSheets-Mosaic.pdf",
+      "verifiedOn": "2026-11-20",
+      "reliability": "manufacturer"
+    },
+    "src.bjcp.2021.18A": {
+      "title": "BJCP : Beer Style Guidelines 2021, 18A Blonde Ale",
+      "url": "https://bjcp.org/style/2021/18",
+      "verifiedOn": "2026-11-20",
+      "reliability": "bibliographic"
+    },
+    "src.bjcp.2021.18B": {
+      "title": "BJCP : Beer Style Guidelines 2021, 18B American Pale Ale",
+      "url": "https://styles.bjcp.org/bjcp-2021-beer/18/18b-american-pale-ale",
+      "verifiedOn": "2026-11-20",
+      "reliability": "bibliographic"
+    },
+    "src.bjcp.2021.21A": {
+      "title": "BJCP : Beer Style Guidelines 2021, 21A American IPA",
+      "url": "https://www.bjcp.org/style/2021/21",
+      "verifiedOn": "2026-11-20",
+      "reliability": "bibliographic"
+    },
+    "src.bjcp.2021.21C": {
+      "title": "BJCP : Beer Style Guidelines 2021, 21C Hazy IPA",
+      "url": "https://styles.bjcp.org/bjcp-2021-beer/21/21c-hazy-ipa",
+      "verifiedOn": "2026-11-20",
+      "reliability": "bibliographic"
+    },
+    "src.user.anglet-water": {
+      "title": "Analyse de l'eau d'Anglet (64600), fournie par l'utilisateur",
+      "reference": "pH moyen 7,8 ; dureté 14,1 °f. Alcalinité (TAC) non fournie.",
+      "reliability": "userEntered"
+    },
+    "src.indicative.recipe-name": {
+      "title": "Nom d'ingrédient issu de la recette Yuzu Haze",
+      "reference": "Aucune donnée technique n'est associée à cette entrée.",
+      "reliability": "indicative"
+    }
+  },
+  "malts": [
+    {
+      "id": "malt.weyermann.premium-pilsner",
+      "name": "Premium Pilsner Malt",
+      "maker": "Weyermann",
+      "category": "base",
+      "colorEBC": { "min": 2, "max": 3.5 },
+      "extractDryBasisPercent": { "min": 80.5 },
+      "moisturePercent": { "max": 4.5 },
+      "kolbachIndexPercent": { "min": 37.5, "max": 40 },
+      "usageNotes": "Quantité recommandée dans la spécification : jusqu'à 100 % du grain.",
+      "tags": [],
+      "sourceIds": ["src.weyermann.premium-pilsner.2022"],
+      "dataNotes": "Récolte 2022 : les valeurs varient d'une récolte à l'autre. Extrait et humidité n'ont qu'une seule valeur dans l'extrait lu : elles sont interprétées comme extrait minimum et humidité maximum, selon l'usage des spécifications Weyermann. La recette Yuzu Haze indique « Pilsner » sans préciser la gamme : à confirmer."
+    },
+    {
+      "id": "malt.generic.munich-light",
+      "name": "Munich Light",
+      "category": "base",
+      "tags": [],
+      "sourceIds": ["src.indicative.recipe-name"],
+      "dataNotes": "Fabricant et gamme non précisés dans la recette : aucune donnée technique n'est renseignée. La catégorie « base » est indicative."
+    },
+    {
+      "id": "malt.generic.wheat-malt",
+      "name": "Malt de blé (Wheat Malt)",
+      "category": "base",
+      "tags": ["filtration-risk"],
+      "sourceIds": ["src.indicative.recipe-name"],
+      "dataNotes": "Fabricant non précisé : aucune donnée technique n'est renseignée. La catégorie et le repère « risque de colmatage » sont indicatifs."
+    },
+    {
+      "id": "malt.generic.flaked-oats",
+      "name": "Flocons d'avoine",
+      "category": "adjunct",
+      "tags": ["filtration-risk"],
+      "sourceIds": ["src.indicative.recipe-name"],
+      "dataNotes": "Produit générique : aucune donnée technique n'est renseignée. La catégorie et le repère « risque de colmatage » sont indicatifs."
+    },
+    {
+      "id": "malt.generic.rice-hulls",
+      "name": "Balles de riz (rice hulls)",
+      "category": "hulls",
+      "tags": ["filtration-aid"],
+      "sourceIds": ["src.indicative.recipe-name"],
+      "dataNotes": "Produit générique : aucune donnée technique n'est renseignée. La catégorie et le repère « aide à la filtration » sont indicatifs."
+    }
+  ],
+  "hops": [
+    {
+      "id": "hop.hallertauer.magnum",
+      "name": "Hallertauer Magnum",
+      "origin": "Allemagne",
+      "alphaAcidPercent": { "min": 11, "max": 16 },
+      "betaAcidPercent": { "min": 5, "max": 7 },
+      "cohumulonePercentOfAlpha": { "min": 21, "max": 29 },
+      "totalOilMlPer100g": { "min": 1.6, "max": 2.6 },
+      "aromaDescriptors": ["pomme", "citron", "menthe", "chocolat", "poivron vert"],
+      "sourceIds": ["src.hopsteiner.magnum", "src.barthhaas.magnum"],
+      "dataNotes": "Descripteurs d'arôme : « key flavors » du fabricant BarthHaas, traduits. D'autres fournisseurs publient des plages plus étroites (par exemple 12-14 % d'alpha) : la plage retenue est celle du fabricant. L'acide alpha réel dépend du lot : se fier à l'étiquette."
+    },
+    {
+      "id": "hop.citra",
+      "name": "Citra",
+      "origin": "États-Unis",
+      "alphaAcidPercent": { "min": 11, "max": 13 },
+      "betaAcidPercent": { "min": 3.5, "max": 4.5 },
+      "cohumulonePercentOfAlpha": { "min": 22, "max": 24 },
+      "totalOilMlPer100g": { "min": 2.2, "max": 2.8 },
+      "aromaDescriptors": [],
+      "sourceIds": ["src.haas.citra"],
+      "dataNotes": "Yakima Chief Hops publie des plages plus larges pour Citra (alpha 10-16 %). La plage retenue est celle de John I. Haas. Unité des huiles : voir la source. L'acide alpha réel dépend du lot : se fier à l'étiquette."
+    },
+    {
+      "id": "hop.mosaic",
+      "name": "Mosaic",
+      "origin": "États-Unis",
+      "alphaAcidPercent": { "min": 11.5, "max": 13.5 },
+      "betaAcidPercent": { "min": 3.2, "max": 3.9 },
+      "cohumulonePercentOfAlpha": { "min": 24, "max": 26 },
+      "totalOilMlPer100g": { "min": 1.0, "max": 1.5 },
+      "aromaDescriptors": ["mandarine", "citron vert", "pêche", "fruit de la passion", "myrtille"],
+      "sourceIds": ["src.haas.mosaic"],
+      "dataNotes": "Descripteurs d'arôme : fiche John I. Haas, traduits. Yakima Chief Hops publie une plage d'alpha plus large (10-15 %). L'acide alpha réel dépend du lot : se fier à l'étiquette."
+    }
+  ],
+  "yeasts": [
+    {
+      "id": "yeast.fermentis.safale-us-05",
+      "name": "SafAle US-05",
+      "maker": "Fermentis",
+      "type": "Levure de bière haute fermentation (ale américaine)",
+      "form": "dry",
+      "fermentationTemperatureC": { "min": 18, "max": 26 },
+      "apparentAttenuationPercent": { "min": 78, "max": 82 },
+      "flocculation": "Sédimentation moyenne",
+      "dosageGramsPerHectoliter": { "min": 50, "max": 80 },
+      "sourceIds": ["src.fermentis.us05.product", "src.fermentis.us05.datasheet"],
+      "dataNotes": "La plage de température varie selon la révision de la fiche (par exemple 12-25 °C sur une révision de 2015) : la plage retenue est « idéalement 18-26 °C » de la page produit Fermentis. Tolérance à l'alcool non renseignée : les sources consultées divergent."
+    }
+  ],
+  "additives": [
+    {
+      "id": "additive.yuzu",
+      "name": "Yuzu",
+      "category": "fruit",
+      "usageNotes": "Zeste, jus ou teinture selon la recette.",
+      "sourceIds": ["src.indicative.recipe-name"],
+      "dataNotes": "Aucune donnée technique n'est renseignée (sucres, acidité, huiles du zeste). Les doses se déterminent par essais."
+    }
+  ],
+  "waterProfiles": [
+    {
+      "id": "water.anglet.tap",
+      "name": "Eau d'Anglet (robinet)",
+      "calciumMgPerL": 42.2,
+      "magnesiumMgPerL": 7.34,
+      "sodiumMgPerL": 11.4,
+      "sulfateMgPerL": 26,
+      "chlorideMgPerL": 14,
+      "ph": 7.8,
+      "totalHardnessFrenchDegrees": 14.1,
+      "residualChlorineMgPerL": { "min": 0.10, "max": 0.17 },
+      "sourceIds": ["src.user.anglet-water"],
+      "dataNotes": "Alcalinité (TAC) et bicarbonates non fournis : ils ne sont pas estimés. À relever sur le rapport de qualité de l'eau de la commune."
+    }
+  ],
+  "styles": [
+    {
+      "id": "bjcp2021.18A",
+      "code": "18A",
+      "name": "Blonde Ale",
+      "category": "Pale American Ale",
+      "originalGravity": { "min": 1.038, "max": 1.054 },
+      "finalGravity": { "min": 1.008, "max": 1.013 },
+      "ibu": { "min": 15, "max": 28 },
+      "srm": { "min": 3, "max": 6 },
+      "abvPercent": { "min": 3.8, "max": 5.5 },
+      "sourceIds": ["src.bjcp.2021.18A"]
+    },
+    {
+      "id": "bjcp2021.18B",
+      "code": "18B",
+      "name": "American Pale Ale",
+      "category": "Pale American Ale",
+      "originalGravity": { "min": 1.045, "max": 1.060 },
+      "finalGravity": { "min": 1.010, "max": 1.015 },
+      "ibu": { "min": 30, "max": 50 },
+      "srm": { "min": 5, "max": 10 },
+      "abvPercent": { "min": 4.5, "max": 6.2 },
+      "sourceIds": ["src.bjcp.2021.18B"]
+    },
+    {
+      "id": "bjcp2021.21A",
+      "code": "21A",
+      "name": "American IPA",
+      "category": "IPA",
+      "originalGravity": { "min": 1.056, "max": 1.070 },
+      "finalGravity": { "min": 1.008, "max": 1.014 },
+      "ibu": { "min": 40, "max": 70 },
+      "srm": { "min": 6, "max": 14 },
+      "abvPercent": { "min": 5.5, "max": 7.5 },
+      "sourceIds": ["src.bjcp.2021.21A"]
+    },
+    {
+      "id": "bjcp2021.21C",
+      "code": "21C",
+      "name": "Hazy IPA",
+      "category": "IPA",
+      "originalGravity": { "min": 1.060, "max": 1.085 },
+      "finalGravity": { "min": 1.010, "max": 1.015 },
+      "ibu": { "min": 25, "max": 60 },
+      "srm": { "min": 3, "max": 7 },
+      "abvPercent": { "min": 6.0, "max": 9.0 },
+      "sourceIds": ["src.bjcp.2021.21C"]
+    }
+  ]
+}

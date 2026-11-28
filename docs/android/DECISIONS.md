@@ -90,3 +90,29 @@ Les textes produits par le moteur (explications, messages de validation, donnée
 - `Reading` : la date d'une mesure est toujours fournie par l'appelant (aucune horloge implicite).
 - `TextNormalizer` : davantage de variantes d'apostrophes ; décomposition de compatibilité Unicode (NFKD). Les ligatures comme « œ » ne sont pas transformées.
 - Non portés : les tests de sérialisation `Codable` (`kotlinx.serialization` est prévu en Phase 2) et le numéro de version de `BrewCore`.
+
+## Phase 2 : catalogue
+
+L'utilisateur a validé le 2026-11-28 l'intégralité de la Phase 2 et des entrées A-012 à A-015, en cinq points : la copie Android du catalogue avec contrôle SHA-256 (A-012), `kotlinx.serialization` isolé dans `:data` (A-013), le chargement strict (A-014), la validation stricte (A-015) et le report des fiches détaillées et de `CatalogStore` à la Phase 3 (précision à A-015, qui les reportait « à l'interface »).
+
+### A-012 · Fichier embarqué et intégrité (2026-11-28) · validé
+- `catalog.json` est **copié** dans `data/src/main/assets/catalog/` ; l'original iOS n'est ni modifié ni déplacé. Les deux copies peuvent diverger : la copie Android fait foi pour Android.
+- `.gitattributes` impose `eol=lf` sur cette copie (réponse au point `core.autocrlf` ci-dessus). Le test d'intégrité hache les octets bruts, sans normalisation. Empreinte : `30ea0188894af687bd767e6d5d796dc7058748aa6792b3cb8555e622c4384ee6`.
+- L'empreinte détecte une modification du fichier. Elle ne prouve pas que les valeurs sont exactes, et l'application ne la contrôle pas à l'exécution.
+- Aucune valeur n'a été recontrôlée auprès des sources en ligne : le portage vérifie seulement que les données sont identiques à la référence.
+- Accès par `BundledCatalogRepository`, en lecture seule, sans base de données ni cache. Room reste prévu en Phase 3.
+
+### A-013 · `kotlinx.serialization` 1.13.0 (2026-11-28) · validé
+Intégré dans `:data` seulement, avec le plugin de sérialisation en version Kotlin 2.4.21. Les modèles de `:domain` n'ont aucune annotation : `:data` décode des enregistrements puis les convertit. La réserve de compatibilité d'A-003 reste valable.
+
+### A-014 · Chargement plus strict qu'iOS (2026-11-28) · validé
+- Une clé inconnue rend le catalogue illisible (iOS l'ignorait) : une clé mal orthographiée ne doit pas faire disparaître une valeur en silence.
+- `schemaVersion` est lu avant le reste : un schéma plus récent est signalé comme tel.
+- Une URL doit être une adresse `http` ou `https` avec un hôte ; une date doit être un jour existant au format AAAA-MM-JJ.
+
+### A-015 · Validateur : ajouts et périmètre (2026-11-28) · validé
+- Ajoutés : valeurs d'eau négatives ou non finies, plage de chlore résiduel, valeurs négatives dans les styles. `CATALOG_FORMAT.md` demande des valeurs positives ou nulles ; seule la température de fermentation peut être négative. Aucune borne haute n'est inventée (pH compris).
+- Un champ d'URL vide ou blanc compte comme une URL absente.
+- Comme sur iOS, un style n'a pas de note : la règle « entrée indicative avec note » ne le concerne pas.
+- Les libellés « Données du fabricant » et « Source bibliographique » sont dans le validateur, car ses messages les citent (précision à A-010).
+- Reportés à l'interface : `CatalogDetailBuilder` et ses tests, `CatalogStore` et son test, les catégories d'affichage (titres, icônes) et les libellés des catégories de malt et des formes de levure. Pour `CatalogStore`, seule la partie « ressource absente signalée » est couverte, au niveau du dépôt.

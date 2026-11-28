@@ -1,10 +1,10 @@
 # BrewOS Android : architecture
 
-Dernière mise à jour : Phase 1.
+Dernière mise à jour : Phase 2.
 
 ## État
 
-La Phase 0 met en place les modules, Compose et un écran de lancement. La Phase 1 ajoute le moteur de `:core` : unités, provenance, mesures, contrats de calcul, validation, formatage français, normalisation de texte et répartition des céréales. **L'application Android ne propose encore aucune fonctionnalité de brassage.** `:domain` et `:data` n'ont pas de code de production.
+La Phase 0 met en place les modules, Compose et un écran de lancement. La Phase 1 ajoute le moteur de `:core` : unités, provenance, mesures, contrats de calcul, validation, formatage français, normalisation de texte et répartition des céréales. La Phase 2 ajoute le catalogue : modèles, validateur et contrat `CatalogRepository` dans `:domain`, lecture du JSON embarqué dans `:data`. **L'application Android ne propose encore aucune fonctionnalité de brassage** : `:app` n'utilise pas encore le catalogue.
 
 La référence fonctionnelle est l'app iOS dans `BrewOS-v2-phase2/`, **en lecture seule**. D'après `docs/CONTEXTE_PROJET.md`, sa phase 2 n'a jamais été compilée : ses tests sont des spécifications à recontrôler, pas des références prouvées.
 
@@ -24,6 +24,12 @@ La référence fonctionnelle est l'app iOS dans `BrewOS-v2-phase2/`, **en lectur
 | `:app` | Application | Écrans Compose, ViewModels, navigation, thème, textes français, assemblage des dépendances |
 
 `:domain` expose `:core`, et `:data` expose `:domain` (dépendances `api`).
+
+## Catalogue
+
+`assets/catalog/catalog.json` (`:data`) → `BundledCatalogRepository` → décodage → `CatalogValidator` → `Catalog`.
+
+Le chargement renvoie un catalogue valide ou lève `CatalogException` (`ResourceMissing`, `Unreadable`, `Invalid`) : jamais de catalogue partiel ou vide par défaut. L'appel est bloquant : l'appelant doit le lancer hors du fil principal. Le format est décrit dans `BrewOS-v2-phase2/BrewOS-v2/docs/CATALOG_FORMAT.md`, avec les précisions d'A-014 et A-015.
 
 ## Règles
 
@@ -48,6 +54,5 @@ sealed interface CalculationResult<out T> {
 
 - MVVM avec `StateFlow`, une seule Activity.
 - Room avec schémas exportés et migrations testées, à partir de la version 1 côté Android (la migration iOS V1 → V2 n'est pas portée).
-- `kotlinx.serialization` pour le JSON.
 - Assemblage manuel des dépendances (`AppContainer`).
 - Plusieurs profils de matériel possibles dans la structure ; la V1 est validée avec un seul, passé explicitement aux calculs.
