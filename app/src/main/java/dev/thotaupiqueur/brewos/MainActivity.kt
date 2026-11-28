@@ -4,17 +4,15 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import dev.thotaupiqueur.brewos.ui.LaunchScreen
-import dev.thotaupiqueur.brewos.ui.theme.BrewOsTheme
+import dev.thotaupiqueur.brewos.ui.BrewOsApp
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val profileStore = (application as BrewOsApplication).container.profileStore
         setContent {
-            BrewOsTheme {
-                LaunchScreen()
-            }
+            BrewOsApp(profileStore)
         }
     }
 }

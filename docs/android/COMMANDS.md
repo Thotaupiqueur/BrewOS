@@ -26,6 +26,17 @@ Démarrer l'AVD `Medium_Phone_API_37.0`, puis :
 .\gradlew :data:connectedDebugAndroidTest :app:connectedDebugAndroidTest
 ```
 
+## Contrôle de l'APK release
+
+Les tests instrumentés tournent sur l'APK **debug** : ils ne détectent pas un plantage causé par R8 (voir A-021). Après un changement de dépendance ou de réglage de build, signer une copie avec la clé de debug, l'installer et la lancer :
+
+```powershell
+.\gradlew assembleRelease
+$bt = (Get-ChildItem "$env:LOCALAPPDATA\Android\Sdk\build-tools" | Select-Object -Last 1).FullName
+& "$bt\apksigner.bat" sign --ks "$HOME\.android\debug.keystore" --ks-pass pass:android --out "$env:TEMP\brewos-release.apk" app\build\outputs\apk\release\app-release-unsigned.apk
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" install -r "$env:TEMP\brewos-release.apk"
+```
+
 ## Rapports
 
 - Lint de l'app et de ses dépendances : `app/build/reports/lint-results-debug.html`
@@ -49,7 +60,7 @@ Avertissements : 4 versions plus récentes signalées (AGP ou dépendances), 1 d
 
 ## Tests de fumée
 
-Les tests de fumée de `:core` et `:domain` vérifient qu'aucune classe Android n'est accessible ; celui de `:core` est conservé à côté des vrais tests comme garde-fou. Celui de `:data` vérifie seulement que les tests locaux s'exécutent. `:app` n'a pas de test local, seulement des tests instrumentés.
+Les tests de fumée de `:core` et `:domain` vérifient qu'aucune classe Android n'est accessible ; celui de `:core` est conservé à côté des vrais tests comme garde-fou. Celui de `:data` vérifie seulement que les tests locaux s'exécutent. Depuis la Phase 3, `:app` a aussi des tests locaux.
 
 ## Résultats à la fin de la Phase 1 (2026-11-28)
 
@@ -78,3 +89,25 @@ La commande de vérification complète ci-dessus, avec `--rerun-tasks`, puis les
 | Lint `:app` | 0 erreur, 5 avertissements |
 
 **Non vérifié :** lecture du catalogue dans un build release (R8) sur appareil, car `:app` ne l'appelle pas encore ; exécution sur API 26 ; extraction Git neuve avec la règle de fins de ligne (seul `git check-attr` a été contrôlé).
+
+## Résultats à la fin de la Phase 3 (2026-11-28)
+
+`.\gradlew assembleDebug assembleRelease assembleDebugAndroidTest test lintDebug :core:lint :domain:lint --rerun-tasks`, puis les tests sur appareil : réussi. La tâche `clean` n'a pas pu être exécutée au premier passage (dossier verrouillé sous `app/build`). Après l'ajout des règles de sauvegarde (A-022), la vérification complète avec `clean` a réussi et les tests sur appareil ont été relancés ; le tableau donne ces derniers chiffres.
+
+| Vérification | Résultat |
+| --- | --- |
+| Tests `:core` | 76 sur 76 |
+| Tests `:domain` | 28 sur 28 |
+| Tests locaux `:data` | 36 sur 36 |
+| Tests locaux `:app` | 27 sur 27 |
+| Tests instrumentés `:data`, émulateur API 37 | 6 sur 6 |
+| Tests instrumentés `:app`, émulateur API 37 | 12 sur 12 |
+| Lint `:core`, `:domain`, `:data` | Aucun problème |
+| Lint `:app` | 0 erreur, 5 avertissements (les mêmes catégories qu'avant) |
+| APK release signé avec la clé de debug, émulateur API 37 | Démarrage ; °F, °P, thème sombre, puis nom et photo conservés après arrêt forcé ; thème clair et sélecteur de photos vus |
+
+**Non vérifié :** API 26 à 36 (dont la photo et son orientation sur API 26) ; téléphone physique ; redémarrage de l'appareil (seul l'arrêt forcé de l'application a été essayé) ; écran d'échec de chargement sur appareil (logique couverte par les tests locaux) ; bandeau d'échec d'enregistrement à l'écran ; TalkBack, grandes tailles de police, mode paysage ; aperçus du thème dans Android Studio.
+
+## Contrôle de l'exclusion de sauvegarde (A-022)
+
+Sur l'émulateur : activer `adb shell bmgr enable true`, choisir `com.android.localtransport/.LocalTransport`, placer un témoin dans `files/` et un témoin de contrôle dans `shared_prefs/`, mettre l'application en arrière-plan (**sans arrêt forcé**, sinon la réponse est « Backup is not allowed »), puis `bmgr backupnow`, `pm clear`, `bmgr restore 1 <paquet>`. Le mode transfert s'active avec `settings put secure backup_local_transport_parameters 'is_device_transfer=true'`. Remettre ensuite le transport d'origine.

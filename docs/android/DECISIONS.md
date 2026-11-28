@@ -69,7 +69,7 @@ Le réglage du modèle (`packageScope` limité à `androidx.**`, `kotlin.**`, `k
 
 L'utilisateur a validé le 2026-11-28 quatre choix : la saisie invalide signalée par exception avec un `CalculationResult` à deux cas (A-008), la règle d'arrondi et l'espace fine insécable entre les milliers (A-009), et la répartition des textes français (A-010). Les autres précisions d'A-009 et les écarts avec iOS (A-011) ne faisaient pas partie de ces quatre choix.
 
-#**Complément (2026-11-28) :** l'utilisateur a ensuite validé les points restants de formatage d'A-009 (choix entre g et kg, refus des valeurs non finies) et les écarts avec iOS d'A-011.
+**Complément (2026-11-28) :** l'utilisateur a ensuite validé les points restants de formatage d'A-009 (choix entre g et kg, refus des valeurs non finies) et les écarts avec iOS d'A-011.
 
 ## A-008 · Saisie invalide et donnée manquante (2026-11-28) · validé
 `CalculationResult` garde deux cas, `Computed` et `NonCalculable` (toutes les entrées manquantes). Une saisie invalide lève `InvalidInputException`, qui liste **tous** les problèmes. Elle est prioritaire sur les données manquantes. Elle remplace `BrewCoreError` d'iOS ; le cas `outOfRange`, inutilisé par les calculs portés, n'est pas repris.
@@ -116,3 +116,54 @@ Intégré dans `:data` seulement, avec le plugin de sérialisation en version Ko
 - Comme sur iOS, un style n'a pas de note : la règle « entrée indicative avec note » ne le concerne pas.
 - Les libellés « Données du fabricant » et « Source bibliographique » sont dans le validateur, car ses messages les citent (précision à A-010).
 - Reportés à l'interface : `CatalogDetailBuilder` et ses tests, `CatalogStore` et son test, les catégories d'affichage (titres, icônes) et les libellés des catégories de malt et des formes de levure. Pour `CatalogStore`, seule la partie « ressource absente signalée » est couverte, au niveau du dépôt.
+
+## Phase 3 : base de l'application
+
+L'utilisateur a validé le 2026-11-28 l'intégralité de la Phase 3 et les entrées A-016 à A-021, en cinq points : Room 3.0.3 avec KSP, le schéma v1 exporté et la correction R8 sans `packageScope` (A-016, A-017, A-021) ; la couleur de bière indicative, avec l'accent ambre tant qu'aucune bière n'est affichée et sans sélecteur factice (A-019) ; le périmètre de la phase, photo de profil incluse, sans galerie du design system ni écran « À propos » (A-018, A-020) ; le rattachement des fiches du catalogue et de `CatalogStore` à la Phase 4 ; l'exclusion de la base et des photos de la sauvegarde Android (A-022).
+
+### A-016 · Room 3.0.3 avec KSP 2.3.14 (2026-11-28) · validé
+- **Essai :** dans deux copies jetables du projet, le même schéma minimal (une entité, un DAO) avec Room 2.8.5 puis Room 3.0.3, KSP 2.3.14, Kotlin 2.4.21 et AGP 9.4.1. Les deux compilent en debug et release, exportent le schéma et passent sur l'émulateur API 37 un test d'écriture, fermeture et réouverture. L'essai ne les départage donc pas.
+- **Décision :** Room 3.0.3. Aucun code Room 2 à reprendre, API à coroutines, génération Kotlin, KSP déjà éprouvé par l'essai ; partir sur Room 3 évite une migration ultérieure.
+- **Risque :** branche récente (3.0.0 publiée en juillet 2026), moins de recul que Room 2.
+- **Pilote :** `AndroidSQLiteDriver` (SQLite du système, aucune bibliothèque native ajoutée par ce choix). La version de SQLite dépend donc de l'appareil. `BundledSQLiteDriver`, non essayé, reste possible.
+- Source : https://developer.android.com/jetpack/androidx/releases/room3
+
+Autres versions ajoutées, dont le build et les tests passent avec `compileSdk` 37.0 : `sqlite-framework` 2.7.1, coroutines 1.11.0, lifecycle 2.11.1, `navigation-compose` 2.10.2, `exifinterface` 1.4.2.
+
+### A-017 · Base v1 et profil (2026-11-28) · validé
+- Une table `user_profile` à ligne unique (clé fixe). Schéma exporté et versionné dans `data/schemas/`.
+- Les unités et l'apparence sont stockées sous le nom des valeurs d'énumération ; un test fige ces chaînes. Les renommer exige une migration.
+- Une valeur inconnue ou une lecture en échec affiche une erreur avec « Réessayer ». Aucun profil par défaut ne remplace le profil illisible (iOS affichait un profil par défaut).
+- La migration destructive ne doit jamais être activée.
+- La date de création est conservée à la milliseconde. La photo est stockée dans la base.
+- Les préférences sont dans la même table que le profil (comme sur iOS) : pas de DataStore.
+- Nom : 40 caractères au maximum, comptés en points de code (iOS comptait les graphèmes : un emoji composé compte ici pour plusieurs).
+
+### A-018 · Navigation sans barre d'onglets (2026-11-28) · validé
+« Profil et réglages » est la seule section utilisable : c'est l'écran de départ, avec trois sous-écrans (Profil, Unités, Apparence) via Navigation Compose. La barre d'onglets apparaîtra avec la première autre section. Non repris d'iOS : l'accueil, la galerie du design system, le bloc « À propos » et le réglage du retour haptique (aucun retour haptique n'est encore émis).
+
+### A-019 · Thème et couleur de la bière (2026-11-28) · validé
+- `BrewOsTheme(darkTheme, beerColor)` : sans couleur de bière, accent ambre d'iOS (`#9A5B14` clair, `#E0A04A` sombre) ; avec une couleur, l'accent en dérive. Les couleurs Material You (fond d'écran) ne sont pas utilisées.
+- La teinte vient de la table SRM vers RVB d'iOS (`BeerColorRenderer`). **Aucune source n'est citée pour cette table** : c'est un rendu visuel indicatif.
+- Pour rester lisible, la teinte est assombrie (thème clair) ou éclaircie (thème sombre) jusqu'à un contraste d'au moins 4,5:1. Les bières très pâles ou très foncées s'écartent donc visiblement de leur rendu. Vérifié par test de SRM 0 à 45.
+- **Aucun écran ne fournit encore de couleur de bière** : l'application affiche l'ambre. La variante dynamique se voit dans les tests et les aperçus Android Studio, et sera branchée avec les recettes.
+- Chiffres tabulaires : le style `measurement` active `tnum`.
+- Le choix Clair ou Sombre ne s'applique pas à la fenêtre de démarrage du système, qui suit le réglage de l'appareil.
+
+### A-020 · Photo de profil (2026-11-28) · validé
+Sélecteur de photos du système, sans permission. Image redressée selon l'EXIF, réduite à 512 px au plus, fond blanc, JPEG qualité 80. Le réencodage ne recopie pas les métadonnées d'origine (localisation comprise).
+
+### A-021 · R8 sur toute l'application (2026-11-28) · validé · révise A-007
+- **Constat :** avec les dépendances de la Phase 3, l'APK release plantait au démarrage (`IllegalAccessError`, classe de `kotlin.collections` devenue inaccessible). Build, tests locaux, tests instrumentés (sur l'APK debug) et lint étaient tous verts.
+- **Décision :** suppression de `packageScope` ; R8 optimise toute l'application. L'APK release démarre alors sur API 37 et le parcours profil, unités et apparence fonctionne après arrêt forcé. Un build debug installé par-dessus relit les unités écrites par la version release.
+- **Conséquence :** tout changement de dépendance doit être suivi d'un lancement de l'APK release (voir `COMMANDS.md`).
+
+### A-022 · Sauvegarde Android : données locales exclues (2026-11-28) · validé
+- **Décision :** la base Room et les fichiers locaux sont exclus de la sauvegarde automatique et du transfert d'appareil d'Android. La sauvegarde officielle de BrewOS sera un export et un import JSON explicites (Phase 9, pas encore construits : **d'ici là, aucune sauvegarde des données BrewOS n'existe**).
+- Domaines exclus : `database`, `file` et `external`. La photo de profil est stockée dans la base (A-017) ; `file` et `external` couvrent de futurs fichiers. `data_extraction_rules.xml` vaut pour Android 12 et plus (cloud et transfert), `backup_rules.xml` pour les versions antérieures. `allowBackup` reste à `true` : un nouveau domaine de stockage doit être examiné.
+- **Vérifié sur l'émulateur API 37** avec le transport local (`bmgr`), en mode cloud puis en mode transfert : après sauvegarde, effacement et restauration, `databases/` et `files/` reviennent vides, alors qu'un témoin placé dans `shared_prefs/` (non exclu) est restauré.
+- **Non vérifié :** Android 11 et antérieurs (fichier contrôlé par un test local seulement), la sauvegarde Google réelle et un transfert entre deux appareils.
+
+### Points ouverts après la Phase 3
+- La sauvegarde Android est tranchée (A-022). Les fiches du catalogue et `CatalogStore` sont en Phase 4.
+- **`LaunchScreen` :** conservé et réutilisé pour le chargement et l'erreur de chargement.

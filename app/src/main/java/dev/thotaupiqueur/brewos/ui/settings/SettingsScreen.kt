@@ -1,0 +1,59 @@
+package dev.thotaupiqueur.brewos.ui.settings
+
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import dev.thotaupiqueur.brewos.R
+import dev.thotaupiqueur.brewos.domain.profile.UserProfile
+import dev.thotaupiqueur.brewos.ui.components.AvatarView
+import dev.thotaupiqueur.brewos.ui.components.SectionHeader
+import dev.thotaupiqueur.brewos.ui.components.SettingsScaffold
+import dev.thotaupiqueur.brewos.ui.components.SupportingText
+
+@Composable
+fun SettingsScreen(
+    profile: UserProfile,
+    saveFailed: Boolean,
+    onDismissError: () -> Unit,
+    onOpenProfile: () -> Unit,
+    onOpenUnits: () -> Unit,
+    onOpenAppearance: () -> Unit,
+) {
+    SettingsScaffold(
+        title = stringResource(R.string.settings_title),
+        saveFailed = saveFailed,
+        onDismissError = onDismissError,
+    ) {
+        ListItem(
+            headlineContent = { Text(profile.displayName, style = MaterialTheme.typography.titleMedium) },
+            supportingContent = { Text(stringResource(R.string.local_profile)) },
+            leadingContent = { AvatarView(profile.avatar, profile.displayName, size = 56.dp) },
+            modifier = Modifier.clickable(
+                onClickLabel = stringResource(R.string.edit_profile),
+                role = Role.Button,
+                onClick = onOpenProfile,
+            ),
+        )
+        HorizontalDivider()
+        SectionHeader(stringResource(R.string.display_section))
+        NavigationRow(stringResource(R.string.units_title), onOpenUnits)
+        NavigationRow(stringResource(R.string.appearance_title), onOpenAppearance)
+        HorizontalDivider()
+        SupportingText(stringResource(R.string.no_account))
+    }
+}
+
+@Composable
+private fun NavigationRow(label: String, onClick: () -> Unit) {
+    ListItem(
+        headlineContent = { Text(label) },
+        modifier = Modifier.clickable(role = Role.Button, onClick = onClick),
+    )
+}
