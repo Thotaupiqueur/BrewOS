@@ -1,10 +1,10 @@
 # BrewOS Android : architecture
 
-Dernière mise à jour : Phase 0.
+Dernière mise à jour : Phase 1.
 
 ## État
 
-La Phase 0 met en place les modules, Compose et un écran de lancement. **Aucune fonctionnalité de brassage n'existe encore sur Android.** `:core`, `:domain` et `:data` n'ont pas de code de production.
+La Phase 0 met en place les modules, Compose et un écran de lancement. La Phase 1 ajoute le moteur de `:core` : unités, provenance, mesures, contrats de calcul, validation, formatage français, normalisation de texte et répartition des céréales. **L'application Android ne propose encore aucune fonctionnalité de brassage.** `:domain` et `:data` n'ont pas de code de production.
 
 La référence fonctionnelle est l'app iOS dans `BrewOS-v2-phase2/`, **en lecture seule**. D'après `docs/CONTEXTE_PROJET.md`, sa phase 2 n'a jamais été compilée : ses tests sont des spécifications à recontrôler, pas des références prouvées.
 
@@ -35,7 +35,7 @@ La référence fonctionnelle est l'app iOS dans `BrewOS-v2-phase2/`, **en lectur
 - Chaque formule exige une source citée et une référence de test indépendante.
 - Aucun écran factice, aucun bouton sans fonction.
 
-Contrat prévu pour la Phase 1 :
+Contrat de calcul (une saisie invalide lève `InvalidInputException`, voir A-008) :
 
 ```kotlin
 sealed interface CalculationResult<out T> {

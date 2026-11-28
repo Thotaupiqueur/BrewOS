@@ -49,4 +49,16 @@ Avertissements : 4 versions plus récentes signalées (AGP ou dépendances), 1 d
 
 ## Tests de fumée
 
-Les tests de `:core` et `:domain` vérifient qu'aucune classe Android n'est accessible. Celui de `:data` vérifie seulement que les tests locaux s'exécutent. Ils seront remplacés par de vrais tests. `:app` n'a pas de test local, seulement des tests instrumentés.
+Les tests de fumée de `:core` et `:domain` vérifient qu'aucune classe Android n'est accessible ; celui de `:core` est conservé à côté des vrais tests comme garde-fou. Celui de `:data` vérifie seulement que les tests locaux s'exécutent. `:app` n'a pas de test local, seulement des tests instrumentés.
+
+## Résultats à la fin de la Phase 1 (2026-11-28)
+
+`.\gradlew test assembleDebug assembleRelease assembleDebugAndroidTest lintDebug :core:lint :domain:lint --rerun-tasks` : réussi.
+
+| Vérification | Résultat |
+| --- | --- |
+| Tests `:core` | 76 sur 76 (dont 1 test de fumée) |
+| Tests `:domain` et `:data` (fumée) | 2 sur 2 |
+| Lint `:core`, `:domain`, `:data` | Aucun problème |
+| Lint `:app` | 0 erreur, 5 avertissements |
+| Tests sur appareil | Non relancés en Phase 1 |

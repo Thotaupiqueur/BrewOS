@@ -64,3 +64,29 @@ Le réglage du modèle (`packageScope` limité à `androidx.**`, `kotlin.**`, `k
 ## Points à traiter en Phase 2
 `core.autocrlf` est activé sur le poste : une extraction Git peut convertir les fins de ligne de `catalog.json` en CRLF, ce qui changerait son SHA-256. Avant le test d'empreinte, fixer la règle dans `.gitattributes` ou normaliser les fins de ligne dans le test. Empreinte du fichier iOS commité (fins de ligne LF) :
 `30ea0188894af687bd767e6d5d796dc7058748aa6792b3cb8555e622c4384ee6`
+
+## Phase 1 : choix de `:core`
+
+L'utilisateur a validé le 2026-11-28 quatre choix : la saisie invalide signalée par exception avec un `CalculationResult` à deux cas (A-008), la règle d'arrondi et l'espace fine insécable entre les milliers (A-009), et la répartition des textes français (A-010). Les autres précisions d'A-009 et les écarts avec iOS (A-011) ne faisaient pas partie de ces quatre choix.
+
+#**Complément (2026-11-28) :** l'utilisateur a ensuite validé les points restants de formatage d'A-009 (choix entre g et kg, refus des valeurs non finies) et les écarts avec iOS d'A-011.
+
+## A-008 · Saisie invalide et donnée manquante (2026-11-28) · validé
+`CalculationResult` garde deux cas, `Computed` et `NonCalculable` (toutes les entrées manquantes). Une saisie invalide lève `InvalidInputException`, qui liste **tous** les problèmes. Elle est prioritaire sur les données manquantes. Elle remplace `BrewCoreError` d'iOS ; le cas `outOfRange`, inutilisé par les calculs portés, n'est pas repris.
+
+### A-009 · Règle d'arrondi et formatage (2026-11-28) · arrondi et séparateur des milliers validés
+- Arrondi au plus proche, les égalités s'éloignant de zéro (`HALF_UP`), appliqué à l'écriture décimale la plus courte du `Double` (2,675 donne 2,68). Un résultat de calcul très légèrement sous une égalité à cause de la virgule flottante est arrondi vers le bas.
+- La référence iOS ne fixe aucune règle explicite : elle s'en remet au système, et n'a jamais été exécutée.
+- Les conventions françaises sont écrites dans le code, sans dépendre des données de locale de la JVM ou d'Android : virgule, U+00A0 avant l'unité, U+202F entre les milliers, point pour la densité SG.
+- Le choix entre g et kg se fait sur la valeur arrondie : 999,96 g s'affiche « 1 kg ».
+- Une valeur non finie n'est jamais affichée (exception).
+
+### A-010 · Textes français (2026-11-28) · validé
+Les textes produits par le moteur (explications, messages de validation, données manquantes, formatage) sont dans `:core`. Les libellés des énumérations (nature d'une mesure, fiabilité, gravité) ne sont pas portés : ils iront dans `:app`.
+
+### A-011 · Écarts volontaires avec iOS (2026-11-28)
+- `GrainBillCalculator` : pourcentages et kg/L en format français (iOS affichait « 67.2 % »). Il liste toutes les masses manquantes, signale toutes les valeurs invalides, refuse les valeurs non finies, respecte les unités du formateur reçu et affiche le volume final parmi les entrées.
+- `ValueRange` : une plage invalide ou une valeur non finie n'est jamais « contenue ».
+- `Reading` : la date d'une mesure est toujours fournie par l'appelant (aucune horloge implicite).
+- `TextNormalizer` : davantage de variantes d'apostrophes ; décomposition de compatibilité Unicode (NFKD). Les ligatures comme « œ » ne sont pas transformées.
+- Non portés : les tests de sérialisation `Codable` (`kotlinx.serialization` est prévu en Phase 2) et le numéro de version de `BrewCore`.
