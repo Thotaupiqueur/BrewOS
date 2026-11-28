@@ -12,6 +12,8 @@ import dev.thotaupiqueur.brewos.data.catalog.OfflineFirstCatalogRepository
 import dev.thotaupiqueur.brewos.data.water.HubEauWaterQualitySource
 import dev.thotaupiqueur.brewos.profile.ProfileStore
 import dev.thotaupiqueur.brewos.recipes.RecipeStore
+import dev.thotaupiqueur.brewos.sound.SoundEffect
+import dev.thotaupiqueur.brewos.sound.SoundEffects
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -35,9 +37,13 @@ class AppContainer(context: Context) {
         Log.e("BrewOS", "Brewing storage failed", error)
     }
 
-    /** Records the first date of each badge while the application runs. */
+    val sounds = SoundEffects(context)
+
+    /** Records the first date of each badge while the application runs; a new badge is a level up. */
     @Suppress("unused")
-    private val progressRecorder = ProgressRecorder(recipeStore, brewingStore, scope)
+    private val progressRecorder = ProgressRecorder(recipeStore, brewingStore, scope) {
+        sounds.play(SoundEffect.LEVEL_UP)
+    }
 
     val brewing = BrewingServices(brewingStore, HubEauWaterQualitySource(), storage.backups, storage.exchanges) {
         profileStore.reload()

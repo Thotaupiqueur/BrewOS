@@ -23,6 +23,7 @@ class MainActivity : ComponentActivity() {
                 container.recipeStore,
                 container.catalogStore,
                 container.brewing,
+                container.sounds,
             )
         }
     }

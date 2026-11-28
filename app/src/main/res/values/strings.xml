@@ -179,6 +179,10 @@
     <string name="progress_badge_count">%1$d badge(s) sur %2$d</string>
     <string name="progress_rule">Les badges sont calculés à partir de vos données enregistrées sur cet appareil. Si vous supprimez ce qui a valu un badge, il disparaît ; sa première date d\'obtention est gardée pour le jour où il revient.</string>
     <string name="progress_badges">Badges</string>
+    <string name="sounds_title">Sons</string>
+    <string name="sounds_explanation">Carillons discrets : badge obtenu, étape terminée, minuteur écoulé. Jamais en mode silencieux ou vibreur, en Ne pas déranger, ni si les animations sont supprimées.</string>
+    <string name="progress_rule_show">Règles</string>
+    <string name="progress_rule_hide">Masquer les règles</string>
     <string name="progress_earned">Obtenu</string>
     <string name="progress_not_earned">À obtenir</string>
     <string name="progress_obtained_on">Obtenu le %1$s</string>
@@ -290,7 +294,7 @@
     <string name="catalog_load_failed">Catalogue indisponible. Aucun catalogue de remplacement n\'est utilisé.</string>
     <string name="catalog_bundled">Catalogue de l\'application, version %1$s</string>
     <string name="catalog_downloaded">Catalogue téléchargé, version %1$s</string>
-    <string name="catalog_notice_bundled">Valeurs indicatives à recouper avec les fiches techniques. Elles ont été relevées dans des extraits de recherche web, parfois sur des copies de revendeurs. La plupart des houblons viennent de listehoublon.fr (licence CC BY 4.0) et n\'ont pas été recontrôlés par BrewOS. Pour un brassin, l\'étiquette du lot fait foi.</string>
+    <string name="catalog_notice_bundled">Valeurs indicatives à recouper avec les fiches techniques. Elles ont été relevées dans des extraits de recherche web, parfois sur des copies de revendeurs. La plupart des houblons viennent de listehoublon.fr (licence CC BY 4.0) et n\'ont pas été recontrôlés par BrewOS. Quatre malts et levures viennent de open-brewing-data (licence ODbL 1.0), chacun recoupé avec la fiche de son fabricant. Pour un brassin, l\'étiquette du lot fait foi.</string>
     <string name="catalog_notice_downloaded">Valeurs indicatives à recouper avec les fiches techniques. BrewOS contrôle la cohérence d\'un catalogue téléchargé, pas l\'exactitude de ses valeurs.</string>
     <string name="catalog_reliability_title">Fiabilité des valeurs</string>
     <string name="catalog_reliability_summary">À recouper avec la fiche technique ou l\'étiquette du lot avant un brassin.</string>

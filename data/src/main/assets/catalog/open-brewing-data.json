@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "2026-11-28.1",
+  "sources": {
+    "src.obd.weyermann.caramunich-type-3": {
+      "title": "open-brewing-data : Weyermann CARAMUNICH Type 3 (spécification Weyermann, récolte 2026)",
+      "reliability": "indicative",
+      "reference": "Fiche de open-brewing-data (https://github.com/j-loewen/open-brewing-data, commit 6d2f76b), licence ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/) ; contient des données de open-brewing-data, disponibles sous ODbL. Source citée : « Weyermann CARAMUNICH Type 3 - Product Specification », Mich. Weyermann GmbH & Co. KG, récolte 2026, valable après le 2026-09-03. Adapté par BrewOS : seuls certains champs sont repris.",
+      "url": "https://www.weyermann.de/wp-content/uploads/2021/01/Weyermann%C2%AE-CARAMUNICH%C2%AE-Type-3_Specification.pdf",
+      "collectedOn": "2026-11-28"
+    },
+    "src.obd.weyermann.munich-malt-type-1": {
+      "title": "open-brewing-data : Weyermann Munich Malt Type 1 (spécification Weyermann, récolte 2026)",
+      "reliability": "indicative",
+      "reference": "Fiche de open-brewing-data (https://github.com/j-loewen/open-brewing-data, commit 6d2f76b), licence ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/) ; contient des données de open-brewing-data, disponibles sous ODbL. Source citée : « Weyermann Munich Malt Type 1 - Product Specification », Mich. Weyermann GmbH & Co. KG, récolte 2026, valable après le 2026-09-03. Adapté par BrewOS : seuls certains champs sont repris.",
+      "url": "https://www.weyermann.de/wp-content/uploads/2021/01/Weyermann%C2%AE-Munich-Malt-Type-1_Specification.pdf",
+      "collectedOn": "2026-11-28"
+    },
+    "src.obd.fermentis.safale-s-04": {
+      "title": "open-brewing-data : SafAle S-04 (page produit Fermentis)",
+      "reliability": "indicative",
+      "reference": "Fiche de open-brewing-data (https://github.com/j-loewen/open-brewing-data, commit 6d2f76b), licence ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/) ; contient des données de open-brewing-data, disponibles sous ODbL. Source citée : « SafAle S-04 - product page », Fermentis. Adapté par BrewOS : seuls certains champs sont repris.",
+      "url": "https://fermentis.com/en/product/safale-s%e2%80%9104/",
+      "collectedOn": "2026-11-28"
+    },
+    "src.obd.fermentis.saflager-w-34-70": {
+      "title": "open-brewing-data : SafLager W-34/70 (page produit Fermentis)",
+      "reliability": "indicative",
+      "reference": "Fiche de open-brewing-data (https://github.com/j-loewen/open-brewing-data, commit 6d2f76b), licence ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/) ; contient des données de open-brewing-data, disponibles sous ODbL. Source citée : « SafLager W-34/70 - product page », Fermentis. Adapté par BrewOS : seuls certains champs sont repris.",
+      "url": "https://fermentis.com/en/product/saflager-w-34-70/",
+      "collectedOn": "2026-11-28"
+    }
+  },
+  "malts": [
+    {
+      "id": "malt.obd.weyermann.caramunich-type-3",
+      "name": "CARAMUNICH Type 3",
+      "maker": "Weyermann",
+      "category": "crystal",
+      "colorEBC": { "min": 140, "max": 160 },
+      "extractDryBasisPercent": { "min": 73 },
+      "moisturePercent": { "max": 8 },
+      "usageNotes": "Quantité recommandée dans la spécification : jusqu'à 10 % du grain.",
+      "tags": [],
+      "sourceIds": ["src.obd.weyermann.caramunich-type-3"],
+      "dataNotes": "Valeurs de la spécification Weyermann, récolte 2026, recoupé par BrewOS le 2026-11-28 avec le PDF cité (couleur 140 à 160 EBC, extrait sur sec au moins 73 %, humidité au plus 8 %). Elles varient d'une récolte à l'autre ; pour un brassin, l'étiquette du lot fait foi. CARAMUNICH est une marque de Mich. Weyermann GmbH & Co. KG."
+    },
+    {
+      "id": "malt.obd.weyermann.munich-malt-type-1",
+      "name": "Munich Malt Type 1",
+      "maker": "Weyermann",
+      "category": "base",
+      "colorEBC": { "min": 12, "max": 18 },
+      "extractDryBasisPercent": { "min": 78 },
+      "moisturePercent": { "max": 4.5 },
+      "kolbachIndexPercent": { "min": 37, "max": 46 },
+      "usageNotes": "Quantité recommandée dans la spécification : jusqu'à 100 % du grain.",
+      "tags": [],
+      "sourceIds": ["src.obd.weyermann.munich-malt-type-1"],
+      "dataNotes": "Valeurs de la spécification Weyermann, récolte 2026, recoupé par BrewOS le 2026-11-28 avec le PDF cité (couleur 12 à 18 EBC, extrait sur sec au moins 78 %, humidité au plus 4,5 %, indice de Kolbach 37 à 46 %). Pouvoir diastasique non publié sur la fiche : non renseigné. Les valeurs varient d'une récolte à l'autre ; pour un brassin, l'étiquette du lot fait foi."
+    }
+  ],
+  "hops": [],
+  "yeasts": [
+    {
+      "id": "yeast.obd.fermentis.safale-s-04",
+      "name": "SafAle S-04",
+      "maker": "Fermentis",
+      "type": "Levure de bière haute fermentation (ale anglaise)",
+      "form": "dry",
+      "fermentationTemperatureC": { "min": 18, "max": 26 },
+      "apparentAttenuationPercent": { "min": 74, "max": 82 },
+      "flocculation": "Sédimentation rapide",
+      "dosageGramsPerHectoliter": { "min": 50, "max": 80 },
+      "sourceIds": ["src.obd.fermentis.safale-s-04"],
+      "dataNotes": "Valeurs de la page produit Fermentis, recoupé par BrewOS le 2026-11-28 (atténuation apparente 74-82 %, idéalement 18-26 °C, 50 à 80 g/hL). Atténuation mesurée par Fermentis dans un moût standard à 20 °C ; un autre moût donne une autre atténuation."
+    },
+    {
+      "id": "yeast.obd.fermentis.saflager-w-34-70",
+      "name": "SafLager W-34/70",
+      "maker": "Fermentis",
+      "type": "Levure de bière basse fermentation (lager)",
+      "form": "dry",
+      "fermentationTemperatureC": { "min": 12, "max": 18 },
+      "apparentAttenuationPercent": { "min": 80, "max": 84 },
+      "flocculation": "Sédimentation rapide",
+      "dosageGramsPerHectoliter": { "min": 80, "max": 120 },
+      "sourceIds": ["src.obd.fermentis.saflager-w-34-70"],
+      "dataNotes": "Valeurs de la page produit Fermentis, recoupé par BrewOS le 2026-11-28 (atténuation apparente 80-84 %, idéalement 12-18 °C, 80 à 120 g/hL). Essais Fermentis dans un moût standard à 12 °C pendant 48 h puis 14 °C ; un autre moût donne une autre atténuation."
+    }
+  ],
+  "additives": [],
+  "waterProfiles": [],
+  "styles": []
+}

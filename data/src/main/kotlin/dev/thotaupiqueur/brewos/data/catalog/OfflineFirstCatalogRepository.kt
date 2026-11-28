@@ -161,14 +161,25 @@ class OfflineFirstCatalogRepository(
     companion object {
         fun create(context: Context): SyncableCatalogRepository {
             val assets = context.applicationContext.assets
+            // Each supplement keeps its own file, licence and origin.
             return SupplementedCatalogRepository(
-                base = OfflineFirstCatalogRepository(
-                    bundled = BundledCatalogRepository.fromAssets(assets),
-                    // Excluded from the Android backup like every other file (A-022).
-                    directory = File(context.applicationContext.filesDir, "catalog"),
-                    fetch = HttpCatalogFetcher()::fetch,
+                base = SupplementedCatalogRepository(
+                    base = offlineFirst(context),
+                    supplement = BundledCatalogRepository.fromAssets(assets, BundledCatalogRepository.OPEN_HOPS_ASSET_PATH),
                 ),
-                supplement = BundledCatalogRepository.fromAssets(assets, BundledCatalogRepository.OPEN_HOPS_ASSET_PATH),
+                supplement = BundledCatalogRepository.fromAssets(
+                    assets, BundledCatalogRepository.OPEN_BREWING_DATA_ASSET_PATH,
+                ),
+            )
+        }
+
+        private fun offlineFirst(context: Context): SyncableCatalogRepository {
+            val assets = context.applicationContext.assets
+            return OfflineFirstCatalogRepository(
+                bundled = BundledCatalogRepository.fromAssets(assets),
+                // Excluded from the Android backup like every other file (A-022).
+                directory = File(context.applicationContext.filesDir, "catalog"),
+                fetch = HttpCatalogFetcher()::fetch,
             )
         }
     }

@@ -96,6 +96,7 @@ fun RecipeListScreen(
                 stringResource(
                     if (recipes.isEmpty()) R.string.recipes_empty else R.string.recipes_empty_filter,
                 ),
+                illustrated = true,
             )
         } else {
             // The bottom space keeps the last row reachable above the floating button.

@@ -47,6 +47,26 @@ class SettingsFlowTest {
         composeRule.onNodeWithText("Matériel par défaut", substring = true).performScrollTo().assertIsDisplayed()
     }
 
+    /** The rules are one tap away instead of crowding the screen. */
+    @Test
+    fun theProgressRulesAreFoldedAndABadgeShowsItsRuleOnDemand() {
+        composeRule.onNodeWithText("Progression").performClick()
+        app.waitForText("Niveau 1 · Apprenti brasseur")
+        composeRule.onNodeWithText("Les badges sont calculés", substring = true).assertDoesNotExist()
+        composeRule.onNodeWithText("Avoir 1 recette(s) à vous", substring = true).assertDoesNotExist()
+
+        composeRule.onNodeWithText("Règles").performClick()
+        composeRule.onNodeWithText("Les badges sont calculés", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Première recette").performScrollTo().performClick()
+        composeRule.onNodeWithText("Avoir 1 recette(s) à vous", substring = true).assertExists()
+    }
+
+    @Test
+    fun theSoundsCanBeTurnedOffInTheSettings() {
+        composeRule.onNodeWithText("Sons").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Jamais en mode silencieux", substring = true).assertExists()
+    }
+
     @Test
     fun choosingAUnitUpdatesThePreviewAndIsStored() {
         composeRule.onNodeWithText("Unités").performClick()

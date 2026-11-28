@@ -30,6 +30,9 @@ class BundledCatalogRepository(private val openCatalog: () -> InputStream) : Cat
         /** Hops from the listehoublon.fr data set (CC BY 4.0), made by tools/import_listehoublon.py. */
         const val OPEN_HOPS_ASSET_PATH = "catalog/open-hops-listehoublon.json"
 
+        /** Entries of open-brewing-data (ODbL 1.0), each cross-checked by hand with its manufacturer document. */
+        const val OPEN_BREWING_DATA_ASSET_PATH = "catalog/open-brewing-data.json"
+
         fun fromAssets(assets: AssetManager, path: String = ASSET_PATH) =
             BundledCatalogRepository { assets.open(path) }
     }

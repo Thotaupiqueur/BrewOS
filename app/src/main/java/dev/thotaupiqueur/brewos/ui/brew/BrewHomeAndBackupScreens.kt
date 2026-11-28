@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import dev.thotaupiqueur.brewos.ui.art.BrewScene
 import androidx.compose.ui.unit.dp
 import dev.thotaupiqueur.brewos.ui.components.BeerFillIndicator
 import dev.thotaupiqueur.brewos.ui.theme.Spacing
@@ -41,6 +43,7 @@ fun BrewHomeScreen(
             LinkRow("Eaux", "Analyses par commune ou saisies", onOpenWater)
             SectionHeader("Brassins")
             if (sessions.isEmpty()) {
+                BrewScene(Modifier.align(Alignment.CenterHorizontally).padding(top = Spacing.l))
                 SupportingText(
                     "Aucun brassin. Ouvrez une recette, puis « Calculs et brassage » pour en démarrer un.",
                 )

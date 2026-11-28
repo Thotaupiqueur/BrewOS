@@ -20,12 +20,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
+import dev.thotaupiqueur.brewos.sound.LocalSounds
+import dev.thotaupiqueur.brewos.sound.SoundEffect
 import dev.thotaupiqueur.brewos.ui.theme.BadgeTone
 import dev.thotaupiqueur.brewos.ui.theme.LocalDarkTheme
 import dev.thotaupiqueur.brewos.ui.theme.badgeColors
@@ -168,10 +171,18 @@ fun SessionScreen(
 @Composable
 private fun Steps(session: BrewSession, actions: SessionActions) {
     var now by remember { mutableStateOf(Instant.now()) }
+    val sounds = LocalSounds.current
+    val latest by rememberUpdatedState(session)
     val running = session.steps.any { it.remainingSeconds(now) != null }
     LaunchedEffect(running) {
         while (running) {
+            val before = now
             now = Instant.now()
+            // A chime when a timer reaches zero while the screen is open; there is no alarm otherwise (A-031).
+            val reached = latest.steps.any { step ->
+                (step.remainingSeconds(before) ?: 0) > 0 && (step.remainingSeconds(now) ?: 1) <= 0
+            }
+            if (reached) sounds.play(SoundEffect.TIMER_DONE)
             delay(1000)
         }
     }
@@ -232,7 +243,13 @@ private fun StepContent(
                     Text("Démarrer le minuteur de ${step.plannedMinutes} min")
                 }
             }
-            TextButton(onClick = { change { s, at -> s.complete(at) } }) { Text("Marquer comme fait") }
+            val sounds = LocalSounds.current
+            TextButton(
+                onClick = {
+                    change { s, at -> s.complete(at) }
+                    sounds.play(SoundEffect.STEP_DONE)
+                },
+            ) { Text("Marquer comme fait") }
         }
         if (step.startedAt != null || step.completedAt != null) {
             TextButton(onClick = { change { s, _ -> s.reset() } }) { Text("Réinitialiser l'étape") }

@@ -25,4 +25,13 @@ class PackagedCatalogTest {
             .loadCatalog().hops
         assertEquals(319, hops.size)
     }
+
+    @Test
+    fun loadsTheCrossCheckedOpenBrewingDataFromTheApplicationAssets() {
+        val assets = InstrumentationRegistry.getInstrumentation().targetContext.assets
+        val catalog = BundledCatalogRepository.fromAssets(assets, BundledCatalogRepository.OPEN_BREWING_DATA_ASSET_PATH)
+            .loadCatalog()
+        assertEquals(2, catalog.malts.size)
+        assertEquals(2, catalog.yeasts.size)
+    }
 }

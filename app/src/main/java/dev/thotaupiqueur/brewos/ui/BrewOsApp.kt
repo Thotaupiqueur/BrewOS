@@ -8,6 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -17,6 +18,8 @@ import dev.thotaupiqueur.brewos.domain.profile.AppearancePreference
 import dev.thotaupiqueur.brewos.profile.ProfileState
 import dev.thotaupiqueur.brewos.profile.ProfileStore
 import dev.thotaupiqueur.brewos.recipes.RecipeStore
+import dev.thotaupiqueur.brewos.sound.LocalSounds
+import dev.thotaupiqueur.brewos.sound.SoundPlayer
 import dev.thotaupiqueur.brewos.ui.navigation.BrewOsNavHost
 import dev.thotaupiqueur.brewos.ui.setup.SetupFlow
 import dev.thotaupiqueur.brewos.ui.theme.BrewOsTheme
@@ -28,6 +31,7 @@ fun BrewOsApp(
     recipeStore: RecipeStore,
     catalogStore: CatalogStore,
     brewing: BrewingServices,
+    sounds: SoundPlayer = SoundPlayer.None,
 ) {
     val state by profileStore.state.collectAsStateWithLifecycle()
     val appearance = (state as? ProfileState.Ready)?.profile?.appearance ?: AppearancePreference.SYSTEM
@@ -35,6 +39,7 @@ fun BrewOsApp(
     SystemBarsEffect(darkTheme)
 
     BrewOsTheme(darkTheme = darkTheme) {
+        CompositionLocalProvider(LocalSounds provides sounds) {
         Surface {
             when (val current = state) {
                 ProfileState.Loading -> LaunchScreen()
@@ -45,6 +50,7 @@ fun BrewOsApp(
                     BrewOsNavHost(profileStore, current, recipeStore, catalogStore, brewing)
                 }
             }
+        }
         }
     }
 }

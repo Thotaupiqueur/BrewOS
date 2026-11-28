@@ -284,3 +284,14 @@ La phrase résumée du volet a été reformulée après la capture (elle disait 
 ## Résultats de la P7 : sources ouvertes (2026-11-28)
 
 Phase de recherche : **aucun fichier de code ni de catalogue modifié**, donc pas de nouvelle compilation ; la dernière vérification complète est celle de la P6. Recoupement d'une fiche de `open-brewing-data` avec le PDF du fabricant : concordant (A-047).
+
+## Résultats : données ODbL recoupées, emblèmes et sons (2026-11-28)
+
+| Vérification | Résultat |
+| --- | --- |
+| Build debug, release, APK de test ; lint | Réussis ; lint `:app` 0 erreur, 5 avertissements (un avertissement `UseKtx` apparu, corrigé) |
+| Tests `:core` / `:domain` / `:data` / `:app` locaux | 143 / 91 / 152 / 189 (`OpenBrewingDataTest`, `EmblemStyleTest`, `SoundEffectsTest`, enregistreur et son) |
+| Tests instrumentés `:data` / `:app` | 23 sur 23 (fichier ODbL dans l'APK) / 40 sur 40 (règles repliées, interrupteur Sons) |
+| APK release : Progression en clair et en sombre, Brassage vide | Médailles débloquées et verrouillées distinctes, carte de rang, scène de brassage ; journal des plantages vide. Le petit houblon de la médaille de rang chevauchait le chiffre : corrigé, revu sur l'APK debug |
+
+**Non vérifié :** **écoute réelle des sons** (l'émulateur n'a pas été écouté ; seule la forme d'onde est testée) ; comportement en Ne pas déranger et en mode vibreur sur un appareil ; son au déblocage d'un badge sur appareil ; TalkBack sur les médailles ; grandes polices sur la grille de badges.

@@ -25,18 +25,22 @@ class ProgressRecorderTest {
         val brewing = BrewingStore(brewRepository, this)
         val recipes = RecipeStore(recipeRepository, this, now = { now }, newId = { "id" })
         var today = day
-        val recorder = ProgressRecorder(recipes, brewing, this) { today }
+        var levelUps = 0
+        val recorder = ProgressRecorder(recipes, brewing, this, { today }) { levelUps++ }
         advanceUntilIdle()
         assertEquals(emptyList<BadgeRecord>(), brewRepository.data.progress.badges)
+        assertEquals(0, levelUps)
 
         recipes.save(Recipe("mine", "Ma blonde", now))
         advanceUntilIdle()
         assertEquals(listOf(BadgeRecord(Badge.FIRST_RECIPE, day)), brewRepository.data.progress.badges)
+        assertEquals(1, levelUps)
 
         today = day.plusDays(3)
         recipes.save(Recipe("mine", "Ma blonde renommée", now))
         advanceUntilIdle()
         assertEquals(listOf(BadgeRecord(Badge.FIRST_RECIPE, day)), brewRepository.data.progress.badges)
+        assertEquals("Nothing new, no sound.", 1, levelUps)
         recorder.stop()
     }
 }

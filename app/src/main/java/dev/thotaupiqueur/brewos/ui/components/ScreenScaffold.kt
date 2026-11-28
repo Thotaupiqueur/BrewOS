@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import dev.thotaupiqueur.brewos.R
+import dev.thotaupiqueur.brewos.ui.art.BrewScene
 import dev.thotaupiqueur.brewos.ui.theme.Spacing
 
 /** Frame of a recipe or catalogue screen: title, optional back button and error banner. */
@@ -104,7 +105,13 @@ fun LoadingContent() {
 
 /** A centred explanation, for an empty, missing or failed content. */
 @Composable
-fun MessageContent(message: String, actionLabel: String? = null, onAction: () -> Unit = {}) {
+fun MessageContent(
+    message: String,
+    actionLabel: String? = null,
+    onAction: () -> Unit = {},
+    /** For an empty list, not for a failure: a brewing scene above the message. */
+    illustrated: Boolean = false,
+) {
     Column(
         Modifier
             .fillMaxSize()
@@ -112,6 +119,7 @@ fun MessageContent(message: String, actionLabel: String? = null, onAction: () ->
         verticalArrangement = Arrangement.spacedBy(Spacing.m, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        if (illustrated) BrewScene()
         Text(message, textAlign = TextAlign.Center)
         if (actionLabel != null) {
             TextButton(onClick = onAction) { Text(actionLabel) }

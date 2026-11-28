@@ -20,6 +20,8 @@ class ProgressRecorder(
     private val brewing: BrewingStore,
     scope: CoroutineScope,
     private val today: () -> LocalDate = LocalDate::now,
+    /** Called once the new records are stored, for the level-up sound. */
+    private val onEarned: () -> Unit = {},
 ) {
     private val job: Job = scope.launch {
         combine(recipes.state, brewing.state) { recipeState, brewingState ->
@@ -29,10 +31,11 @@ class ProgressRecorder(
                 .takeIf { it.newlyEarned.isNotEmpty() }
         }.filterNotNull().distinctUntilChanged().collect { report ->
             // The latest stored progress is read again: only the missing records are added.
-            brewing.updateProgress { progress ->
+            val stored = brewing.updateProgress { progress ->
                 val known = progress.badges.map { it.badge }.toSet()
                 progress.copy(badges = progress.badges + report.records.filter { it.badge !in known })
-            }
+            }.await()
+            if (stored) onEarned()
         }
     }
 
