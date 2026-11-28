@@ -27,6 +27,10 @@ class BundledCatalogRepository(private val openCatalog: () -> InputStream) : Cat
     companion object {
         const val ASSET_PATH = "catalog/catalog.json"
 
-        fun fromAssets(assets: AssetManager) = BundledCatalogRepository { assets.open(ASSET_PATH) }
+        /** Hops from the listehoublon.fr data set (CC BY 4.0), made by tools/import_listehoublon.py. */
+        const val OPEN_HOPS_ASSET_PATH = "catalog/open-hops-listehoublon.json"
+
+        fun fromAssets(assets: AssetManager, path: String = ASSET_PATH) =
+            BundledCatalogRepository { assets.open(path) }
     }
 }

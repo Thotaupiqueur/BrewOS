@@ -9,6 +9,7 @@ import dev.thotaupiqueur.brewos.catalog.CatalogStore
 import dev.thotaupiqueur.brewos.data.BrewOsStorage
 import dev.thotaupiqueur.brewos.data.catalog.BundledCatalogRepository
 import dev.thotaupiqueur.brewos.data.catalog.OfflineFirstCatalogRepository
+import dev.thotaupiqueur.brewos.data.catalog.SupplementedCatalogRepository
 import dev.thotaupiqueur.brewos.domain.water.WaterImport
 import dev.thotaupiqueur.brewos.domain.water.WaterQualitySource
 import dev.thotaupiqueur.brewos.domain.water.WaterSector
@@ -49,13 +50,18 @@ class AppUnderTest(
         context.deleteDatabase(database)
         catalogDirectory.deleteRecursively()
         storage = BrewOsStorage(context, database)
-        val catalog = OfflineFirstCatalogRepository(
-            bundled = BundledCatalogRepository.fromAssets(context.assets),
-            directory = catalogDirectory,
-            fetch = {
-                requests += it
-                throw IOException("réseau coupé pour le test")
-            },
+        val catalog = SupplementedCatalogRepository(
+            base = OfflineFirstCatalogRepository(
+                bundled = BundledCatalogRepository.fromAssets(context.assets),
+                directory = catalogDirectory,
+                fetch = {
+                    requests += it
+                    throw IOException("réseau coupé pour le test")
+                },
+            ),
+            supplement = BundledCatalogRepository.fromAssets(
+                context.assets, BundledCatalogRepository.OPEN_HOPS_ASSET_PATH,
+            ),
         )
         if (!firstLaunch) {
             runBlocking {

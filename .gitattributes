@@ -3,3 +3,4 @@
 gradlew text eol=lf
 # The catalogue is checked by SHA-256: its line endings must be the same on every checkout.
 data/src/main/assets/catalog/catalog.json text eol=lf
+data/src/main/assets/catalog/open-hops-listehoublon.json text eol=lf

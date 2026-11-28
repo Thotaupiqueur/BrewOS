@@ -18,6 +18,8 @@ import dev.thotaupiqueur.brewos.domain.recipe.Recipe
 import dev.thotaupiqueur.brewos.domain.recipe.RecipeBrewSettings
 import dev.thotaupiqueur.brewos.domain.recipe.RecipeIngredient
 import dev.thotaupiqueur.brewos.domain.recipe.RecipeTargets
+import dev.thotaupiqueur.brewos.domain.water.WaterImportRecord
+import dev.thotaupiqueur.brewos.domain.water.WaterObservation
 import dev.thotaupiqueur.brewos.domain.water.WaterProfile
 import java.time.Instant
 import java.time.LocalDate
@@ -88,6 +90,51 @@ internal data class EquipmentDocument(
 }
 
 @Serializable
+internal data class ObservationDocument(
+    val parameter: String,
+    val publishedText: String,
+    val unitCode: String,
+    val sampledAt: String,
+    val sampleCode: String,
+    val analysisPlaceCode: String? = null,
+) {
+    fun toDomain(): WaterObservation {
+        Instant.parse(sampledAt) // Refuses a malformed date.
+        return WaterObservation(
+            enumValueOf(parameter), publishedText, unitCode, sampledAt, sampleCode, analysisPlaceCode,
+        )
+    }
+
+    companion object {
+        fun of(observation: WaterObservation) = with(observation) {
+            ObservationDocument(parameter.name, publishedText, unitCode, sampledAt, sampleCode, analysisPlaceCode)
+        }
+    }
+}
+
+@Serializable
+internal data class ImportRecordDocument(
+    val source: SourceDocument,
+    val consultedOn: String,
+    val listedYear: Int? = null,
+    val supplySince: String? = null,
+    val observations: List<ObservationDocument>,
+) {
+    fun toDomain() = WaterImportRecord(
+        source.toDomain(), LocalDate.parse(consultedOn), listedYear, supplySince, observations.map { it.toDomain() },
+    )
+
+    companion object {
+        fun of(record: WaterImportRecord) = with(record) {
+            ImportRecordDocument(
+                SourceDocument.of(source), consultedOn.toString(), listedYear, supplySince,
+                observations.map(ObservationDocument::of),
+            )
+        }
+    }
+}
+
+@Serializable
 internal data class WaterDocument(
     val id: String,
     val name: String,
@@ -101,11 +148,13 @@ internal data class WaterDocument(
     val hardness: ValueDocument? = null,
     val ph: ValueDocument? = null,
     val notes: String,
+    /** Added by document format 2 and backup version 3. */
+    val importRecord: ImportRecordDocument? = null,
 ) {
     fun toDomain() = WaterProfile(
         id, name, commune, communeCode, district, networkCode, networkName,
         ions.entries.associate { enumValueOf<WaterIon>(it.key) to it.value.toDomain() },
-        alkalinity?.toDomain(), hardness?.toDomain(), ph?.toDomain(), notes,
+        alkalinity?.toDomain(), hardness?.toDomain(), ph?.toDomain(), notes, importRecord?.toDomain(),
     )
 
     companion object {
@@ -114,7 +163,7 @@ internal data class WaterDocument(
                 id, name, commune, communeCode, district, networkCode, networkName,
                 ions.entries.associate { it.key.name to it.value.toDocument() },
                 alkalinityFrenchDegrees?.toDocument(), totalHardnessFrenchDegrees?.toDocument(),
-                ph?.toDocument(), notes,
+                ph?.toDocument(), notes, importRecord?.let(ImportRecordDocument::of),
             )
         }
     }

@@ -59,6 +59,7 @@ class HubEauWaterQualitySource(
                     networkCode = it.networkCode,
                     networkName = it.networkName,
                     year = it.year.toIntOrNull(),
+                    supplySince = it.supplySince,
                 )
             }
             .distinct()
@@ -113,6 +114,7 @@ class HubEauWaterQualitySource(
         @SerialName("code_reseau") val networkCode: String,
         @SerialName("nom_reseau") val networkName: String,
         @SerialName("annee") val year: String,
+        @SerialName("debut_alim") val supplySince: String? = null,
     )
 
     @Serializable
@@ -126,17 +128,21 @@ class HubEauWaterQualitySource(
         @SerialName("resultat_alphanumerique") val text: String? = null,
         @SerialName("date_prelevement") val sampledAt: String? = null,
         @SerialName("code_prelevement") val sampleCode: String? = null,
+        @SerialName("code_lieu_analyse") val analysisPlaceCode: String? = null,
     ) {
         fun toSample(): WaterSample? {
             if (sampledAt == null) return null
-            return WaterSample(parameterCode, unitCode.orEmpty(), text.orEmpty(), sampledAt, sampleCode.orEmpty())
+            return WaterSample(
+                parameterCode, unitCode.orEmpty(), text.orEmpty(), sampledAt, sampleCode.orEmpty(),
+                analysisPlaceCode,
+            )
         }
     }
 
     private companion object {
         const val BASE = "https://hubeau.eaufrance.fr/api/v1/qualite_eau_potable/"
-        const val FIELDS =
-            "code_parametre,code_unite,resultat_alphanumerique,date_prelevement,code_prelevement"
+        const val FIELDS = "code_parametre,code_unite,resultat_alphanumerique,date_prelevement," +
+            "code_prelevement,code_lieu_analyse"
         const val MINIMUM_QUERY = 2
         const val SEARCH_SIZE = 2000
         const val RESULT_SIZE = 5

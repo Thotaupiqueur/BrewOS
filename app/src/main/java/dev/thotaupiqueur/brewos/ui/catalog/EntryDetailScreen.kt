@@ -89,6 +89,9 @@ private fun SourceBlock(source: DataSource) {
         Text(source.title, style = MaterialTheme.typography.titleSmall)
         Text(source.reliability.label, style = small, color = secondary)
         source.reference?.let { Text(it, style = small, color = secondary) }
+        source.collectedOn?.let {
+            Text(stringResource(R.string.source_collected_on, longDate(it)), style = small, color = secondary)
+        }
         Text(
             source.verifiedOn
                 ?.let { stringResource(R.string.source_verified_on, longDate(it)) }

@@ -41,7 +41,9 @@ class CatalogFlowTest {
     @Test
     fun theSearchIgnoresAccentsAndOpensTheSheet() {
         composeRule.onNode(hasSetTextAction()).performTextInput("PECHE")
-        app.waitForText("Mosaic")
+        // Several hops mention peach: the list is scrolled to the one looked for.
+        app.waitForText("Houblons")
+        scrollList("Mosaic")
 
         composeRule.onNodeWithText("Mosaic").performClick()
 
@@ -57,6 +59,20 @@ class CatalogFlowTest {
 
         app.waitForText("42,2 mg/L")
         composeRule.onNodeWithText("alcalinité (TAC)", substring = true).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun anOpenDataHopShowsItsRangesItsLicenceAndThatItWasNotChecked() {
+        composeRule.onNodeWithText("Houblons").performClick()
+        app.waitForText("Rechercher dans la catégorie")
+        composeRule.onNode(hasSetTextAction()).performTextInput("strisselspalt")
+        // The typed text matches too: the row is the node that is not the search field.
+        composeRule.onNode(hasText("Strisselspalt") and !hasSetTextAction()).performClick()
+
+        app.waitForText("1,8 à 5,7 %")
+        composeRule.onNodeWithText("licence CC BY 4.0 (https", substring = true).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Collecté le", substring = true).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Date de vérification : aucune").performScrollTo().assertIsDisplayed()
     }
 
     @Test

@@ -6,10 +6,17 @@ import dev.thotaupiqueur.brewos.domain.recipe.AmountUnit
 import dev.thotaupiqueur.brewos.domain.recipe.IngredientKind
 import dev.thotaupiqueur.brewos.domain.recipe.IngredientStage
 import dev.thotaupiqueur.brewos.domain.recipe.RecipeIngredient
+import java.text.Collator
+import java.util.Locale
 
 data class CatalogChoice(val id: String, val name: String)
 
-fun catalogChoices(catalog: Catalog, kind: IngredientKind): List<CatalogChoice> = when (kind) {
+fun catalogChoices(catalog: Catalog, kind: IngredientKind): List<CatalogChoice> {
+    val order = Collator.getInstance(Locale.FRANCE)
+    return entryChoices(catalog, kind).sortedWith { a, b -> order.compare(a.name, b.name) }
+}
+
+private fun entryChoices(catalog: Catalog, kind: IngredientKind): List<CatalogChoice> = when (kind) {
     IngredientKind.MALT -> catalog.malts.map { CatalogChoice(it.id, it.name) }
     IngredientKind.HOP -> catalog.hops.map { CatalogChoice(it.id, it.name) }
     IngredientKind.YEAST -> catalog.yeasts.map { CatalogChoice(it.id, it.name) }
@@ -115,11 +122,13 @@ data class IngredientDraft(
         )
     }
 
-    /** The manufacturer range, as a landmark only. */
+    /** The catalogue range, as a landmark only. */
     fun alphaHint(catalog: Catalog, formatter: QuantityFormatter): String? {
         if (!isHop) return null
-        val range = catalogId?.let { catalog.hop(it) }?.alphaAcidPercent ?: return null
-        return "Plage du fabricant : " + formatter.numberRange(range, "%", maxDecimals = 1)
+        val entry = catalogId?.let { catalog.hop(it) } ?: return null
+        val range = entry.alphaAcidPercent ?: return null
+        val label = catalog.rangeLabel(entry).replaceFirstChar(Char::uppercase)
+        return "$label : " + formatter.numberRange(range, "%", maxDecimals = 1)
     }
 
     fun errors(): List<String> = buildList {

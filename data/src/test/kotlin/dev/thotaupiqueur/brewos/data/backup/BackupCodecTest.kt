@@ -29,6 +29,9 @@ import dev.thotaupiqueur.brewos.domain.profile.UserProfile
 import dev.thotaupiqueur.brewos.domain.recipe.BuiltInRecipes
 import dev.thotaupiqueur.brewos.domain.recipe.RecipeBrewSettings
 import dev.thotaupiqueur.brewos.domain.recipe.RecipeDifficulty
+import dev.thotaupiqueur.brewos.domain.water.WaterImportRecord
+import dev.thotaupiqueur.brewos.domain.water.WaterObservation
+import dev.thotaupiqueur.brewos.domain.water.WaterParameter
 import dev.thotaupiqueur.brewos.domain.water.WaterProfile
 import java.time.Instant
 import java.time.LocalDate
@@ -44,6 +47,17 @@ internal object BackupFixtures {
         "Source", Reliability.BIBLIOGRAPHIC, "réf", "https://example.org", LocalDate.of(2026, 11, 28),
     )
     private val value = SourcedValue(3.5, source)
+
+    val importRecord = WaterImportRecord(
+        source = source,
+        consultedOn = LocalDate.of(2026, 11, 28),
+        listedYear = 2026,
+        supplySince = "2023-01-01",
+        observations = listOf(
+            WaterObservation(WaterParameter.SULFATE, "<0,50", "162", "2026-06-11T12:31:00Z", "S1", "L"),
+            WaterObservation(WaterParameter.PH, "8,0", "264", "2026-06-11T12:31:00Z", "S1"),
+        ),
+    )
 
     private val recipe = BuiltInRecipes.yuzuHaze(now).let { recipe ->
         recipe.copy(
@@ -125,13 +139,41 @@ class BackupCodecTest {
 
     @Test
     fun aNewerVersionIsNamedAsSuch() {
-        assertTrue(refused(text.replace("\"version\": 2", "\"version\": 3")).contains("plus récente"))
+        assertTrue(refused(text.withVersion(3, 4)).contains("plus récente"))
     }
 
     private fun String.withVersion(from: Int, to: Int) = replace("\"version\": $from", "\"version\": $to")
 
+    /** A version 2 file is a version 3 file without the water import record. */
+    private fun versionTwo() = text.withVersion(3, 2).replace(Regex(""",\s*"importRecord": null"""), "")
+
     /** A version 1 file is a version 2 file without the brewery name. */
-    private fun versionOne() = text.withVersion(2, 1).replace(Regex(""",\s*"breweryName": "[^"]*""" + "\""), "")
+    private fun versionOne() =
+        versionTwo().withVersion(2, 1).replace(Regex(""",\s*"breweryName": "[^"]*""" + "\""), "")
+
+    private val imported = data.copy(
+        brewing = data.brewing.copy(
+            waterProfiles = data.brewing.waterProfiles.map { it.copy(importRecord = BackupFixtures.importRecord) },
+        ),
+    )
+
+    @Test
+    fun theWaterImportRecordSurvivesARoundTrip() {
+        assertEquals(imported, BackupCodec.decode(BackupCodec.encode(imported)))
+    }
+
+    @Test
+    fun aVersionTwoBackupIsStillRead() {
+        val old = versionTwo()
+        assertFalse(old.contains("importRecord"))
+
+        assertEquals(data, BackupCodec.decode(old))
+    }
+
+    @Test
+    fun aWaterImportRecordNeedsVersionThree() {
+        refused(BackupCodec.encode(imported).withVersion(3, 2))
+    }
 
     @Test
     fun aVersionOneBackupIsStillReadWithoutABreweryName() {
@@ -143,7 +185,7 @@ class BackupCodecTest {
 
     @Test
     fun theBreweryNameMustMatchTheVersion() {
-        refused(text.withVersion(2, 1))
+        refused(versionTwo().withVersion(2, 1))
         refused(versionOne().withVersion(1, 2))
     }
 

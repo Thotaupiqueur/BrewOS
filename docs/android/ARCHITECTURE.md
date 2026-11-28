@@ -1,6 +1,6 @@
 # BrewOS Android : architecture
 
-Dernière mise à jour : configuration au premier lancement (A-037, A-038).
+Dernière mise à jour : résultats Hub'Eau censurés et houblons en données ouvertes (A-039, A-040).
 
 ## État
 
@@ -29,7 +29,9 @@ La référence fonctionnelle est l'app iOS dans `BrewOS-v2-phase2/`, **en lectur
 
 `assets/catalog/catalog.json` (`:data`) → `BundledCatalogRepository` → décodage → `CatalogValidator` → `Catalog`.
 
-La lecture renvoie un catalogue valide ou lève `CatalogException` (`ResourceMissing`, `Unreadable`, `Invalid`) : jamais de catalogue partiel ou vide par défaut. Le format est décrit dans `BrewOS-v2-phase2/BrewOS-v2/docs/CATALOG_FORMAT.md`, avec les précisions d'A-014 et A-015.
+La lecture renvoie un catalogue valide ou lève `CatalogException` (`ResourceMissing`, `Unreadable`, `Invalid`) : jamais de catalogue partiel ou vide par défaut. Le format est décrit dans `BrewOS-v2-phase2/BrewOS-v2/docs/CATALOG_FORMAT.md`, avec les précisions d'A-014, A-015 et A-040 (`collectedOn`).
+
+`assets/catalog/open-hops-listehoublon.json` (319 houblons, CC BY 4.0) est un second fichier au même format, produit par `tools/import_listehoublon.py`. `SupplementedCatalogRepository` l'ajoute au catalogue utilisé (A-040).
 
 Écrans → `CatalogStore` (`:app`) → `SyncableCatalogRepository` (`:domain`) → `OfflineFirstCatalogRepository` (`:data`) : catalogue embarqué, ou copie téléchargée si elle remplit les conditions d'A-025. Les appels sont bloquants ; `CatalogStore` les lance hors du fil principal. `HttpCatalogFetcher` est le seul accès réseau.
 
@@ -57,6 +59,7 @@ La lecture renvoie un catalogue valide ou lève `CatalogException` (`ResourceMis
 - Room reste interne à `:data`. Le schéma est exporté dans `data/schemas/` : un schéma publié ne se modifie plus (nouvelle version, migration et test).
 - La base et les fichiers locaux sont exclus de la sauvegarde et du transfert Android (A-022).
 - Schéma courant : v4 (A-038). Migrations 1 → 2, 2 → 3 et 3 → 4 testées.
+- Documents de brassage en format 1, sauf une eau importée de Hub'Eau, en format 2. Sauvegarde en version 3, versions 1 et 2 relues (A-039).
 - Premier lancement (A-037) : tant que `setupPending` est vrai, `BrewOsApp` affiche `ui/setup` à la place de la navigation. `SetupViewModel` garde le brouillon, puis écrit par `BrewingStore` et en dernier par `ProfileStore`.
 - `AppContainer` (`BrewOsApplication.kt`) assemble les dépendances à la main.
 - Une seule Activity, Navigation Compose. Une destination n'existe que si la fonctionnalité est utilisable.

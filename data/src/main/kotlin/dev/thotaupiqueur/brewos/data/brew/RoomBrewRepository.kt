@@ -40,6 +40,9 @@ internal interface BrewDocumentDao {
 /** Conversion between the domain and the stored documents. */
 internal object BrewDocumentMapping {
     const val FORMAT = 1
+
+    /** A water document with an import record. Every other document is in [FORMAT]. */
+    const val WATER_IMPORT_FORMAT = 2
     const val EQUIPMENT = "equipment"
     const val WATER = "water"
     const val SETTINGS = "settings"
@@ -50,7 +53,10 @@ internal object BrewDocumentMapping {
     fun entity(equipment: EquipmentProfile) =
         entity(EQUIPMENT, equipment.id, json.encodeToString(EquipmentDocument.of(equipment)))
 
-    fun entity(water: WaterProfile) = entity(WATER, water.id, json.encodeToString(WaterDocument.of(water)))
+    fun entity(water: WaterProfile) = entity(
+        WATER, water.id, json.encodeToString(WaterDocument.of(water)),
+        if (water.importRecord == null) FORMAT else WATER_IMPORT_FORMAT,
+    )
 
     fun entity(settings: RecipeBrewSettings) =
         entity(SETTINGS, settings.recipeId, json.encodeToString(SettingsDocument.of(settings)))
@@ -63,13 +69,12 @@ internal object BrewDocumentMapping {
 
     /** Throws on an unreadable document or an unknown format: nothing is skipped silently. */
     fun data(entities: List<BrewDocumentEntity>): BrewingData {
-        entities.firstOrNull { it.format != FORMAT || it.type !in setOf(EQUIPMENT, WATER, SETTINGS, SESSION) }
-            ?.let { error("Unknown brewing document: ${it.type}, format ${it.format}") }
+        entities.firstOrNull { !isKnown(it) }?.let(::refuse)
         fun payloads(type: String) = entities.filter { it.type == type }.map { it.payload }
         return BrewingData(
             equipment = payloads(EQUIPMENT).map { json.decodeFromString<EquipmentDocument>(it).toDomain() }
                 .sortedBy { it.name.lowercase() },
-            waterProfiles = payloads(WATER).map { json.decodeFromString<WaterDocument>(it).toDomain() }
+            waterProfiles = entities.filter { it.type == WATER }.map(::water)
                 .sortedBy { it.name.lowercase() },
             recipeSettings = payloads(SETTINGS).map { json.decodeFromString<SettingsDocument>(it).toDomain() },
             sessions = payloads(SESSION).map { json.decodeFromString<SessionDocument>(it).toDomain() }
@@ -77,7 +82,24 @@ internal object BrewDocumentMapping {
         )
     }
 
-    private fun entity(type: String, id: String, payload: String) = BrewDocumentEntity(type, id, FORMAT, payload)
+    private fun isKnown(entity: BrewDocumentEntity) = when (entity.type) {
+        WATER -> entity.format == FORMAT || entity.format == WATER_IMPORT_FORMAT
+        EQUIPMENT, SETTINGS, SESSION -> entity.format == FORMAT
+        else -> false
+    }
+
+    private fun refuse(entity: BrewDocumentEntity): Nothing =
+        error("Unknown brewing document: ${entity.type}, format ${entity.format}")
+
+    /** Each format has an exact shape. */
+    private fun water(entity: BrewDocumentEntity): WaterProfile {
+        val document = json.decodeFromString<WaterDocument>(entity.payload)
+        if ((document.importRecord != null) != (entity.format == WATER_IMPORT_FORMAT)) refuse(entity)
+        return document.toDomain()
+    }
+
+    private fun entity(type: String, id: String, payload: String, format: Int = FORMAT) =
+        BrewDocumentEntity(type, id, format, payload)
 }
 
 internal class RoomBrewRepository(private val dao: BrewDocumentDao) : BrewRepository {

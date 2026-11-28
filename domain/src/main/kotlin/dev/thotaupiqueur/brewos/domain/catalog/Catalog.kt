@@ -39,6 +39,16 @@ data class Catalog(
     /** Known sources of an entry, in the entry's order. */
     fun sourcesFor(entry: CatalogEntry): List<DataSource> = entry.sourceIds.mapNotNull { sources[it] }
 
+    /** How to name a range of [entry]: it is the manufacturer's only when every source is. */
+    fun rangeLabel(entry: CatalogEntry): String {
+        val found = sourcesFor(entry)
+        return if (found.isNotEmpty() && found.all { it.reliability == Reliability.MANUFACTURER }) {
+            "plage du fabricant"
+        } else {
+            "plage indicative du catalogue"
+        }
+    }
+
     fun provenanceOf(entry: CatalogEntry): ProvenanceSummary {
         val found = sourcesFor(entry)
         val weakest = found.minByOrNull { trustRank(it.reliability) }

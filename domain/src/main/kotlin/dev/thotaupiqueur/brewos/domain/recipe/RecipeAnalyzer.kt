@@ -163,13 +163,17 @@ class RecipeAnalyzer(
 
     private fun MutableList<ValidationIssue>.hops(recipe: Recipe, catalog: Catalog) {
         for (line in recipe.ingredientsOf(IngredientKind.HOP)) {
-            val catalogRange = line.catalogId?.let { catalog.hop(it) }?.alphaAcidPercent
+            val entry = line.catalogId?.let { catalog.hop(it) }
+            val catalogRange = entry?.alphaAcidPercent
+            val rangeLabel = entry?.let(catalog::rangeLabel).orEmpty()
             val alpha = line.alphaAcidPercent
             val fields = listOf(line.name)
 
             if (alpha == null && line.stage != IngredientStage.DRY_HOP) {
                 val hint = catalogRange
-                    ?.let { " Plage du fabricant, à titre de repère : ${percentRange(it)}." }
+                    ?.let {
+                        " ${rangeLabel.replaceFirstChar(Char::uppercase)}, à titre de repère : ${percentRange(it)}."
+                    }
                     .orEmpty()
                 report(
                     "hop.alpha.missing", INFO,
@@ -183,7 +187,7 @@ class RecipeAnalyzer(
                 report(
                     "hop.alpha.outsideCatalogRange", INFO,
                     message = "Acide alpha hors de la plage du catalogue : ${line.name}",
-                    detail = "Vous avez saisi ${formatter.measure(alpha, "%", 1)}, la plage du fabricant est " +
+                    detail = "Vous avez saisi ${formatter.measure(alpha, "%", 1)}, la $rangeLabel est " +
                         "${percentRange(catalogRange)}. Les lots varient : la valeur de votre étiquette fait foi.",
                     fields = fields,
                 )

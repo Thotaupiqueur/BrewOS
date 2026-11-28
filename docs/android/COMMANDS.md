@@ -177,3 +177,35 @@ L'APK release n'est pas couvert par les tests instrumentés : refaire le contrô
 Le parcours sur l'APK release a révélé un chevauchement de textes au récapitulatif avec un nom d'eau long, qu'aucun test ne détectait : corrigé et revu sur le même écran. Une faute d'accord (« Aucun » pour la photo et l'eau) a ensuite été corrigée.
 
 **Non vérifié :** API 26 à 36 ; téléphone physique ; TalkBack, grandes polices, paysage et rotation pendant l'assistant ; thème sombre sur l'assistant ; fermeture du processus par le système pendant l'assistant ; écrans d'échec d'enregistrement de l'assistant (logique couverte par les tests locaux) ; restauration d'une sauvegarde version 1 sur appareil (couverte par les tests locaux).
+
+## Mettre à jour les houblons de listehoublon.fr
+
+Télécharger le fichier JSON indiqué sur <https://listehoublon.fr/donnees/>, hors du dépôt, puis :
+
+```powershell
+python -X utf8 tools\import_listehoublon.py <chemin>\listehoublon-varietes.json --collected-on AAAA-MM-JJ
+```
+
+Relire les différences, la licence et le journal de la source, lancer les tests, puis mettre à jour l'empreinte et les effectifs dans `OpenHopsTest`, `PackagedCatalogTest` et A-040. La liste des variétés écartées est dans le script. Un identifiant publié ne doit pas disparaître : des recettes peuvent y faire référence, et **aucun test ne le contrôle encore** pour ce fichier.
+
+## Résultats après l'eau censurée et les données ouvertes (2026-11-28)
+
+| Vérification | Résultat |
+| --- | --- |
+| Avant le commit de la configuration au premier lancement : vérification complète avec `clean` et `--rerun-tasks` | Réussie, 446 tests locaux et 49 sur émulateur |
+| Vérification complète avec `clean` et `--rerun-tasks` | Réussie |
+| Tests `:core` | 135 sur 135 |
+| Tests `:domain` | 75 sur 75 |
+| Tests locaux `:data` | 134 sur 134 |
+| Tests locaux `:app` | 138 sur 138 |
+| Tests instrumentés `:data`, émulateur API 37 | 19 sur 19 |
+| Tests instrumentés `:app`, émulateur API 37 | 33 sur 33 |
+| Lint `:core`, `:domain`, `:data` | Aucun problème |
+| Lint `:app` | 0 erreur, 5 avertissements (comme avant) |
+| APK release, mise à niveau depuis l'APK release du commit `a4e895f` | Eau de Rennes importée par l'ancienne version relue après mise à niveau |
+| APK release, Hub'Eau réel (INSEE 73109) | Chlorures « sous le seuil (<0,50) » ; eau enregistrée, relue après arrêt forcé |
+| APK release, fiche Strisselspalt | Plages, licence, date de collecte, « Date de vérification : aucune » ; journal des plantages vide |
+
+Pendant ce contrôle, le vrai service Hub'Eau a dépassé le délai une fois (avec l'ancienne version) ; une lecture directe de l'API a aussi reçu un 502. L'application signale l'échec et permet de réessayer ; elle ne réessaie pas d'elle-même.
+
+**Non vérifié :** API 26 à 36 ; téléphone physique ; TalkBack, grandes polices, paysage, thème sombre sur les nouveaux écrans ; rotation avec la fenêtre de choix ouverte ; sélection avec recherche d'un houblon sur l'APK release (couverte par un test instrumenté en debug) ; durée de chargement du catalogue élargi (non mesurée) ; restauration sur appareil d'une sauvegarde version 2 ou 3 contenant un import (couverte par les tests locaux) ; exactitude des valeurs de listehoublon face aux fiches des obtenteurs.

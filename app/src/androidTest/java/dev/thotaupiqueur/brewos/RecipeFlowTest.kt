@@ -83,6 +83,30 @@ class RecipeFlowTest {
         assertNull(saved.packagedVolumeLiters)
     }
 
+    /** The hop list is long: it is searched. Its range stays a landmark and fills nothing in. */
+    @Test
+    fun aHopIsChosenBySearchingTheCatalogue() {
+        newRecipe()
+        field("Nom").performTextInput("Houblonnée")
+        scrollAndClick("Ajouter un ingrédient")
+        click("Malt ou céréale")
+        click("Houblon")
+        click("Ingrédient personnalisé")
+        app.waitForText("Rechercher dans la liste")
+        field("Rechercher dans la liste").performTextInput("strissel")
+        composeRule.onNodeWithText("Strisselspalt").performClick()
+
+        composeRule.onNodeWithText("Plage indicative du catalogue : 1,8 à 5,7", substring = true)
+            .performScrollTo().assertIsDisplayed()
+        click("Valider")
+        click("Enregistrer")
+
+        app.waitForText("Houblonnée")
+        val line = app.storedRecipes().first { it.name == "Houblonnée" }.ingredients.single()
+        assertEquals("hop.listehoublon.strisselspalt", line.catalogId)
+        assertNull(line.alphaAcidPercent)
+    }
+
     @Test
     fun leavingAChangedFormAsksFirst() {
         newRecipe()

@@ -38,6 +38,8 @@ internal data class SourceRecord(
     val reference: String? = null,
     val url: String? = null,
     val verifiedOn: String? = null,
+    /** BrewOS addition to the iOS format. */
+    val collectedOn: String? = null,
 )
 
 @Serializable

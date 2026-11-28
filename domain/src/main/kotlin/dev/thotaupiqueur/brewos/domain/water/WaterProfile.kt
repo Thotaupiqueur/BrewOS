@@ -22,11 +22,17 @@ data class WaterProfile(
     val totalHardnessFrenchDegrees: SourcedValue? = null,
     val ph: SourcedValue? = null,
     val notes: String = "",
+    /** Null for a profile typed or copied from the catalogue. */
+    val importRecord: WaterImportRecord? = null,
 ) {
     companion object {
         /** Copy of a catalogue profile, with its source and with the same gaps. */
         fun fromCatalog(entry: WaterProfileEntry, catalog: Catalog, id: String): WaterProfile {
-            val source: DataSource? = catalog.sourcesFor(entry).firstOrNull()
+            val source: DataSource? = catalog.sourcesFor(entry).firstOrNull()?.let { source ->
+                val collected = source.collectedOn ?: return@let source
+                val reference = listOfNotNull(source.reference, "Collecté le $collected.").joinToString(" ")
+                source.copy(reference = reference, collectedOn = null)
+            }
             fun value(number: Double?) = number?.let { SourcedValue(it, source) }
             val ions = listOf(
                 WaterIon.CALCIUM to entry.calciumMgPerL,

@@ -17,6 +17,8 @@ data class WaterSector(
     val networkName: String,
     /** Latest year for which the source lists this network. */
     val year: Int?,
+    /** Day, as published, since which the network supplies this commune or district. */
+    val supplySince: String? = null,
 )
 
 /** Parameters read from the public sanitary control, with the unit codes that are accepted. */
@@ -40,7 +42,76 @@ data class WaterSample(
     /** ISO 8601 date and time. */
     val sampledAt: String,
     val sampleCode: String,
+    /** Where the analysis was made, as published: "T" in the field, "L" in a laboratory. */
+    val analysisPlaceCode: String? = null,
 )
+
+/** What a published text says. A threshold is never a concentration. */
+sealed interface PublishedResult {
+    data class Measured(val value: Double) : PublishedResult
+
+    /** Below the detection or quantification limit [limit]: the concentration is unknown. */
+    data class BelowThreshold(val limit: Double) : PublishedResult
+
+    data class AboveThreshold(val limit: Double) : PublishedResult
+
+    /** "N.M.", free text, or a unit that is not the expected one. */
+    data object NotUsable : PublishedResult
+}
+
+/** One published result kept with a profile, exactly as published. */
+data class WaterObservation(
+    val parameter: WaterParameter,
+    val publishedText: String,
+    val unitCode: String,
+    /** ISO 8601 date and time. */
+    val sampledAt: String,
+    val sampleCode: String,
+    val analysisPlaceCode: String? = null,
+) {
+    val result: PublishedResult
+        get() {
+            if (unitCode !in parameter.unitCodes) return PublishedResult.NotUsable
+            val match = published.matchEntire(publishedText.trim()) ?: return PublishedResult.NotUsable
+            val (sign, digits) = match.destructured
+            val number = digits.replace(',', '.').toDouble()
+            return when (sign) {
+                "<" -> PublishedResult.BelowThreshold(number)
+                ">" -> PublishedResult.AboveThreshold(number)
+                else -> PublishedResult.Measured(number)
+            }
+        }
+
+    /** Day of the sample, in UTC. */
+    val sampledOn: LocalDate get() = sampleInstant(sampledAt).atOffset(ZoneOffset.UTC).toLocalDate()
+
+    private companion object {
+        val published = Regex("""([<>]?)\s*(\d+(?:[.,]\d+)?)""")
+    }
+}
+
+/** Where an imported profile comes from, and the results it was built from. */
+data class WaterImportRecord(
+    val source: DataSource,
+    val consultedOn: LocalDate,
+    /** Year for which the source listed the network. */
+    val listedYear: Int?,
+    val supplySince: String?,
+    /** The results of the latest sampling date of each parameter. */
+    val observations: List<WaterObservation>,
+) {
+    fun observationsOf(parameter: WaterParameter) = observations.filter { it.parameter == parameter }
+
+    /** Parameters for which the source published no result for this network. */
+    val unpublished: List<WaterParameter>
+        get() = WaterParameter.entries.filter { observationsOf(it).isEmpty() }
+}
+
+internal fun sampleInstant(text: String): Instant = try {
+    Instant.parse(text)
+} catch (error: java.time.format.DateTimeParseException) {
+    throw WaterSourceException("Date de prélèvement illisible : « $text ».", error)
+}
 
 data class WaterImport(
     val profile: WaterProfile,
@@ -60,35 +131,37 @@ interface WaterQualitySource {
 }
 
 /**
- * Turns published results into a profile. For each parameter only the most recent result counts: if
- * it is a threshold ("<5") or in an unexpected unit, the value stays absent. An older number is
- * never put in its place, and nothing is derived from another parameter.
+ * Turns published results into a profile. For each parameter only the results of its most recent
+ * sampling date count. A value exists only when they all give the same measured number: a threshold
+ * ("<5"), an unexpected unit or two different results leave it absent. An older number is never put
+ * in its place, and nothing is derived from another parameter.
  */
 object WaterImportBuilder {
-    private val number = Regex("""\d+([.,]\d+)?""")
+    private const val PAGE = "https://hubeau.eaufrance.fr/page/api-qualite-eau-potable"
+    private const val TITLE = "Hub'Eau, qualité de l'eau potable (contrôle sanitaire)"
 
     fun build(sector: WaterSector, samples: List<WaterSample>, consultedOn: LocalDate, id: String): WaterImport {
         val notes = mutableListOf<String>()
         val values = mutableMapOf<WaterParameter, SourcedValue>()
+        val observations = mutableListOf<WaterObservation>()
         for (parameter in WaterParameter.entries) {
-            val latest = samples
-                .filter { it.parameterCode == parameter.code }
-                .maxByOrNull { instantOf(it.sampledAt) }
-            if (latest == null) {
+            val latest = latestOf(parameter, samples)
+            if (latest.isEmpty()) {
                 notes.add("${parameter.label} : aucun résultat publié pour ce réseau.")
                 continue
             }
-            val day = instantOf(latest.sampledAt).atOffset(ZoneOffset.UTC).toLocalDate()
-            val text = latest.text.trim()
-            when {
-                latest.unitCode !in parameter.unitCodes ->
-                    notes.add("${parameter.label} : unité inattendue (code ${latest.unitCode}), valeur non reprise.")
-                !number.matches(text) ->
-                    notes.add("${parameter.label} : dernier résultat « $text » du $day, sans valeur exploitable.")
-                else -> values[parameter] = SourcedValue(
-                    text.replace(',', '.').toDouble(),
-                    source(sector, latest, day, consultedOn),
-                )
+            observations.addAll(latest)
+            val first = latest.first()
+            if (latest.map { it.result to it.unitCode }.distinct().size > 1) {
+                val texts = latest.joinToString(" et ") { "« ${it.publishedText} »" }
+                notes.add("${parameter.label} : résultats différents du ${first.sampledOn} ($texts), aucun n'est retenu.")
+                continue
+            }
+            val result = first.result
+            if (result is PublishedResult.Measured) {
+                values[parameter] = SourcedValue(result.value, valueSource(sector, first, consultedOn))
+            } else {
+                notes.add("${parameter.label} : ${explanation(first)}")
             }
         }
         val name = listOfNotNull(sector.communeName, sector.district, sector.networkName).joinToString(" · ")
@@ -105,22 +178,72 @@ object WaterImportBuilder {
             totalHardnessFrenchDegrees = values[WaterParameter.TOTAL_HARDNESS],
             ph = values[WaterParameter.PH],
             notes = "Chaque valeur est le dernier résultat publié pour son paramètre : les dates peuvent différer.",
+            importRecord = WaterImportRecord(
+                source = networkSource(sector, consultedOn),
+                consultedOn = consultedOn,
+                listedYear = sector.year,
+                supplySince = sector.supplySince,
+                observations = observations,
+            ),
         )
         return WaterImport(profile, notes)
     }
 
-    private fun instantOf(text: String): Instant = try {
-        Instant.parse(text)
-    } catch (error: java.time.format.DateTimeParseException) {
-        throw WaterSourceException("Date de prélèvement illisible : « $text ».", error)
+    /** The distinct results of the most recent sampling date, in an order that does not depend on the answer. */
+    private fun latestOf(parameter: WaterParameter, samples: List<WaterSample>): List<WaterObservation> {
+        val published = samples.filter { it.parameterCode == parameter.code }
+        if (published.isEmpty()) return emptyList()
+        val latest = published.maxOf { sampleInstant(it.sampledAt) }
+        return published
+            .filter { sampleInstant(it.sampledAt) == latest }
+            .map {
+                WaterObservation(
+                    parameter, it.text.trim(), it.unitCode, it.sampledAt, it.sampleCode, it.analysisPlaceCode,
+                )
+            }
+            .distinct()
+            .sortedWith(compareBy({ it.sampleCode }, { it.analysisPlaceCode.orEmpty() }, { it.publishedText }))
     }
 
-    private fun source(sector: WaterSector, sample: WaterSample, day: LocalDate, consultedOn: LocalDate) = DataSource(
-        title = "Hub'Eau, qualité de l'eau potable (contrôle sanitaire)",
+    /** Why a result that is not a measurement gives no value. */
+    private fun explanation(observation: WaterObservation): String {
+        val text = observation.publishedText
+        val day = observation.sampledOn
+        return when (observation.result) {
+            is PublishedResult.BelowThreshold ->
+                "sous le seuil publié « $text » le $day. La concentration n'est pas connue : ni zéro, ni le seuil."
+            is PublishedResult.AboveThreshold ->
+                "au-dessus du seuil publié « $text » le $day. La concentration n'est pas connue."
+            else -> if (observation.unitCode !in observation.parameter.unitCodes) {
+                "unité inattendue (code ${observation.unitCode}), valeur non reprise."
+            } else {
+                "dernier résultat « $text » du $day, sans valeur exploitable."
+            }
+        }
+    }
+
+    private fun valueSource(sector: WaterSector, observation: WaterObservation, consultedOn: LocalDate) = source(
+        "Réseau ${sector.networkCode} (${sector.networkName}), commune ${sector.communeCode} ; " +
+            "prélèvement ${observation.sampleCode} du ${observation.sampledOn}.",
+        consultedOn,
+    )
+
+    private fun networkSource(sector: WaterSector, consultedOn: LocalDate): DataSource {
+        val district = sector.district?.let { ", secteur $it" }.orEmpty()
+        val year = sector.year?.let { ", liste $it" }.orEmpty()
+        return source(
+            "Unité de distribution ${sector.networkCode} (${sector.networkName}) ; commune " +
+                "${sector.communeName} (INSEE ${sector.communeCode})$district$year. Données du contrôle " +
+                "sanitaire, Licence Ouverte 2.0.",
+            consultedOn,
+        )
+    }
+
+    private fun source(reference: String, consultedOn: LocalDate) = DataSource(
+        title = TITLE,
         reliability = Reliability.BIBLIOGRAPHIC,
-        reference = "Réseau ${sector.networkCode} (${sector.networkName}), commune ${sector.communeCode} ; " +
-            "prélèvement ${sample.sampleCode} du $day.",
-        url = "https://hubeau.eaufrance.fr/page/api-qualite-eau-potable",
+        reference = reference,
+        url = PAGE,
         verifiedOn = consultedOn,
     )
 }

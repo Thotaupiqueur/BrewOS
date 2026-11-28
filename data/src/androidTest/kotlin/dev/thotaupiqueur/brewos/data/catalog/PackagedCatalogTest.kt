@@ -17,4 +17,12 @@ class PackagedCatalogTest {
         assertEquals("2026-11-20.1", catalog.catalogVersion)
         assertEquals(15, catalog.entries.size)
     }
+
+    @Test
+    fun loadsTheOpenDataHopsFromTheApplicationAssets() {
+        val assets = InstrumentationRegistry.getInstrumentation().targetContext.assets
+        val hops = BundledCatalogRepository.fromAssets(assets, BundledCatalogRepository.OPEN_HOPS_ASSET_PATH)
+            .loadCatalog().hops
+        assertEquals(319, hops.size)
+    }
 }

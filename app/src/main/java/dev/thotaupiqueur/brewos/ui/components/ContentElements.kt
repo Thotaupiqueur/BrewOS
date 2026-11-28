@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ListItem
@@ -19,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -28,11 +32,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.thotaupiqueur.brewos.R
 import dev.thotaupiqueur.brewos.core.provenance.Reliability
+import dev.thotaupiqueur.brewos.core.search.TextNormalizer
 import dev.thotaupiqueur.brewos.domain.catalog.ProvenanceSummary
 import dev.thotaupiqueur.brewos.ui.catalog.Fact
 import dev.thotaupiqueur.brewos.ui.provenanceText
 import dev.thotaupiqueur.brewos.ui.theme.Spacing
 import dev.thotaupiqueur.brewos.ui.theme.measurement
+
+/** From this number of options on, a choice is searched rather than scrolled. */
+private const val SEARCHABLE_FROM = 25
 
 /** Above this length, a value is written under its label so that neither is squeezed. */
 private const val INLINE_VALUE_LENGTH = 22
@@ -116,6 +124,12 @@ fun <T> SelectField(label: String, options: List<Pair<T, String>>, selected: T, 
                 Text(current, style = MaterialTheme.typography.bodyLarge)
             }
         }
+        if (options.size > SEARCHABLE_FROM) {
+            if (open) {
+                SearchableOptions(label, options, selected, onSelect = onSelect, onClose = { open = false })
+            }
+            return@Box
+        }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             options.forEach { (option, text) ->
                 DropdownMenuItem(
@@ -127,6 +141,54 @@ fun <T> SelectField(label: String, options: List<Pair<T, String>>, selected: T, 
                 )
             }
         }
+    }
+}
+
+/** A long list is searched in a dialog: a menu would build every line at once. */
+@Composable
+private fun <T> SearchableOptions(
+    label: String,
+    options: List<Pair<T, String>>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    onClose: () -> Unit,
+) {
+    var query by rememberSaveable { mutableStateOf("") }
+    val shown = remember(options, query) { matchingOptions(options, query) }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(label) },
+        text = {
+            Column {
+                SearchField(stringResource(R.string.option_search_label), query) { query = it }
+                if (shown.isEmpty()) Text(stringResource(R.string.search_no_result))
+                LazyColumn(Modifier.heightIn(max = 400.dp)) {
+                    items(shown) { (option, text) ->
+                        Text(
+                            text,
+                            fontWeight = if (option == selected) FontWeight.Bold else null,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(role = Role.Button) {
+                                    onClose()
+                                    onSelect(option)
+                                }
+                                .padding(vertical = Spacing.m),
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/** Options whose text holds every word of [query], accents and case ignored. */
+internal fun <T> matchingOptions(options: List<Pair<T, String>>, query: String): List<Pair<T, String>> {
+    val words = TextNormalizer.tokens(query)
+    return options.filter { (_, text) ->
+        val folded = TextNormalizer.fold(text)
+        words.all { it in folded }
     }
 }
 

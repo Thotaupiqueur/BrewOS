@@ -29,6 +29,7 @@ import dev.thotaupiqueur.brewos.domain.recipe.RecipeGrainBill
 import dev.thotaupiqueur.brewos.domain.recipe.RecipeTargets
 import dev.thotaupiqueur.brewos.domain.recipe.entryFor
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -179,6 +180,15 @@ class RecipeAnalyzerTest {
 
         assertEquals(INFO, analyze(magnum(18.0)).find("hop.alpha.outsideCatalogRange")?.severity)
         assertNull(analyze(magnum(13.0)).find("hop.alpha.outsideCatalogRange"))
+
+        val manufacturer = checkNotNull(analyze(magnum(18.0)).find("hop.alpha.outsideCatalogRange"))
+        assertTrue("plage du fabricant" in manufacturer.detail.orEmpty())
+        val indicative = catalog.copy(
+            sources = catalog.sources.mapValues { it.value.copy(reliability = Reliability.INDICATIVE) },
+        )
+        val aggregated = checkNotNull(analyze(magnum(18.0), indicative).find("hop.alpha.outsideCatalogRange"))
+        assertTrue("plage indicative du catalogue" in aggregated.detail.orEmpty())
+        assertFalse("fabricant" in aggregated.detail.orEmpty())
     }
 
     @Test

@@ -13,6 +13,8 @@ import dev.thotaupiqueur.brewos.core.water.WaterIon
 import dev.thotaupiqueur.brewos.domain.equipment.BrewTechnique
 import dev.thotaupiqueur.brewos.domain.equipment.EquipmentField
 import dev.thotaupiqueur.brewos.domain.equipment.EquipmentProfile
+import dev.thotaupiqueur.brewos.domain.water.WaterImportRecord
+import dev.thotaupiqueur.brewos.domain.water.WaterParameter
 import dev.thotaupiqueur.brewos.domain.water.WaterProfile
 import dev.thotaupiqueur.brewos.domain.water.WaterSector
 import dev.thotaupiqueur.brewos.ui.components.ConfirmDialog
@@ -188,6 +190,7 @@ fun WaterEditorScreen(
             FormField("Secteur ou quartier", draft.district, { onChange(draft.copy(district = it)) })
             draft.original?.networkName?.let { SupportingText("Réseau : $it") }
             draft.original?.notes?.takeIf { it.isNotEmpty() }?.let { SupportingText(it) }
+            draft.original?.importRecord?.let { PublishedResults(it) }
             FormField("Source des valeurs que vous saisissez", draft.citation, { onChange(draft.copy(citation = it)) })
             SupportingText("Laissez vide ce que l'analyse ne donne pas : rien n'est estimé ni converti.")
             WaterIon.entries.forEach { ion ->
@@ -219,6 +222,18 @@ fun WaterEditorScreen(
             },
             onDismiss = { confirmDeletion = false },
         )
+    }
+}
+
+/** The origin of an imported analysis and the results it was built from, thresholds included. */
+@Composable
+private fun PublishedResults(record: WaterImportRecord) {
+    SectionHeader("Résultats publiés")
+    record.source.reference?.let { SupportingText(it) }
+    SupportingText(record.summary())
+    record.observations.forEach { SupportingText(it.describe()) }
+    if (record.unpublished.isNotEmpty()) {
+        SupportingText("Aucun résultat publié : ${record.unpublished.joinToString(", ") { it.label }}.")
     }
 }
 
@@ -259,15 +274,19 @@ fun WaterSearchScreen(
                 val profile = preview.profile
                 SectionHeader(profile.name)
                 SupportingText(profile.notes)
-                val rows = WaterIon.entries.map { it.label to profile.ions[it] } + listOf(
-                    "TAC (°f)" to profile.alkalinityFrenchDegrees,
-                    "Dureté (°f)" to profile.totalHardnessFrenchDegrees,
-                    "pH" to profile.ph,
+                val rows = WaterIon.entries.map { ion ->
+                    Triple(ion.label, profile.ions[ion], WaterParameter.entries.first { it.ion == ion })
+                } + listOf(
+                    Triple("TAC (°f)", profile.alkalinityFrenchDegrees, WaterParameter.TOTAL_ALKALINITY),
+                    Triple("Dureté (°f)", profile.totalHardnessFrenchDegrees, WaterParameter.TOTAL_HARDNESS),
+                    Triple("pH", profile.ph, WaterParameter.PH),
                 )
-                rows.forEach { (label, value) ->
-                    MeasureRow(label, value?.let { NumberInput.text(it.value) } ?: "non renseigné")
+                rows.forEach { (label, value, parameter) ->
+                    val absent = profile.importRecord?.absentValueLabel(parameter) ?: "non renseigné"
+                    MeasureRow(label, value?.let { NumberInput.text(it.value) } ?: absent)
                     value?.source?.reference?.let { SupportingText(it) }
                 }
+                profile.importRecord?.let { PublishedResults(it) }
                 if (preview.notes.isNotEmpty()) {
                     SectionHeader("Valeurs non importées")
                     preview.notes.forEach { SupportingText(it) }

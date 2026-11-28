@@ -159,11 +159,17 @@ class OfflineFirstCatalogRepository(
     }
 
     companion object {
-        fun create(context: Context): SyncableCatalogRepository = OfflineFirstCatalogRepository(
-            bundled = BundledCatalogRepository.fromAssets(context.applicationContext.assets),
-            // Excluded from the Android backup like every other file (A-022).
-            directory = File(context.applicationContext.filesDir, "catalog"),
-            fetch = HttpCatalogFetcher()::fetch,
-        )
+        fun create(context: Context): SyncableCatalogRepository {
+            val assets = context.applicationContext.assets
+            return SupplementedCatalogRepository(
+                base = OfflineFirstCatalogRepository(
+                    bundled = BundledCatalogRepository.fromAssets(assets),
+                    // Excluded from the Android backup like every other file (A-022).
+                    directory = File(context.applicationContext.filesDir, "catalog"),
+                    fetch = HttpCatalogFetcher()::fetch,
+                ),
+                supplement = BundledCatalogRepository.fromAssets(assets, BundledCatalogRepository.OPEN_HOPS_ASSET_PATH),
+            )
+        }
     }
 }

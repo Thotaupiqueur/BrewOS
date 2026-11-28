@@ -55,10 +55,13 @@ internal data class BackupDocument(
 /** The BrewOS backup file: strict on reading, so that a restore never loses data silently. */
 internal object BackupCodec {
     const val FORMAT = "brewos-backup"
-    const val VERSION = 2
+    const val VERSION = 3
 
     /** The first version with the brewery name. Older files are still read. */
     private const val BREWERY_NAME_VERSION = 2
+
+    /** The first version with the water import record. */
+    private const val IMPORT_RECORD_VERSION = 3
 
     private val json = Json {
         prettyPrint = true
@@ -98,6 +101,9 @@ internal object BackupCodec {
             require((profile.breweryName != null) == (version >= BREWERY_NAME_VERSION)) {
                 "The brewery name does not match the backup version."
             }
+        }
+        require(version >= IMPORT_RECORD_VERSION || document.waterProfiles.all { it.importRecord == null }) {
+            "A water import record does not match the backup version."
         }
         val data = toDomain(document)
         checkIdentifiers(data)

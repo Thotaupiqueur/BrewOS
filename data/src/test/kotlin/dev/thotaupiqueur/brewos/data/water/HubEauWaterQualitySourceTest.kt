@@ -1,6 +1,7 @@
 package dev.thotaupiqueur.brewos.data.water
 
 import dev.thotaupiqueur.brewos.core.water.WaterIon
+import dev.thotaupiqueur.brewos.domain.water.PublishedResult
 import dev.thotaupiqueur.brewos.domain.water.WaterSector
 import dev.thotaupiqueur.brewos.domain.water.WaterSourceException
 import java.io.IOException
@@ -102,6 +103,34 @@ class HubEauWaterQualitySourceTest {
         assertNull(import.profile.alkalinityFrenchDegrees)
         assertEquals(9, requests.size)
         assertTrue(requests.all { "code_reseau=035004230" in it.query && "code_commune=35238" in it.query })
+    }
+
+    @Test
+    fun theSectorKeepsTheStartOfSupply() {
+        assertEquals("2023-01-01", source { page(network("2026")) }.searchSectors("35238").single().supplySince)
+    }
+
+    /** Copy of a real answer: `resultat_numerique` is 0 for a result below a threshold. */
+    @Test
+    fun aCensoredResultKeepsItsThresholdDateSampleAndPlace() {
+        val import = source { uri ->
+            if ("code_parametre=1338" in uri.query) {
+                page(
+                    """{"code_parametre":"1338","code_unite":"162","resultat_alphanumerique":"<0,50",""" +
+                        """"resultat_numerique":0.0,"date_prelevement":"2026-06-11T12:31:00Z",""" +
+                        """"code_prelevement":"07300263550","code_lieu_analyse":"L"}""",
+                )
+            } else {
+                page("")
+            }
+        }.fetchProfile(sector, consulted, "id")
+        assertNull(import.profile.ions[WaterIon.SULFATE])
+        val observation = checkNotNull(import.profile.importRecord).observations.single()
+        assertEquals(PublishedResult.BelowThreshold(0.5), observation.result)
+        assertEquals("2026-06-11T12:31:00Z", observation.sampledAt)
+        assertEquals("07300263550", observation.sampleCode)
+        assertEquals("L", observation.analysisPlaceCode)
+        assertTrue(requests.all { "code_lieu_analyse" in it.query })
     }
 
     @Test

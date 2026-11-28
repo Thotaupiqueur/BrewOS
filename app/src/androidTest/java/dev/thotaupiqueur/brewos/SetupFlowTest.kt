@@ -13,8 +13,9 @@ import androidx.compose.ui.test.performTextInput
 import dev.thotaupiqueur.brewos.core.units.TemperatureUnit
 import dev.thotaupiqueur.brewos.domain.profile.UserProfile
 import dev.thotaupiqueur.brewos.domain.water.WaterImport
-import dev.thotaupiqueur.brewos.domain.water.WaterProfile
+import dev.thotaupiqueur.brewos.domain.water.WaterImportBuilder
 import dev.thotaupiqueur.brewos.domain.water.WaterQualitySource
+import dev.thotaupiqueur.brewos.domain.water.WaterSample
 import dev.thotaupiqueur.brewos.domain.water.WaterSector
 import java.time.LocalDate
 import org.junit.After
@@ -32,8 +33,12 @@ class SetupFlowTest {
         override fun searchSectors(query: String) =
             listOf(WaterSector("00000", "VILLE D'ESSAI", null, "1", "RESEAU D'ESSAI", 2026))
 
-        override fun fetchProfile(sector: WaterSector, consultedOn: LocalDate, id: String) =
-            WaterImport(WaterProfile(id, "Eau d'essai"), emptyList())
+        /** One result below its threshold, as the real service publishes it. */
+        override fun fetchProfile(sector: WaterSector, consultedOn: LocalDate, id: String): WaterImport {
+            val sodium = WaterSample("1375", "162", "<5", "2026-06-11T12:31:00Z", "S1", "L")
+            val import = WaterImportBuilder.build(sector, listOf(sodium), consultedOn, id)
+            return import.copy(profile = import.profile.copy(name = "Eau d'essai"))
+        }
     }
 
     private val app by lazy { AppUnderTest(composeRule, "setup-flow-test", firstLaunch = true, water = water) }
@@ -81,6 +86,9 @@ class SetupFlowTest {
         app.waitForText("VILLE D'ESSAI")
         scrollAndClick("VILLE D'ESSAI")
         app.waitForText("Retenir cette eau")
+        composeRule.onNodeWithText("sous le seuil (<5)").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Sodium : « <5 » · 11/06/2026 · prélèvement S1 · laboratoire")
+            .performScrollTo().assertIsDisplayed()
         scrollAndClick("Retenir cette eau")
         app.waitForText("Eau d'essai")
         // Nothing is written before the end of the setup.
@@ -102,6 +110,10 @@ class SetupFlowTest {
         assertEquals(TemperatureUnit.FAHRENHEIT, profile.units.temperature)
         assertEquals(false, profile.setupPending)
         assertEquals(listOf("Eau d'essai"), app.storedBrewing().waterProfiles.map { it.name })
+        // Read back from the database: the threshold is kept, and no concentration is made of it.
+        val stored = app.storedBrewing().waterProfiles.single()
+        assertEquals(emptyMap<Any, Any>(), stored.ions)
+        assertEquals(listOf("<5"), stored.importRecord?.observations?.map { it.publishedText })
         assertEquals(listOf("Ma cuve"), app.storedBrewing().equipment.map { it.name })
 
         click("Réglages")

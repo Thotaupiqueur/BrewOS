@@ -314,3 +314,47 @@ L'utilisateur a validé A-037 et A-038 le 2026-11-28. La liste de ce qui n'est p
 - Schéma **v4** (`AutoMigration(3, 4)`) : `brewery_name` (défaut vide) et `setup_pending` (défaut 0, pour les profils existants) dans `user_profile`.
 - Sauvegarde `brewos-backup` **version 2** : ajoute `breweryName` au profil. La version 1 reste lue ; chaque version a une forme exacte. Une version antérieure de l'application refuse un fichier version 2.
 - `setupPending` n'est pas sauvegardé : un profil restauré ne redemande pas la configuration.
+
+## Eau censurée et données ouvertes
+
+La demande de l'utilisateur fixe le périmètre : résultats Hub'Eau sous le seuil, conservation des dates, des réseaux, des communes et de la provenance, aucune valeur devinée ; enrichissement du catalogue par des données ouvertes avec source, date de collecte et plages indicatives, sans valeur de lot inventée. Les choix ci-dessous ont été faits pendant le travail.
+
+L'utilisateur a validé le 2026-11-28 les entrées A-039 et A-040, **y compris** : les lectures contradictoires (comme le pH de Rennes) laissées sans choix et toutes deux visibles ; le rapprochement du « Magnum » d'Allemagne avec Hallertauer Magnum, en gardant « Magnum (USA) » ; l'exclusion des 24 houblons « douteuses ou renommages ».
+
+### A-039 · Résultats Hub'Eau conservés tels que publiés (2026-11-28) · validé · complète A-032, A-034 et A-038
+- **Constat sur le service réel (2026-11-28) :** un résultat sous le seuil est publié « <0,50 », « <1 » ou « <12,2 » avec `resultat_numerique` à 0 ; « N.M. » avec une valeur numérique nulle. `resultat_numerique` n'est toujours pas lu.
+- Chaque profil importé garde, pour la dernière date de chaque paramètre : texte publié, code d'unité, date et heure, code du prélèvement et lieu d'analyse (`T` terrain, `L` laboratoire, d'après la documentation de l'API). La lecture (mesure, sous le seuil, au-dessus du seuil, inexploitable) en est **déduite**, jamais enregistrée.
+- Un seuil ne devient **ni zéro, ni le seuil, ni la moitié du seuil** : la concentration reste absente, et l'écran dit pourquoi. Elle est donc inconnue pour les calculs.
+- **Choix nouveau :** plusieurs résultats différents à la même date et heure laissent la valeur absente, et tous sont conservés. Cas réel : Rennes publie pour un même prélèvement un pH de terrain (8,0) et un pH de laboratoire (8,3). Auparavant, l'ordre de la réponse décidait. Aucune préférence entre terrain et laboratoire n'est appliquée.
+- Le profil garde aussi l'unité de distribution, la commune (INSEE), le secteur, l'année de la liste, la date de début d'alimentation (`debut_alim`) et le jour de consultation. Les paramètres sans aucun résultat publié sont nommés. Bicarbonates et TAC ne sont jamais déduits l'un de l'autre.
+- Seuls les résultats de la dernière date sont gardés : pas d'historique.
+- Une eau importée avant cette version n'a pas ces informations ; elles ne sont pas reconstituées. Il faut refaire l'import.
+- **Formats :** un document d'eau avec import est en `format` 2 ; les autres documents restent en format 1, inchangés. Sauvegarde `brewos-backup` **version 3** ; les versions 1 et 2 restent lues. Le schéma Room reste en v4. Une version antérieure de l'application refuse un fichier version 3 et ne peut pas lire un document en format 2.
+
+### A-040 · Houblons de listehoublon.fr (2026-11-28) · validé · complète A-014, A-025 et A-027, révise A-033
+- **Source :** jeu « Variétés de houblon » de listehoublon.fr, publié aussi sur [data.gouv.fr](https://www.data.gouv.fr/datasets/varietes-de-houblon-composition-chimique-aromes-et-culture-listehoublon-fr) par l'organisation HOPSTOCK. Journal : <https://listehoublon.fr/donnees/>.
+- **Licence : CC BY 4.0** (<https://creativecommons.org/licenses/by/4.0/deed.fr>), réutilisation commerciale comprise, avec la mention « listehoublon.fr ». Attribution, lien vers la licence et indication de la modification sont dans la source de **chaque** entrée ; l'avertissement du catalogue cite aussi la source et la licence. La licence couvre ces données, non le reste du projet.
+- **Collecte :** 2026-11-28. Données datées par la source du 2026-11-19. SHA-256 du fichier lu : `05d9222461d29143add6c30e67c0effd098295574ac86e2d0f1220cb9beaae3d`. Le fichier brut n'est pas versionné.
+- **Fichier séparé** `assets/catalog/open-hops-listehoublon.json`, produit par `tools/import_listehoublon.py` et contrôlé par empreinte. `catalog.json` reste identique à la référence iOS. `SupplementedCatalogRepository` ajoute ce complément au catalogue utilisé, embarqué ou téléchargé. Sur un identifiant commun, le catalogue de base l'emporte ; la version affichée reste la sienne.
+- **Repris :** nom, pays, acides alpha et bêta, cohumulone, huiles totales, texte des descripteurs d'arôme (non découpé), statut de référence et avertissement éventuel. **Non repris :** année, usage, composition des huiles, familles d'arômes, styles, substituts, culture, protection, disponibilité, fiches PDF.
+- **319 variétés sur 356.** Écartées : 24 « douteuses ou renommages » ; 10 sans aucune des quatre valeurs ; 3 déjà au catalogue d'après des documents de fabricants (Citra, Mosaic, et « Magnum » d'Allemagne, rapproché de Hallertauer Magnum — **rapprochement fait par BrewOS**). « Magnum (USA) » est gardé. Les variétés sans statut renseigné sont gardées, avec la mention.
+- **Fiabilité : « Indicatif », non vérifié.** La source dit reprendre des fiches d'obtenteurs et de négociants ; BrewOS **n'a recontrôlé aucune valeur** auprès d'eux. Contrôle fait : les 2 552 bornes des quatre champs repris (min et max, absences comprises) concordent avec le fichier lu.
+- Une valeur non publiée reste absente. Deux bornes égales sont gardées telles quelles. Aucune valeur de lot : l'acide alpha d'une recette reste saisi avec sa source (A-028) ; la plage n'est qu'un repère, nommé « Plage indicative du catalogue » et non « du fabricant » (même règle dans l'analyse).
+- **Écarts constatés, non corrigés** (alpha, %) : Citra 10-15 ici contre 11-13 au catalogue ; Magnum 12-14 contre 11-16 pour Hallertauer Magnum. Mosaic concorde sur l'alpha (11,5-13,5). Les entrées du catalogue existant ne changent pas.
+- **Format :** `collectedOn` (facultatif) est ajouté aux sources de catalogue, avec `DataSource.collectedOn`. Une date de collecte n'est pas une date de vérification. Ajout de BrewOS au format iOS, `schemaVersion` inchangé : une version antérieure refuserait un fichier qui l'emploie. Une eau copiée depuis le catalogue garde cette date dans sa référence.
+- **Interface :** listes de 25 choix ou plus (houblons) dans une fenêtre avec recherche ; ingrédients du catalogue triés par ordre alphabétique.
+
+#### Autres sources examinées le 2026-11-28 (examen limité, aucune intégrée)
+
+| Source | Constat | Décision |
+| --- | --- | --- |
+| data.gouv.fr, recherches « malt », « levure », « houblon », « brassage », « biere » (12 premiers résultats de chacune) | Aucun jeu de caractéristiques de malts ou de levures vu. Pour le houblon : listehoublon et un indice de prix (Brewstock) | Prix hors périmètre |
+| [beerproto/dataset](https://github.com/beerproto/dataset) | MIT ; fichiers de malts, sucres et levures. Dans les extraits lus : ni URL source ni date de collecte par ligne, descriptions de style commercial, valeurs de floculation et d'atténuation recodées en nombres | Écartée : provenance non traçable. La licence du dépôt ne prouve pas les droits sur les contenus |
+| [hoparoma.com](https://hoparoma.com/terms.html) | Les conditions interdisent la collecte automatisée et la constitution de jeux de données | Écartée |
+| [sboulema/BrewDB](https://github.com/sboulema/BrewDB) | CC BY-SA 4.0 d'après un résumé de recherche web ; dépôt **non ouvert** | Non évaluée |
+| [andybarilla/openbeerdata](https://github.com/andybarilla/openbeerdata) | ODbL d'après un résumé de recherche web ; dépôt **non ouvert** | Non évaluée |
+
+**Malts et levures : aucun ajout.** Les catalogues de malts et de levures ne changent pas.
+
+#### Hub'Eau : licence
+La page de l'API ne nomme pas de licence. Le jeu « Résultats du contrôle sanitaire de l'eau distribuée commune par commune » est publié sur data.gouv.fr sous **Licence Ouverte 2.0** (`lov2`, lu par l'API de data.gouv.fr le 2026-11-28). Qu'il s'agisse du même jeu que celui servi par Hub'Eau vient de la page de l'API, d'après un résumé automatique de cette page.

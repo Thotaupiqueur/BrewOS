@@ -196,7 +196,7 @@
     <string name="ingredient_temperature">Température du palier (°C)</string>
     <string name="ingredient_duration">Durée du dry hop (jours)</string>
     <string name="ingredient_alpha">Acide alpha du paquet (%)</string>
-    <string name="ingredient_alpha_footer">Relevez la valeur sur l\'étiquette : elle varie selon le lot. La plage du fabricant n\'est jamais appliquée à votre place.</string>
+    <string name="ingredient_alpha_footer">Relevez la valeur sur l\'étiquette : elle varie selon le lot. La plage du catalogue n\'est jamais appliquée à votre place.</string>
     <string name="ingredient_note">Note (facultatif)</string>
     <string name="ingredient_confirm">Valider</string>
 
@@ -205,21 +205,23 @@
     <string name="search_category_label">Rechercher dans la catégorie</string>
     <string name="search_no_result">Aucun résultat.</string>
     <string name="search_clear">Effacer</string>
+    <string name="option_search_label">Rechercher dans la liste</string>
     <string name="catalog_categories">Catégories</string>
     <string name="catalog_styles">Styles BJCP 2021</string>
     <string name="catalog_data">Données</string>
     <string name="catalog_load_failed">Catalogue indisponible. Aucun catalogue de remplacement n\'est utilisé.</string>
     <string name="catalog_bundled">Catalogue de l\'application, version %1$s</string>
     <string name="catalog_downloaded">Catalogue téléchargé, version %1$s</string>
-    <string name="catalog_notice_bundled">Valeurs indicatives à recouper avec les fiches techniques. Elles ont été relevées dans des extraits de recherche web, parfois sur des copies de revendeurs. Pour un brassin, l\'étiquette du lot fait foi.</string>
+    <string name="catalog_notice_bundled">Valeurs indicatives à recouper avec les fiches techniques. Elles ont été relevées dans des extraits de recherche web, parfois sur des copies de revendeurs. La plupart des houblons viennent de listehoublon.fr (licence CC BY 4.0) et n\'ont pas été recontrôlés par BrewOS. Pour un brassin, l\'étiquette du lot fait foi.</string>
     <string name="catalog_notice_downloaded">Valeurs indicatives à recouper avec les fiches techniques. BrewOS contrôle la cohérence d\'un catalogue téléchargé, pas l\'exactitude de ses valeurs.</string>
     <string name="entry_not_found">Cette entrée n\'existe pas dans la version actuelle du catalogue.</string>
     <string name="entry_facts">Caractéristiques</string>
-    <string name="entry_aromas">Arômes (fabricant)</string>
+    <string name="entry_aromas">Arômes (selon la source)</string>
     <string name="entry_missing">Non renseigné par la source (jamais estimé) : %1$s.</string>
     <string name="entry_notes">Notes sur les données</string>
     <string name="entry_sources">Provenance et sources</string>
     <string name="source_verified_on">Vérifié le %1$s</string>
+    <string name="source_collected_on">Collecté le %1$s dans un jeu de données</string>
     <string name="source_never_verified">Date de vérification : aucune</string>
     <string name="source_open">Ouvrir la source dans le navigateur</string>
     <string name="link_failed">Aucune application ne peut ouvrir ce lien.</string>

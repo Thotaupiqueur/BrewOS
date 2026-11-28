@@ -26,6 +26,8 @@ data class DataSource(
     val url: String? = null,
     /** Date the value was checked in the source. Null means never checked. */
     val verifiedOn: LocalDate? = null,
+    /** Date the value was copied from a data set. Copying is not checking: see [verifiedOn]. */
+    val collectedOn: LocalDate? = null,
 ) {
     val isVerified: Boolean get() = verifiedOn != null
 }

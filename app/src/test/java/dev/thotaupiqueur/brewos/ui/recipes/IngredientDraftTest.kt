@@ -1,6 +1,7 @@
 package dev.thotaupiqueur.brewos.ui.recipes
 
 import dev.thotaupiqueur.brewos.core.formatting.QuantityFormatter
+import dev.thotaupiqueur.brewos.core.provenance.Reliability
 import dev.thotaupiqueur.brewos.domain.recipe.AmountUnit
 import dev.thotaupiqueur.brewos.domain.recipe.BuiltInRecipes
 import dev.thotaupiqueur.brewos.domain.recipe.IngredientKind
@@ -27,6 +28,27 @@ class IngredientDraftTest {
         assertEquals("", draft.alpha)
         assertNull(draft.toIngredient()!!.alphaAcidPercent)
         assertEquals("Plage du fabricant : 11 à 13 %", draft.alphaHint(catalog, QuantityFormatter()))
+    }
+
+    /** A range taken from a directory of hops must not be presented as the manufacturer's. */
+    @Test
+    fun anAggregatedRangeIsNotPresentedAsTheManufacturersOne() {
+        val indicative = catalog.copy(
+            sources = catalog.sources.mapValues { it.value.copy(reliability = Reliability.INDICATIVE) },
+        )
+        val draft = draft().selecting("hop.citra")
+
+        assertEquals("Plage indicative du catalogue : 11 à 13 %", draft.alphaHint(indicative, QuantityFormatter()))
+        assertEquals("", draft.alpha)
+    }
+
+    @Test
+    fun theCatalogueChoicesAreInFrenchAlphabeticalOrder() {
+        val names = catalog.hops.map { it.copy(id = it.id) }
+        val extra = names.first().copy(id = "hop.extra", name = "Élan")
+        val choices = catalogChoices(catalog.copy(hops = names + extra), IngredientKind.HOP)
+
+        assertEquals(listOf("Citra", "Élan", "Hallertauer Magnum", "Mosaic"), choices.map { it.name })
     }
 
     @Test

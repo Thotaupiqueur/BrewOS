@@ -57,9 +57,11 @@ internal object CatalogJsonReader {
     }
 
     private fun toSource(id: String, record: SourceRecord, problems: MutableList<String>): DataSource {
-        val verifiedOn = record.verifiedOn?.let { text ->
-            parseDay(text).also { if (it == null) problems += "Source $id : date de vérification illisible ($text)." }
+        fun day(text: String?, what: String) = text?.let {
+            parseDay(it).also { day -> if (day == null) problems += "Source $id : date de $what illisible ($it)." }
         }
+        val verifiedOn = day(record.verifiedOn, "vérification")
+        val collectedOn = day(record.collectedOn, "collecte")
         val url = record.url
         if (url != null && !isWebAddress(url)) problems += "Source $id : URL illisible ($url)."
         return DataSource(
@@ -68,6 +70,7 @@ internal object CatalogJsonReader {
             reference = record.reference,
             url = url,
             verifiedOn = verifiedOn,
+            collectedOn = collectedOn,
         )
     }
 
