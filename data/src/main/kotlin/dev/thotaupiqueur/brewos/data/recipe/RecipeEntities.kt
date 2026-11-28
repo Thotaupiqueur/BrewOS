@@ -69,6 +69,14 @@ internal data class RecipeIngredientEntity(
     @ColumnInfo(name = "color_ebc") val colorEbc: Double? = null,
     @ColumnInfo(name = "attenuation_percent") val attenuationPercent: Double? = null,
     @ColumnInfo(name = "properties_source") val propertiesSource: String? = null,
+    // Added by version 5: yeast pitching details.
+    @ColumnInfo(name = "yeast_form") val yeastForm: String? = null,
+    @ColumnInfo(name = "package_count") val packageCount: Int? = null,
+    @ColumnInfo(name = "cells_per_package_billions") val cellsPerPackageBillions: Double? = null,
+    /** ISO date, such as 2026-11-28. */
+    @ColumnInfo(name = "manufactured_on") val manufacturedOn: String? = null,
+    @ColumnInfo(name = "starter_volume_liters") val starterVolumeLiters: Double? = null,
+    @ColumnInfo(name = "starter_gravity") val starterGravity: Double? = null,
 )
 
 /** Remembers the built-in recipes already inserted, so that a deleted one is not recreated. */

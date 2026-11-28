@@ -36,6 +36,17 @@ class SettingsFlowTest {
 
     private fun back() = composeRule.onNodeWithContentDescription("Retour").performClick()
 
+    /** Only the built-in recipe is stored: it is not the brewer's work, so nothing is earned yet. */
+    @Test
+    fun theProgressStartsAtTheFirstLevelWithEveryBadgeToEarn() {
+        composeRule.onNodeWithText("Progression").performClick()
+
+        app.waitForText("Niveau 1 · Apprenti brasseur")
+        composeRule.onNodeWithText("0 badge(s) sur 9").assertIsDisplayed()
+        composeRule.onNodeWithText("Première recette").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Matériel par défaut", substring = true).performScrollTo().assertIsDisplayed()
+    }
+
     @Test
     fun choosingAUnitUpdatesThePreviewAndIsStored() {
         composeRule.onNodeWithText("Unités").performClick()

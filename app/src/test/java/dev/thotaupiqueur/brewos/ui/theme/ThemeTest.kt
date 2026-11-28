@@ -1,6 +1,9 @@
 package dev.thotaupiqueur.brewos.ui.theme
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Typography
 import androidx.compose.ui.graphics.Color
 import dev.thotaupiqueur.brewos.core.units.BeerColor
@@ -92,5 +95,46 @@ class ThemeTest {
     @Test
     fun measurementsUseTabularFigures() {
         assertEquals("tnum", Typography().measurement.fontFeatureSettings)
+        assertEquals("tnum", BrewOsTypography.measurement.fontFeatureSettings)
+    }
+
+    @Test
+    fun badgeTextIsReadableInBothThemes() {
+        for (dark in listOf(false, true)) {
+            BadgeTone.entries.forEach { tone ->
+                val colors = badgeColors(tone, dark)
+                val ratio = contrastRatio(colors.content, colors.container)
+                assertTrue("$tone, dark=$dark: $ratio", ratio >= MIN_TEXT_CONTRAST)
+            }
+        }
+    }
+
+    @Test
+    fun aCautionDoesNotLookLikeACheckedValue() {
+        for (dark in listOf(false, true)) {
+            assertNotEquals(badgeColors(BadgeTone.CAUTION, dark), badgeColors(BadgeTone.CHECKED, dark))
+            assertNotEquals(badgeColors(BadgeTone.CAUTION, dark), badgeColors(BadgeTone.USER, dark))
+        }
+    }
+
+    @Test
+    fun surfacesAreWarmNeutrals() {
+        for (dark in listOf(false, true)) {
+            val background = brewOsColorScheme(null, dark).background
+            assertTrue("dark=$dark: $background", background.red > background.blue)
+        }
+    }
+
+    @Test
+    fun cardsAndControlsAreRounded() {
+        assertEquals(RoundedCornerShape(10.dp), BrewOsShapes.small)
+        assertEquals(RoundedCornerShape(16.dp), BrewOsShapes.medium)
+        assertEquals(RoundedCornerShape(24.dp), BrewOsShapes.large)
+    }
+
+    @Test
+    fun titlesAreSemiBold() {
+        assertEquals(FontWeight.SemiBold, BrewOsTypography.titleLarge.fontWeight)
+        assertEquals(FontWeight.SemiBold, BrewOsTypography.titleMedium.fontWeight)
     }
 }

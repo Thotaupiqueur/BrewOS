@@ -8,7 +8,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -23,7 +22,9 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import dev.thotaupiqueur.brewos.R
+import dev.thotaupiqueur.brewos.ui.components.BeerFillIndicator
 import dev.thotaupiqueur.brewos.catalog.CatalogState
 import dev.thotaupiqueur.brewos.catalog.SyncStatus
 import dev.thotaupiqueur.brewos.ui.components.Notice
@@ -72,10 +73,10 @@ fun CatalogSyncScreen(
                 Text(stringResource(R.string.sync_now))
             }
             if (running) {
-                LinearProgressIndicator(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = Spacing.l),
+                BeerFillIndicator(
+                    stringResource(R.string.sync_running),
+                    Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s),
+                    size = 40.dp,
                 )
             }
             val message = when (val sync = state.sync) {

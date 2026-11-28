@@ -19,7 +19,10 @@ import dev.thotaupiqueur.brewos.core.formatting.QuantityFormatter
 import dev.thotaupiqueur.brewos.domain.catalog.Catalog
 import dev.thotaupiqueur.brewos.domain.recipe.IngredientKind
 import dev.thotaupiqueur.brewos.domain.recipe.IngredientStage
+import dev.thotaupiqueur.brewos.domain.recipe.YeastPitchForm
 import dev.thotaupiqueur.brewos.ui.components.ScreenScaffold
+import dev.thotaupiqueur.brewos.ui.components.SectionCard
+import java.time.LocalDate
 import dev.thotaupiqueur.brewos.ui.components.SectionHeader
 import dev.thotaupiqueur.brewos.ui.components.SelectField
 import dev.thotaupiqueur.brewos.ui.components.SupportingText
@@ -154,6 +157,7 @@ fun IngredientEditorScreen(
                     { text -> onChange { it.copy(attenuation = text) } }, keyboardType = KeyboardType.Decimal,
                 )
             }
+            if (draft.showsYeast) YeastFields(draft, onChange)
             if (draft.showsSource) {
                 FormField(
                     stringResource(R.string.ingredient_source), draft.source,
@@ -161,6 +165,7 @@ fun IngredientEditorScreen(
                 )
                 SupportingText(stringResource(R.string.ingredient_source_footer))
             }
+            if (draft.showsYeast) YeastFeedback(draft, catalog, formatter)
             SectionHeader(stringResource(R.string.section_notes))
             FormField(
                 stringResource(R.string.ingredient_note), draft.note,
@@ -174,5 +179,52 @@ fun IngredientEditorScreen(
                 )
             }
         }
+    }
+}
+
+/** Form of the yeast, packages and cells, manufacturing date and, for a starter, its wort. */
+@Composable
+private fun YeastFields(draft: IngredientDraft, onChange: ((IngredientDraft) -> IngredientDraft) -> Unit) {
+    SectionHeader(stringResource(R.string.yeast_pitching))
+    SelectField(
+        label = stringResource(R.string.yeast_form),
+        options = listOf<Pair<YeastPitchForm?, String>>(null to stringResource(R.string.undefined_feminine)) +
+            YeastPitchForm.entries.map { it to it.label },
+        selected = draft.yeastForm,
+        onSelect = { form -> onChange { it.withYeastForm(form) } },
+    )
+    FormField(
+        stringResource(R.string.yeast_packages), draft.packages,
+        { text -> onChange { it.copy(packages = text) } }, keyboardType = KeyboardType.Number,
+    )
+    FormField(
+        stringResource(R.string.yeast_cells), draft.cells,
+        { text -> onChange { it.copy(cells = text) } }, keyboardType = KeyboardType.Decimal,
+    )
+    FormField(
+        stringResource(R.string.yeast_manufactured), draft.manufactured,
+        { text -> onChange { it.copy(manufactured = text) } },
+    )
+    if (draft.showsStarter) {
+        FormField(
+            stringResource(R.string.yeast_starter_volume), draft.starterVolume,
+            { text -> onChange { it.copy(starterVolume = text) } }, keyboardType = KeyboardType.Decimal,
+        )
+        FormField(
+            stringResource(R.string.yeast_starter_gravity), draft.starterGravity,
+            { text -> onChange { it.copy(starterGravity = text) } }, keyboardType = KeyboardType.Decimal,
+        )
+    }
+}
+
+/** What is known, computed or not estimated, said in words. */
+@Composable
+private fun YeastFeedback(draft: IngredientDraft, catalog: Catalog, formatter: QuantityFormatter) {
+    val lines = draft.yeastFeedback(catalog, formatter, LocalDate.now())
+    if (lines.isEmpty()) return
+    SectionHeader(stringResource(R.string.yeast_feedback))
+    SectionCard {
+        lines.forEach { SupportingText(it) }
+        SupportingText(stringResource(R.string.yeast_feedback_footer))
     }
 }

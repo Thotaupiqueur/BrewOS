@@ -31,11 +31,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.thotaupiqueur.brewos.R
-import dev.thotaupiqueur.brewos.core.provenance.Reliability
 import dev.thotaupiqueur.brewos.core.search.TextNormalizer
-import dev.thotaupiqueur.brewos.domain.catalog.ProvenanceSummary
 import dev.thotaupiqueur.brewos.ui.catalog.Fact
-import dev.thotaupiqueur.brewos.ui.provenanceText
 import dev.thotaupiqueur.brewos.ui.theme.Spacing
 import dev.thotaupiqueur.brewos.ui.theme.measurement
 
@@ -64,27 +61,12 @@ fun FactRows(facts: List<Fact>) {
     }
 }
 
-/** The provenance in words: an indicative value is never told apart by its colour alone. */
-@Composable
-fun ProvenanceLabel(summary: ProvenanceSummary, modifier: Modifier = Modifier) {
-    Text(
-        text = provenanceText(summary),
-        style = MaterialTheme.typography.labelMedium,
-        color = if (summary.reliability == Reliability.INDICATIVE) {
-            MaterialTheme.colorScheme.error
-        } else {
-            MaterialTheme.colorScheme.onSurfaceVariant
-        },
-        modifier = modifier,
-    )
-}
-
-/** A standing warning about the reliability of the shown values. */
+/** A message about the current situation, such as why a downloaded catalogue is not used. */
 @Composable
 fun Notice(text: String) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceVariant,
-        shape = MaterialTheme.shapes.small,
+        shape = MaterialTheme.shapes.medium,
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = Spacing.l, vertical = Spacing.s),

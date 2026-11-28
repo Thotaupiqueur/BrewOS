@@ -21,7 +21,10 @@ internal fun contrastRatio(first: Color, second: Color): Float {
 private val AmberLight = Color(0xFF9A5B14)
 private val AmberDark = Color(0xFFE0A04A)
 
-/** Neutral surfaces: the accent, taken from the beer, is the only strong colour. */
+/**
+ * Neutral surfaces with a slight malt warmth: the accent, taken from the beer, stays the only
+ * strong colour. The lightest and darkest containers are bounded by the contrast of the amber.
+ */
 private class Neutrals(
     val background: Color,
     val containerLowest: Color,
@@ -38,30 +41,63 @@ private class Neutrals(
 }
 
 private val LightNeutrals = Neutrals(
-    background = Color(0xFFF7F7F9),
+    background = Color(0xFFFAF7F3),
     containerLowest = Color(0xFFFFFFFF),
-    containerLow = Color(0xFFF5F5F7),
-    container = Color(0xFFF2F2F5),
-    containerHigh = Color(0xFFEEEEF2),
-    containerHighest = Color(0xFFEBEBF0),
-    onSurface = Color(0xFF1C1C1E),
-    onSurfaceVariant = Color(0xFF48484A),
-    outline = Color(0xFF6C6C70),
-    outlineVariant = Color(0xFFC6C6C8),
+    containerLow = Color(0xFFF8F4EF),
+    container = Color(0xFFF5F1EB),
+    containerHigh = Color(0xFFF3EEE8),
+    containerHighest = Color(0xFFF0EBE4),
+    onSurface = Color(0xFF1E1A16),
+    onSurfaceVariant = Color(0xFF4D453C),
+    outline = Color(0xFF7A6F63),
+    outlineVariant = Color(0xFFD8CFC4),
 )
 
 private val DarkNeutrals = Neutrals(
-    background = Color(0xFF111113),
-    containerLowest = Color(0xFF0B0B0C),
-    containerLow = Color(0xFF19191B),
-    container = Color(0xFF1C1C1E),
-    containerHigh = Color(0xFF252527),
-    containerHighest = Color(0xFF2C2C2E),
-    onSurface = Color(0xFFF2F2F7),
-    onSurfaceVariant = Color(0xFFC7C7CC),
-    outline = Color(0xFF8E8E93),
-    outlineVariant = Color(0xFF38383A),
+    background = Color(0xFF14110E),
+    containerLowest = Color(0xFF0D0B09),
+    containerLow = Color(0xFF1C1814),
+    container = Color(0xFF211C17),
+    containerHigh = Color(0xFF2A241E),
+    containerHighest = Color(0xFF332C25),
+    onSurface = Color(0xFFF3EDE6),
+    onSurfaceVariant = Color(0xFFCFC4B8),
+    outline = Color(0xFF978B7E),
+    outlineVariant = Color(0xFF463E35),
 )
+
+/** Kind of reliability badge. A caution is told apart by its words too, never by colour alone. */
+enum class BadgeTone {
+    /** A document with a check date. */
+    CHECKED,
+
+    /** Entered or measured by the user. */
+    USER,
+
+    /** Indicative, or a document never checked. */
+    CAUTION,
+}
+
+data class BadgeColors(val container: Color, val content: Color)
+
+/** Fixed badge colours: they do not follow the beer accent, so that a caution keeps its look. */
+fun badgeColors(tone: BadgeTone, dark: Boolean): BadgeColors = when (tone) {
+    BadgeTone.CHECKED -> if (dark) {
+        BadgeColors(Color(0xFF1B3A24), Color(0xFFA9E2B6))
+    } else {
+        BadgeColors(Color(0xFFDDF0E1), Color(0xFF1D5A2D))
+    }
+    BadgeTone.USER -> if (dark) {
+        BadgeColors(DarkNeutrals.containerHighest, DarkNeutrals.onSurface)
+    } else {
+        BadgeColors(LightNeutrals.containerHighest, LightNeutrals.onSurface)
+    }
+    BadgeTone.CAUTION -> if (dark) {
+        BadgeColors(Color(0xFF4A2D0B), Color(0xFFFFC98A))
+    } else {
+        BadgeColors(Color(0xFFFFE6C7), Color(0xFF853F00))
+    }
+}
 
 /**
  * The accent of a theme. A beer colour is darkened (light theme) or lightened (dark theme) just

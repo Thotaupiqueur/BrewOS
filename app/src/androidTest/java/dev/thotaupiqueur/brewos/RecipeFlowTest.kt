@@ -1,7 +1,11 @@
 package dev.thotaupiqueur.brewos
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -61,6 +65,7 @@ class RecipeFlowTest {
 
         app.waitForText("Premium Pilsner Malt")
         composeRule.onNodeWithText("≥ 80,5 %").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Fiabilité des valeurs").performScrollTo().performClick()
         composeRule.onNodeWithText("Valeurs indicatives à recouper", substring = true).assertExists()
     }
 
@@ -69,6 +74,7 @@ class RecipeFlowTest {
         newRecipe()
         composeRule.onNodeWithText("Enregistrer").assertIsNotEnabled()
         field("Nom").performTextInput("Ma blonde")
+        click("Malts")
         scrollAndClick("Ajouter un ingrédient")
 
         field("Nom").performTextInput("Mon malt")
@@ -88,9 +94,9 @@ class RecipeFlowTest {
     fun aHopIsChosenBySearchingTheCatalogue() {
         newRecipe()
         field("Nom").performTextInput("Houblonnée")
+        click("Houblons")
+        // Added from the hop tab, the line starts as a hop.
         scrollAndClick("Ajouter un ingrédient")
-        click("Malt ou céréale")
-        click("Houblon")
         click("Ingrédient personnalisé")
         app.waitForText("Rechercher dans la liste")
         field("Rechercher dans la liste").performTextInput("strissel")
@@ -105,6 +111,44 @@ class RecipeFlowTest {
         val line = app.storedRecipes().first { it.name == "Houblonnée" }.ingredients.single()
         assertEquals("hop.listehoublon.strisselspalt", line.catalogId)
         assertNull(line.alphaAcidPercent)
+    }
+
+    @Test
+    fun aYeastIsDescribedWithItsPackagesAndOnlyTheLabelledCellsAreComputed() {
+        newRecipe()
+        field("Nom").performTextInput("Levurée")
+        click("Levure")
+        scrollAndClick("Ajouter un ingrédient")
+        field("Nom").performTextInput("Ma levure")
+        composeRule.onNodeWithText("Forme de la levure", substring = true).performScrollTo().performClick()
+        click("Sachet ou fiole")
+        field("Nombre de paquets").performScrollTo().performTextInput("2")
+        field("Cellules par paquet, selon l'étiquette (milliards)").performScrollTo().performTextInput("100")
+        field("Source de ces valeurs").performScrollTo().performTextInput("Étiquette")
+
+        composeRule.onNodeWithText("Cellules annoncées : 200", substring = true).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Viabilité : non estimée", substring = true).performScrollTo().assertIsDisplayed()
+        click("Valider")
+        click("Enregistrer")
+
+        app.waitForText("Levurée")
+        val line = app.storedRecipes().first { it.name == "Levurée" }.ingredients.single()
+        assertEquals(IngredientKind.YEAST, line.kind)
+        assertEquals(2, line.packageCount)
+        assertEquals(100.0, line.cellsPerPackageBillions)
+        assertNull(line.manufacturedOn)
+    }
+
+    @Test
+    fun anErrorInAnotherTabIsCountedOnThatTab() {
+        newRecipe()
+        field("Nom").performTextInput("Erreur cachée")
+        click("Houblons")
+        field("Ébullition (min)").performTextInput("abc")
+        click("Général")
+
+        composeRule.onNodeWithContentDescription("Houblons, 1 erreur(s)").assertIsDisplayed()
+        composeRule.onNodeWithText("Enregistrer").assertIsNotEnabled()
     }
 
     @Test
@@ -136,6 +180,19 @@ class RecipeFlowTest {
 
         composeRule.waitUntil(10_000) { app.storedRecipes().size == 1 }
         assertTrue(app.storedRecipes().single().isBuiltIn)
+    }
+
+    @Test
+    fun exportingFromTheSheetChoosesThatRecipeOnly() {
+        click("Yuzu Haze")
+        app.waitForText("Analyse de la recette")
+        composeRule.onNodeWithContentDescription("Autres actions").performClick()
+        click("Exporter")
+
+        app.waitForText("Échanger des fichiers")
+        composeRule.onNode(hasText("Yuzu Haze") and isToggleable()).performScrollTo().assertIsOn()
+        composeRule.onNode(hasText("Toutes les recettes") and isToggleable()).performScrollTo().assertIsOff()
+        composeRule.onNodeWithText("Exporter un fichier").performScrollTo().assertIsEnabled()
     }
 
     @Test

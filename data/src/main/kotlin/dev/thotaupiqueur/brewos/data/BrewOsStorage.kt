@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.room3.Room
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import dev.thotaupiqueur.brewos.data.backup.RoomBackupRepository
+import dev.thotaupiqueur.brewos.data.backup.RoomExchangeRepository
+import dev.thotaupiqueur.brewos.domain.exchange.ExchangeRepository
 import dev.thotaupiqueur.brewos.data.brew.RoomBrewRepository
 import dev.thotaupiqueur.brewos.data.database.BrewOsDatabase
 import dev.thotaupiqueur.brewos.data.profile.RoomUserProfileRepository
@@ -31,6 +33,8 @@ class BrewOsStorage(context: Context, databaseName: String = BrewOsDatabase.NAME
     val brewing: BrewRepository = RoomBrewRepository(database.brewDocumentDao())
 
     val backups: BackupRepository = RoomBackupRepository(database.backupDao())
+
+    val exchanges: ExchangeRepository = RoomExchangeRepository(database.backupDao())
 
     override fun close() = database.close()
 }

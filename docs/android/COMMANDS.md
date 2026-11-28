@@ -209,3 +209,78 @@ Relire les différences, la licence et le journal de la source, lancer les tests
 Pendant ce contrôle, le vrai service Hub'Eau a dépassé le délai une fois (avec l'ancienne version) ; une lecture directe de l'API a aussi reçu un 502. L'application signale l'échec et permet de réessayer ; elle ne réessaie pas d'elle-même.
 
 **Non vérifié :** API 26 à 36 ; téléphone physique ; TalkBack, grandes polices, paysage, thème sombre sur les nouveaux écrans ; rotation avec la fenêtre de choix ouverte ; sélection avec recherche d'un houblon sur l'APK release (couverte par un test instrumenté en debug) ; durée de chargement du catalogue élargi (non mesurée) ; restauration sur appareil d'une sauvegarde version 2 ou 3 contenant un import (couverte par les tests locaux) ; exactitude des valeurs de listehoublon face aux fiches des obtenteurs.
+
+## Résultats de la P1 : thème et badges (2026-11-28)
+
+| Vérification | Résultat |
+| --- | --- |
+| Tests avant modification (`:core`, `:domain`, `testDebugUnitTest`) | Réussis |
+| Build debug, release, APK de test ; lint | Réussis ; lint `:app` 0 erreur, 5 avertissements (comme avant) |
+| Tests `:core` / `:domain` / `:data` locaux | 135 / 75 / 134 |
+| Tests locaux `:app` | 149 sur 149 (11 nouveaux : badges, couleurs, formes, typographie) |
+| Tests instrumentés `:data` / `:app`, émulateur API 37 | 19 sur 19 / 33 sur 33 |
+| APK debug, émulateur : catégorie, fiche en clair et en sombre | Badges lisibles, volet replié puis déplié |
+
+La phrase résumée du volet a été reformulée après la capture (elle disait « Indicatives » sur une fiche fabricant vérifiée) ; seul ce texte a changé.
+
+**Non vérifié :** TalkBack (description des badges), grandes polices, paysage ; APK release.
+
+## Résultats de la P2 : indicateur et animations (2026-11-28)
+
+| Vérification | Résultat |
+| --- | --- |
+| Build debug, release, APK de test ; lint | Réussis ; lint `:app` 0 erreur, 5 avertissements |
+| Tests locaux `:app` | 155 sur 155 (6 nouveaux : `BeerFillTest`) |
+| Tests instrumentés `:data` / `:app` | 19 sur 19 / 33 sur 33, puis `BeerFillIndicatorTest` (nouveau, annonce indéterminée) réussi seul |
+| APK debug : synchronisation vers une adresse injoignable | Verre animé (liquide, mousse, bulles) avec « Téléchargement en cours… » |
+
+**Non vérifié :** rendu avec les animations désactivées sur appareil (couvert par le test local de `BeerFill`) ; transitions et étape terminée sur appareil ; fluidité sur un appareil lent.
+
+## Résultats de la P3 : éditeur en onglets (2026-11-28)
+
+| Vérification | Résultat |
+| --- | --- |
+| Build debug, release, APK de test ; lint | Réussis ; lint `:app` 0 erreur, 5 avertissements (une chaîne devenue inutile, `editor_ingredients`, retirée) |
+| Tests locaux `:app` | 161 sur 161 (`EditorSectionTest`, ajout depuis un onglet) |
+| Tests instrumentés `:data` / `:app` | 19 sur 19 / 35 sur 35 (création adaptée aux onglets ; erreur comptée sur un autre onglet) |
+| APK debug : Yuzu Haze, onglet Houblons | Houblons, autres ingrédients et ébullition affichés en cartes |
+
+**Non vérifié :** onglets en grande police et en paysage ; TalkBack sur les pastilles d'erreur.
+
+## Résultats de la P4 : levure détaillée (2026-11-28)
+
+| Vérification | Résultat |
+| --- | --- |
+| Build debug, release, APK de test ; lint | Réussis ; lint `:app` 0 erreur, 5 avertissements |
+| Tests `:core` / `:domain` / `:data` / `:app` locaux | 143 / 77 / 138 / 169 (nouveaux : `YeastPitchCalculatorTest`, taux dans l'estimateur, aller-retour et versions de sauvegarde, brouillon et fiche de levure) |
+| Tests instrumentés `:data` / `:app` | 20 sur 20 (migration 4 → 5) / 36 sur 36 (saisie d'une levure) |
+| APK release signé avec la clé de debug, installation neuve | Yuzu Haze, « Calculs et brassage » : carte du taux non calculable avec ses manques ; journal des plantages vide |
+
+**Non vérifié :** mise à niveau d'une base v4 réelle par l'APK release (la migration est couverte par le test sur appareil) ; restauration sur appareil d'une sauvegarde version 4 ; saisie de la date avec le clavier d'un téléphone physique.
+
+## Résultats de la P5 : fichiers d'échange (2026-11-28)
+
+| Vérification | Résultat |
+| --- | --- |
+| Build debug, release, APK de test ; lint | Réussis ; lint `:app` 0 erreur, 5 avertissements |
+| Tests `:core` / `:domain` / `:data` / `:app` locaux | 143 / 84 / 146 / 177 (fusion, format d'échange, ViewModel) |
+| Tests instrumentés `:data` / `:app` | 22 sur 22 (import en copie, import en échec sans effet) / 37 sur 37 (export depuis la fiche) |
+| APK release, installation neuve : export de Yuzu Haze par le sélecteur Android, puis réimport | Fichier `brewos-recettes-2026-11-28.json` écrit ; confirmation « 1 élément en copie » ; « Yuzu Haze (importée) » ajoutée, l'originale reste préchargée |
+| APK release : import d'une sauvegarde **version 1** d'une session antérieure | Lue ; 1 recette, 1 eau, 1 brassin proposés ; ajoutés en copie si besoin ; profil non remplacé ; journal des plantages vide |
+
+**Non vérifié :** import d'un fichier venant d'un autre appareil ou de Google Drive ; fichiers de plus de quelques kilo-octets ; remplacement du profil sur appareil (couvert par les tests locaux).
+
+## Résultats de la P6 : progression et défauts (2026-11-28)
+
+| Vérification | Résultat |
+| --- | --- |
+| Build debug, release, APK de test ; lint | Réussis ; lint `:app` 0 erreur, 5 avertissements |
+| Tests `:core` / `:domain` / `:data` / `:app` locaux | 143 / 91 / 148 / 179 (progression, défauts, sauvegarde v5, enregistreur des dates) |
+| Tests instrumentés `:data` / `:app` | 22 sur 22 / 38 sur 38. Au premier passage, `BrewFlowTest.aBrewKeepsOnlyTheMeasurementsThatWereTyped` a échoué **à la fermeture de l'activité de test** (« Activity never becomes requested state DESTROYED »), pas sur une assertion ; la classe seule puis la suite complète relancées ont réussi |
+| APK release, installation neuve, import d'une ancienne sauvegarde | Progression : niveau 3, « Première recette » et « Premier brassin » obtenus le 28 novembre 2026 ; journal des plantages vide |
+
+**Non vérifié :** choix du matériel par défaut puis ouverture des calculs d'une recette sur appareil (couvert par le test local d'`initialSettings`) ; animation de rebond sur appareil ; badge qui disparaît puis revient sur appareil.
+
+## Résultats de la P7 : sources ouvertes (2026-11-28)
+
+Phase de recherche : **aucun fichier de code ni de catalogue modifié**, donc pas de nouvelle compilation ; la dernière vérification complète est celle de la P6. Recoupement d'une fiche de `open-brewing-data` avec le PDF du fabricant : concordant (A-047).

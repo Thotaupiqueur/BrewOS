@@ -2,6 +2,7 @@ package dev.thotaupiqueur.brewos.data.backup
 
 import dev.thotaupiqueur.brewos.core.units.UnitPreferences
 import dev.thotaupiqueur.brewos.data.brew.EquipmentDocument
+import dev.thotaupiqueur.brewos.data.brew.ProgressDocument
 import dev.thotaupiqueur.brewos.data.brew.RecipeDocument
 import dev.thotaupiqueur.brewos.data.brew.SessionDocument
 import dev.thotaupiqueur.brewos.data.brew.SettingsDocument
@@ -10,6 +11,7 @@ import dev.thotaupiqueur.brewos.domain.backup.BackupData
 import dev.thotaupiqueur.brewos.domain.backup.BackupException
 import dev.thotaupiqueur.brewos.domain.brew.BrewingData
 import dev.thotaupiqueur.brewos.domain.profile.Avatar
+import dev.thotaupiqueur.brewos.domain.progress.BrewerProgress
 import dev.thotaupiqueur.brewos.domain.profile.UserProfile
 import java.time.Instant
 import java.time.format.DateTimeParseException
@@ -50,18 +52,26 @@ internal data class BackupDocument(
     val recipeSettings: List<SettingsDocument>,
     val sessions: List<SessionDocument>,
     val appliedSeeds: List<String>,
+    /** Added by version 5: absent from older files. */
+    val progress: ProgressDocument? = null,
 )
 
 /** The BrewOS backup file: strict on reading, so that a restore never loses data silently. */
 internal object BackupCodec {
     const val FORMAT = "brewos-backup"
-    const val VERSION = 3
+    const val VERSION = 5
 
     /** The first version with the brewery name. Older files are still read. */
     private const val BREWERY_NAME_VERSION = 2
 
     /** The first version with the water import record. */
     private const val IMPORT_RECORD_VERSION = 3
+
+    /** The first version with the yeast details of an ingredient line. */
+    private const val YEAST_DETAILS_VERSION = 4
+
+    /** The first version with the default equipment and water and the badge dates. */
+    private const val PROGRESS_VERSION = 5
 
     private val json = Json {
         prettyPrint = true
@@ -80,6 +90,7 @@ internal object BackupCodec {
             recipeSettings = data.brewing.recipeSettings.map(SettingsDocument::of),
             sessions = data.brewing.sessions.map(SessionDocument::of),
             appliedSeeds = data.appliedSeeds,
+            progress = ProgressDocument.of(data.brewing.progress),
         ),
     )
 
@@ -104,6 +115,14 @@ internal object BackupCodec {
         }
         require(version >= IMPORT_RECORD_VERSION || document.waterProfiles.all { it.importRecord == null }) {
             "A water import record does not match the backup version."
+        }
+        val lines = document.recipes.flatMap { it.ingredients } +
+            document.sessions.flatMap { it.recipe.ingredients }
+        require(version >= YEAST_DETAILS_VERSION || lines.none { it.hasYeastDetails }) {
+            "Yeast details do not match the backup version."
+        }
+        require((document.progress != null) == (version >= PROGRESS_VERSION)) {
+            "The progress section does not match the backup version."
         }
         val data = toDomain(document)
         checkIdentifiers(data)
@@ -143,11 +162,12 @@ internal object BackupCodec {
             waterProfiles = document.waterProfiles.map { it.toDomain() },
             recipeSettings = document.recipeSettings.map { it.toDomain() },
             sessions = document.sessions.map { it.toDomain() },
+            progress = document.progress?.toDomain() ?: BrewerProgress(),
         ),
         appliedSeeds = document.appliedSeeds,
     )
 
-    private fun document(profile: UserProfile) = with(profile) {
+    fun document(profile: UserProfile) = with(profile) {
         ProfileDocument(
             displayName, createdAt.toString(),
             avatar?.let { Base64.getEncoder().encodeToString(it.toByteArray()) },
@@ -156,7 +176,7 @@ internal object BackupCodec {
         )
     }
 
-    private fun profile(document: ProfileDocument) = with(document) {
+    fun profile(document: ProfileDocument) = with(document) {
         UserProfile(
             displayName, Instant.parse(createdAt),
             avatarJpegBase64?.let { Avatar(Base64.getDecoder().decode(it)) },

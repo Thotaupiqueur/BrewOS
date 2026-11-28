@@ -4,12 +4,12 @@ import dev.thotaupiqueur.brewos.core.provenance.Reliability
 import dev.thotaupiqueur.brewos.core.validation.ValidationSeverity
 import dev.thotaupiqueur.brewos.domain.catalog.CatalogCategory
 import dev.thotaupiqueur.brewos.domain.catalog.MaltCategory
-import dev.thotaupiqueur.brewos.domain.catalog.ProvenanceSummary
 import dev.thotaupiqueur.brewos.domain.catalog.YeastForm
 import dev.thotaupiqueur.brewos.domain.recipe.AmountUnit
 import dev.thotaupiqueur.brewos.domain.recipe.IngredientKind
 import dev.thotaupiqueur.brewos.domain.recipe.IngredientStage
 import dev.thotaupiqueur.brewos.domain.recipe.RecipeDifficulty
+import dev.thotaupiqueur.brewos.domain.recipe.YeastPitchForm
 import dev.thotaupiqueur.brewos.domain.search.SearchLabels
 import dev.thotaupiqueur.brewos.domain.search.SearchResultKind
 import java.time.LocalDate
@@ -50,6 +50,14 @@ val IngredientStage.label: String
         IngredientStage.DRY_HOP -> "Dry hop"
         IngredientStage.FERMENTATION -> "Fermentation"
         IngredientStage.PACKAGING -> "Conditionnement"
+    }
+
+val YeastPitchForm.label: String
+    get() = when (this) {
+        YeastPitchForm.DRY -> "Sèche"
+        YeastPitchForm.LIQUID -> "Liquide, en vrac ou récoltée"
+        YeastPitchForm.PACK -> "Sachet ou fiole"
+        YeastPitchForm.STARTER -> "Starter"
     }
 
 val AmountUnit.symbol: String
@@ -120,11 +128,3 @@ val ValidationSeverity.label: String
 private val longDay = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRANCE)
 
 fun longDate(day: LocalDate): String = day.format(longDay)
-
-/** The weakest reliability of an entry, with the oldest check date when it claims a document. */
-fun provenanceText(summary: ProvenanceSummary): String {
-    val checked = summary.reliability == Reliability.MANUFACTURER ||
-        summary.reliability == Reliability.BIBLIOGRAPHIC
-    val date = summary.verifiedOn?.takeIf { checked }?.let { " · vérifié le ${longDate(it)}" }.orEmpty()
-    return summary.reliability.label + date
-}

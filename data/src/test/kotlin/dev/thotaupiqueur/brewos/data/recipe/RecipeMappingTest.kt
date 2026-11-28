@@ -5,6 +5,8 @@ import dev.thotaupiqueur.brewos.domain.recipe.BuiltInRecipes
 import dev.thotaupiqueur.brewos.domain.recipe.IngredientKind
 import dev.thotaupiqueur.brewos.domain.recipe.IngredientStage
 import dev.thotaupiqueur.brewos.domain.recipe.RecipeDifficulty
+import dev.thotaupiqueur.brewos.domain.recipe.YeastPitchForm
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
@@ -23,6 +25,26 @@ class RecipeMappingTest {
     @Test
     fun aRoundTripKeepsEveryField() {
         assertEquals(recipe, stored().toDomain())
+    }
+
+    @Test
+    fun theYeastDetailsSurviveARoundTrip() {
+        val detailed = recipe.copy(
+            ingredients = recipe.ingredients.map {
+                if (it.kind != IngredientKind.YEAST) {
+                    it
+                } else {
+                    it.copy(
+                        yeastForm = YeastPitchForm.STARTER, packageCount = 2, cellsPerPackageBillions = 100.0,
+                        manufacturedOn = LocalDate.of(2026, 10, 1), starterVolumeLiters = 1.5, starterGravity = 1.036,
+                    )
+                }
+            },
+        )
+        val stored = RecipeWithIngredients(detailed.toEntity(), detailed.toIngredientEntities())
+
+        assertEquals(detailed, stored.toDomain())
+        assertEquals("2026-10-01", detailed.toIngredientEntities().first { it.kind == "YEAST" }.manufacturedOn)
     }
 
     @Test
@@ -50,6 +72,7 @@ class RecipeMappingTest {
         )
         assertEquals(listOf("GRAMS", "KILOGRAMS", "MILLILITERS", "LITERS"), AmountUnit.entries.map { it.name })
         assertEquals(listOf("BEGINNER", "INTERMEDIATE", "ADVANCED"), RecipeDifficulty.entries.map { it.name })
+        assertEquals(listOf("DRY", "LIQUID", "PACK", "STARTER"), YeastPitchForm.entries.map { it.name })
     }
 
     @Test

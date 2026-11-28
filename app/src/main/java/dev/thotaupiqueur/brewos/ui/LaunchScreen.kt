@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -15,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import dev.thotaupiqueur.brewos.R
+import dev.thotaupiqueur.brewos.ui.components.BeerFillIndicator
 import dev.thotaupiqueur.brewos.ui.theme.Spacing
 
 /** Shown while the profile loads. With [onRetry], the loading has failed and can be retried. */
@@ -34,7 +34,7 @@ fun LaunchScreen(modifier: Modifier = Modifier, onRetry: (() -> Unit)? = null) {
                 style = MaterialTheme.typography.headlineLarge,
             )
             if (onRetry == null) {
-                CircularProgressIndicator()
+                BeerFillIndicator(stringResource(R.string.loading))
             } else {
                 Text(text = stringResource(R.string.profile_load_failed), textAlign = TextAlign.Center)
                 Button(onClick = onRetry) { Text(stringResource(R.string.retry)) }

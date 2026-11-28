@@ -24,9 +24,11 @@ import dev.thotaupiqueur.brewos.domain.recipe.Recipe
 import dev.thotaupiqueur.brewos.domain.search.GlobalSearch
 import dev.thotaupiqueur.brewos.domain.search.SearchTarget
 import dev.thotaupiqueur.brewos.ui.AppSearchLabels
+import dev.thotaupiqueur.brewos.ui.components.Disclosure
 import dev.thotaupiqueur.brewos.ui.components.LinkRow
 import dev.thotaupiqueur.brewos.ui.components.Notice
-import dev.thotaupiqueur.brewos.ui.components.ProvenanceLabel
+import dev.thotaupiqueur.brewos.ui.components.ReliabilityBadgeView
+import dev.thotaupiqueur.brewos.ui.reliabilityBadge
 import dev.thotaupiqueur.brewos.ui.components.ScreenScaffold
 import dev.thotaupiqueur.brewos.ui.components.SearchField
 import dev.thotaupiqueur.brewos.ui.components.SectionHeader
@@ -40,6 +42,17 @@ fun catalogNotice(origin: CatalogOrigin): String = stringResource(
         CatalogOrigin.DOWNLOADED -> R.string.catalog_notice_downloaded
     },
 )
+
+/** What the catalogue values are worth, in one line, with the full notice one tap away. */
+@Composable
+fun CatalogReliability(origin: CatalogOrigin) {
+    Disclosure(
+        title = stringResource(R.string.catalog_reliability_title),
+        summary = stringResource(R.string.catalog_reliability_summary),
+    ) {
+        SupportingText(catalogNotice(origin))
+    }
+}
 
 @Composable
 fun catalogVersionText(loaded: LoadedCatalog): String = stringResource(
@@ -81,7 +94,7 @@ fun CatalogScreen(
                     }
                 }
             } else {
-                item { Notice(catalogNotice(loaded.origin)) }
+                item { CatalogReliability(loaded.origin) }
                 loaded.notice?.let { item { Notice(it) } }
                 item { SectionHeader(stringResource(R.string.catalog_categories)) }
                 items(CatalogCategory.entries) { category ->
@@ -117,7 +130,6 @@ fun CatalogCategoryScreen(
     ScreenScaffold(title = category.title, onBack = onBack) {
         SearchField(stringResource(R.string.search_category_label), query) { query = it }
         LazyColumn(Modifier.fillMaxSize()) {
-            item { Notice(catalogNotice(loaded.origin)) }
             if (rows.isEmpty()) {
                 item { SupportingText(stringResource(R.string.search_no_result)) }
             }
@@ -125,7 +137,7 @@ fun CatalogCategoryScreen(
                 ListItem(
                     headlineContent = { Text(row.title) },
                     supportingContent = { Text(row.subtitle) },
-                    overlineContent = { ProvenanceLabel(row.provenance) },
+                    trailingContent = { ReliabilityBadgeView(reliabilityBadge(row.provenance)) },
                     modifier = Modifier.clickable(role = Role.Button) { onOpenEntry(row.id) },
                 )
                 HorizontalDivider()

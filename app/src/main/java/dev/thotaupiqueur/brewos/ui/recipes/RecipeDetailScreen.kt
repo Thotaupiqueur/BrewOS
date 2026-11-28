@@ -31,11 +31,13 @@ import dev.thotaupiqueur.brewos.domain.recipe.Recipe
 import dev.thotaupiqueur.brewos.ui.components.FactRows
 import dev.thotaupiqueur.brewos.ui.components.IconAction
 import dev.thotaupiqueur.brewos.ui.components.LinkRow
-import dev.thotaupiqueur.brewos.ui.components.ProvenanceLabel
+import dev.thotaupiqueur.brewos.ui.components.ReliabilityBadgeView
 import dev.thotaupiqueur.brewos.ui.components.ScreenScaffold
+import dev.thotaupiqueur.brewos.ui.components.SectionCard
 import dev.thotaupiqueur.brewos.ui.components.SectionHeader
 import dev.thotaupiqueur.brewos.ui.components.SupportingText
 import dev.thotaupiqueur.brewos.ui.pluralLabel
+import dev.thotaupiqueur.brewos.ui.reliabilityBadge
 import dev.thotaupiqueur.brewos.ui.theme.Spacing
 import dev.thotaupiqueur.brewos.ui.theme.measurement
 
@@ -48,6 +50,7 @@ class RecipeDetailActions(
     val openAnalysis: () -> Unit,
     val openCalculations: () -> Unit,
     val openCatalogEntry: (CatalogLink) -> Unit,
+    val export: () -> Unit,
 )
 
 @Composable
@@ -108,18 +111,22 @@ fun RecipeDetailScreen(
             HorizontalDivider()
 
             SectionHeader(stringResource(R.string.section_general))
-            FactRows(detail.general)
+            SectionCard { FactRows(detail.general) }
             SectionHeader(stringResource(R.string.section_process))
-            FactRows(detail.process)
+            SectionCard { FactRows(detail.process) }
             SectionHeader(stringResource(R.string.section_targets))
-            FactRows(detail.targets)
-            SupportingText(stringResource(R.string.targets_footer))
+            SectionCard {
+                FactRows(detail.targets)
+                SupportingText(stringResource(R.string.targets_footer))
+            }
 
             detail.groups.forEach { group ->
                 SectionHeader(group.kind.pluralLabel)
-                group.rows.forEach { row ->
-                    IngredientListItem(row, actions.openCatalogEntry)
-                    HorizontalDivider()
+                SectionCard {
+                    group.rows.forEachIndexed { index, row ->
+                        if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        IngredientListItem(row, actions.openCatalogEntry)
+                    }
                 }
             }
 
@@ -158,6 +165,10 @@ private fun DetailMenu(actions: RecipeDetailActions, onAskDeletion: () -> Unit) 
                 onClick = { choose(actions.duplicate) },
             )
             DropdownMenuItem(
+                text = { Text(stringResource(R.string.export_recipe)) },
+                onClick = { choose(actions.export) },
+            )
+            DropdownMenuItem(
                 text = { Text(stringResource(R.string.delete)) },
                 onClick = { choose(onAskDeletion) },
             )
@@ -194,6 +205,6 @@ private fun IngredientListItem(row: IngredientRow, onOpenCatalogEntry: (CatalogL
             IngredientOrigin.CATALOG_UNAVAILABLE -> R.string.ingredient_catalog_unavailable
         }
         origin?.let { Text(stringResource(it), style = MaterialTheme.typography.labelMedium, color = secondary) }
-        row.provenance?.let { ProvenanceLabel(it) }
+        row.provenance?.let { ReliabilityBadgeView(reliabilityBadge(it)) }
     }
 }

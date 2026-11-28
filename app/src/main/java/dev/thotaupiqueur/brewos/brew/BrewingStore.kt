@@ -4,6 +4,7 @@ import dev.thotaupiqueur.brewos.domain.brew.BrewRepository
 import dev.thotaupiqueur.brewos.domain.brew.BrewSession
 import dev.thotaupiqueur.brewos.domain.brew.BrewingData
 import dev.thotaupiqueur.brewos.domain.equipment.EquipmentProfile
+import dev.thotaupiqueur.brewos.domain.progress.BrewerProgress
 import dev.thotaupiqueur.brewos.domain.recipe.RecipeBrewSettings
 import dev.thotaupiqueur.brewos.domain.water.WaterProfile
 import kotlinx.coroutines.CancellationException
@@ -77,6 +78,12 @@ class BrewingStore(
     }
 
     fun deleteSession(id: String) = write { repository.deleteSession(id) }
+
+    /** Applies [change] to the latest stored progress. */
+    fun updateProgress(change: (BrewerProgress) -> BrewerProgress) = write { data ->
+        val changed = change(data.progress)
+        if (changed != data.progress) repository.saveProgress(changed)
+    }
 
     fun dismissError() {
         mutableState.update { if (it is BrewingState.Ready) it.copy(saveFailed = false) else it }

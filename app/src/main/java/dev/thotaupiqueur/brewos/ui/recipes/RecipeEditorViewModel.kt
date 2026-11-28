@@ -2,6 +2,7 @@ package dev.thotaupiqueur.brewos.ui.recipes
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.thotaupiqueur.brewos.domain.recipe.IngredientKind
 import dev.thotaupiqueur.brewos.domain.recipe.Recipe
 import dev.thotaupiqueur.brewos.recipes.RecipeStore
 import java.time.Instant
@@ -49,10 +50,11 @@ class RecipeEditorViewModel(
     }
 
     /** Opens the line [lineId], or a new line when it is null. */
-    fun startIngredient(lineId: String?) {
+    /** Edits the line [lineId], or starts a new one of [kind]. */
+    fun startIngredient(lineId: String?, kind: IngredientKind = IngredientKind.MALT) {
         mutableState.update { state ->
             val line = state.draft.ingredients.find { it.id == lineId }
-            state.copy(ingredient = line?.let(IngredientDraft::of) ?: IngredientDraft.new(newId()))
+            state.copy(ingredient = line?.let(IngredientDraft::of) ?: IngredientDraft.new(newId(), kind))
         }
     }
 

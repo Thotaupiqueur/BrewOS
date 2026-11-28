@@ -28,6 +28,8 @@ fun SettingsScreen(
     onOpenEquipment: () -> Unit,
     onOpenWater: () -> Unit,
     onOpenBackup: () -> Unit,
+    onOpenExchange: () -> Unit,
+    onOpenProgress: () -> Unit,
 ) {
     SettingsScaffold(
         title = stringResource(R.string.settings_title),
@@ -46,6 +48,7 @@ fun SettingsScreen(
                 onClick = onOpenProfile,
             ),
         )
+        NavigationRow(stringResource(R.string.progress_title), onOpenProgress)
         HorizontalDivider()
         SectionHeader(stringResource(R.string.brewing_setup_section))
         NavigationRow(stringResource(R.string.equipment_title), onOpenEquipment)
@@ -56,6 +59,7 @@ fun SettingsScreen(
         NavigationRow(stringResource(R.string.appearance_title), onOpenAppearance)
         HorizontalDivider()
         SectionHeader(stringResource(R.string.data_section))
+        NavigationRow(stringResource(R.string.exchange_title), onOpenExchange)
         NavigationRow(stringResource(R.string.backup_title), onOpenBackup)
         HorizontalDivider()
         SupportingText(stringResource(R.string.no_account))

@@ -10,10 +10,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.PrimaryScrollableTabRow
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -25,6 +30,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -36,6 +43,7 @@ import dev.thotaupiqueur.brewos.domain.recipe.RecipeDifficulty
 import dev.thotaupiqueur.brewos.domain.recipe.RecipeIngredient
 import dev.thotaupiqueur.brewos.ui.components.ConfirmDialog
 import dev.thotaupiqueur.brewos.ui.components.ScreenScaffold
+import dev.thotaupiqueur.brewos.ui.components.SectionCard
 import dev.thotaupiqueur.brewos.ui.components.SectionHeader
 import dev.thotaupiqueur.brewos.ui.components.SelectField
 import dev.thotaupiqueur.brewos.ui.components.SupportingText
@@ -53,8 +61,9 @@ fun RecipeEditorScreen(
     onClose: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    // Kept here so that coming back from an ingredient does not return to the top of the form.
-    val scroll = rememberScrollState()
+    // Kept here so that coming back from an ingredient returns to the same tab and position.
+    var section by rememberSaveable { mutableStateOf(EditorSection.GENERAL) }
+    val scrolls = EditorSection.entries.associateWith { rememberScrollState() }
 
     LaunchedEffect(state.savedId) {
         if (state.savedId != null) onClose()
@@ -72,7 +81,7 @@ fun RecipeEditorScreen(
             onCancel = viewModel::cancelIngredient,
         )
     } else {
-        RecipeForm(viewModel, state, catalog, scroll, onClose)
+        RecipeForm(viewModel, state, catalog, section, { section = it }, scrolls.getValue(section), onClose)
     }
 }
 
@@ -81,13 +90,14 @@ private fun RecipeForm(
     viewModel: RecipeEditorViewModel,
     state: EditorState,
     catalog: Catalog?,
+    section: EditorSection,
+    onSection: (EditorSection) -> Unit,
     scroll: ScrollState,
     onClose: () -> Unit,
 ) {
     var confirmDiscard by rememberSaveable { mutableStateOf(false) }
     val leave = { if (state.hasChanges) confirmDiscard = true else onClose() }
     BackHandler(enabled = state.hasChanges) { confirmDiscard = true }
-    val draft = state.draft
 
     ScreenScaffold(
         title = stringResource(if (state.isNew) R.string.editor_new else R.string.editor_edit),
@@ -100,94 +110,37 @@ private fun RecipeForm(
         errorMessage = if (state.saveFailed) stringResource(R.string.recipe_save_failed) else null,
         onDismissError = viewModel::dismissSaveError,
     ) {
+        SectionTabs(section, errorCounts(state.errors), onSection)
         Column(
             Modifier
                 .fillMaxSize()
                 .verticalScroll(scroll)
                 .padding(bottom = Spacing.xl),
         ) {
-            SectionHeader(stringResource(R.string.section_general))
-            FormField(
-                stringResource(R.string.editor_name), draft.name,
-                { text -> viewModel.edit { it.copy(name = text) } },
-                // A new recipe is not marked wrong before anything is typed.
-                error = state.errors[EditorField.NAME].takeIf { !state.isNew || state.hasChanges },
-            )
-            FormField(
-                stringResource(R.string.editor_summary), draft.summary,
-                { text -> viewModel.edit { it.copy(summary = text) } }, singleLine = false,
-            )
-            FormField(
-                stringResource(R.string.editor_style), draft.styleLabel,
-                { text -> viewModel.edit { it.copy(styleLabel = text) } },
-            )
-            val styles = catalog?.styles.orEmpty().sortedBy { it.code }
-                .map { it.id as String? to "${it.code} · ${it.name}" }
-            val unknownStyle = draft.referenceStyleId
-                ?.takeIf { id -> styles.none { it.first == id } }
-                ?.let { it as String? to it }
-            SelectField(
-                label = stringResource(R.string.editor_reference_style),
-                options = listOf<Pair<String?, String>>(null to stringResource(R.string.none)) +
-                    styles + listOfNotNull(unknownStyle),
-                selected = draft.referenceStyleId,
-                onSelect = { id -> viewModel.edit { it.copy(referenceStyleId = id) } },
-            )
-            SelectField(
-                label = stringResource(R.string.editor_difficulty),
-                options = listOf<Pair<RecipeDifficulty?, String>>(null to stringResource(R.string.undefined_feminine)) +
-                    RecipeDifficulty.entries.map { it to it.label },
-                selected = draft.difficulty,
-                onSelect = { choice -> viewModel.edit { it.copy(difficulty = choice) } },
-            )
-
-            SupportingText(stringResource(R.string.editor_base_units))
-            NumberFields(
-                R.string.editor_volumes,
-                listOf(EditorField.PACKAGED_VOLUME, EditorField.FERMENTER_VOLUME, EditorField.DURATION),
-                viewModel, state,
-            )
-            NumberFields(
-                R.string.section_process,
-                listOf(
-                    EditorField.MASH_TEMPERATURE, EditorField.MASH_DURATION, EditorField.MASH_OUT,
-                    EditorField.BOIL, EditorField.FERMENTATION_MIN, EditorField.FERMENTATION_MAX,
-                ),
-                viewModel, state,
-            )
-            NumberFields(
-                R.string.editor_targets,
-                listOf(EditorField.ORIGINAL_GRAVITY, EditorField.FINAL_GRAVITY_MIN, EditorField.FINAL_GRAVITY_MAX),
-                viewModel, state,
-            )
-
-            SectionHeader(stringResource(R.string.editor_ingredients))
-            IngredientKind.entries.forEach { kind ->
-                val lines = draft.ingredients.filter { it.kind == kind }
-                if (lines.isNotEmpty()) {
-                    SectionHeader(kind.pluralLabel)
-                    lines.forEach { line ->
-                        EditorIngredientRow(
-                            line,
-                            onEdit = { viewModel.startIngredient(line.id) },
-                            onRemove = { viewModel.removeIngredient(line.id) },
-                        )
-                        HorizontalDivider()
-                    }
+            when (section) {
+                EditorSection.GENERAL -> GeneralSection(viewModel, state, catalog)
+                EditorSection.FERMENTABLES -> {
+                    IngredientSection(section, viewModel, state)
+                    NumberFields(R.string.editor_section_mash, section.fields, viewModel, state)
+                }
+                EditorSection.HOPS -> {
+                    IngredientSection(section, viewModel, state)
+                    NumberFields(R.string.editor_section_boil, section.fields, viewModel, state)
+                }
+                EditorSection.YEAST -> {
+                    IngredientSection(section, viewModel, state)
+                    NumberFields(R.string.editor_section_fermentation, section.fields, viewModel, state)
+                }
+                EditorSection.WATER_TARGETS -> {
+                    SupportingText(stringResource(R.string.editor_water_note))
+                    NumberFields(R.string.editor_targets, section.fields, viewModel, state)
+                    SectionHeader(stringResource(R.string.section_notes))
+                    FormField(
+                        stringResource(R.string.section_notes), state.draft.notes,
+                        { text -> viewModel.edit { it.copy(notes = text) } }, singleLine = false,
+                    )
                 }
             }
-            OutlinedButton(
-                onClick = { viewModel.startIngredient(null) },
-                modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s),
-            ) {
-                Text(stringResource(R.string.editor_add_ingredient))
-            }
-
-            SectionHeader(stringResource(R.string.section_notes))
-            FormField(
-                stringResource(R.string.section_notes), draft.notes,
-                { text -> viewModel.edit { it.copy(notes = text) } }, singleLine = false,
-            )
         }
     }
 
@@ -203,6 +156,99 @@ private fun RecipeForm(
             },
             onDismiss = { confirmDiscard = false },
         )
+    }
+}
+
+/** One tab per section; a tab with errors carries their number, in words for screen readers. */
+@Composable
+private fun SectionTabs(selected: EditorSection, errors: Map<EditorSection, Int>, onSelect: (EditorSection) -> Unit) {
+    PrimaryScrollableTabRow(selectedTabIndex = selected.ordinal, edgePadding = Spacing.l) {
+        EditorSection.entries.forEach { section ->
+            val title = stringResource(section.title)
+            val count = errors[section] ?: 0
+            val description = if (count > 0) stringResource(R.string.editor_tab_errors, title, count) else title
+            Tab(
+                selected = section == selected,
+                onClick = { onSelect(section) },
+                modifier = Modifier.semantics { contentDescription = description },
+                text = {
+                    if (count > 0) {
+                        BadgedBox(badge = { Badge { Text(count.toString()) } }) { Text(title) }
+                    } else {
+                        Text(title)
+                    }
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun GeneralSection(viewModel: RecipeEditorViewModel, state: EditorState, catalog: Catalog?) {
+    val draft = state.draft
+    FormField(
+        stringResource(R.string.editor_name), draft.name,
+        { text -> viewModel.edit { it.copy(name = text) } },
+        // A new recipe is not marked wrong before anything is typed.
+        error = state.errors[EditorField.NAME].takeIf { !state.isNew || state.hasChanges },
+    )
+    FormField(
+        stringResource(R.string.editor_summary), draft.summary,
+        { text -> viewModel.edit { it.copy(summary = text) } }, singleLine = false,
+    )
+    FormField(
+        stringResource(R.string.editor_style), draft.styleLabel,
+        { text -> viewModel.edit { it.copy(styleLabel = text) } },
+    )
+    val styles = catalog?.styles.orEmpty().sortedBy { it.code }
+        .map { it.id as String? to "${it.code} · ${it.name}" }
+    val unknownStyle = draft.referenceStyleId
+        ?.takeIf { id -> styles.none { it.first == id } }
+        ?.let { it as String? to it }
+    SelectField(
+        label = stringResource(R.string.editor_reference_style),
+        options = listOf<Pair<String?, String>>(null to stringResource(R.string.none)) +
+            styles + listOfNotNull(unknownStyle),
+        selected = draft.referenceStyleId,
+        onSelect = { id -> viewModel.edit { it.copy(referenceStyleId = id) } },
+    )
+    SelectField(
+        label = stringResource(R.string.editor_difficulty),
+        options = listOf<Pair<RecipeDifficulty?, String>>(null to stringResource(R.string.undefined_feminine)) +
+            RecipeDifficulty.entries.map { it to it.label },
+        selected = draft.difficulty,
+        onSelect = { choice -> viewModel.edit { it.copy(difficulty = choice) } },
+    )
+
+    SupportingText(stringResource(R.string.editor_base_units))
+    NumberFields(R.string.editor_volumes, EditorSection.GENERAL.fields, viewModel, state)
+}
+
+/** The ingredients of one tab, grouped by kind, with a button that adds one of the tab's kind. */
+@Composable
+private fun IngredientSection(section: EditorSection, viewModel: RecipeEditorViewModel, state: EditorState) {
+    section.kinds.forEach { kind ->
+        val lines = state.draft.ingredients.filter { it.kind == kind }
+        SectionHeader(kind.pluralLabel)
+        if (lines.isEmpty()) {
+            SupportingText(stringResource(R.string.editor_no_ingredient))
+        } else {
+            SectionCard {
+                lines.forEach { line ->
+                    EditorIngredientRow(
+                        line,
+                        onEdit = { viewModel.startIngredient(line.id) },
+                        onRemove = { viewModel.removeIngredient(line.id) },
+                    )
+                }
+            }
+        }
+    }
+    OutlinedButton(
+        onClick = { viewModel.startIngredient(null, section.newIngredientKind ?: IngredientKind.MALT) },
+        modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s),
+    ) {
+        Text(stringResource(R.string.editor_add_ingredient))
     }
 }
 
@@ -264,6 +310,7 @@ private fun EditorIngredientRow(line: RecipeIngredient, onEdit: () -> Unit, onRe
     ListItem(
         headlineContent = { Text(line.name) },
         supportingContent = { Text("$amount · ${line.stage.label}") },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         trailingContent = {
             TextButton(onClick = onRemove, modifier = Modifier.semanticsLabel(removeLabel)) {
                 Text(stringResource(R.string.delete))

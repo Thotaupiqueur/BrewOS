@@ -50,4 +50,7 @@ class FakeBrewRepository : BrewRepository {
         write { copy(sessions = sessions.filterNot { it.id == session.id } + session) }
 
     override suspend fun deleteSession(id: String) = write { copy(sessions = sessions.filterNot { it.id == id }) }
+
+    override suspend fun saveProgress(progress: dev.thotaupiqueur.brewos.domain.progress.BrewerProgress) =
+        write { copy(progress = progress) }
 }

@@ -8,11 +8,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import dev.thotaupiqueur.brewos.core.units.BeerColor
 import dev.thotaupiqueur.brewos.domain.profile.AppearancePreference
+
+/** Whether the BrewOS theme in use is dark: fixed colours, such as badges, follow it. */
+val LocalDarkTheme = staticCompositionLocalOf { false }
 
 fun AppearancePreference.isDark(systemInDarkTheme: Boolean): Boolean = when (this) {
     AppearancePreference.SYSTEM -> systemInDarkTheme
@@ -31,7 +36,14 @@ fun BrewOsTheme(
     content: @Composable () -> Unit,
 ) {
     val colorScheme = remember(darkTheme, beerColor) { brewOsColorScheme(beerColor, darkTheme) }
-    MaterialTheme(colorScheme = colorScheme, content = content)
+    CompositionLocalProvider(LocalDarkTheme provides darkTheme) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            shapes = BrewOsShapes,
+            typography = BrewOsTypography,
+            content = content,
+        )
+    }
 }
 
 @Composable

@@ -49,6 +49,9 @@ fun estimateCards(estimates: RecipeEstimates, formatter: QuantityFormatter): Lis
         estimateCard("Levure : dose selon la densité", estimates.yeast) {
             formatter.numberRange(it.grams, "g", maxDecimals = 1) + if (it.surcharged) " (majorée)" else ""
         },
+        estimateCard("Levure : taux d'ensemencement (étiquette)", estimates.yeastPitchRate) {
+            "${formatter.number(it, maxDecimals = 2)} million de cellules/mL/°P"
+        },
         estimateCard("Pression de carbonatation forcée", estimates.forcedCarbonation) {
             formatter.pressure(it, showsReference = true)
         },

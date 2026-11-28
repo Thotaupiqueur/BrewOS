@@ -1,10 +1,18 @@
 package dev.thotaupiqueur.brewos.ui.brew
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -14,8 +22,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
+import dev.thotaupiqueur.brewos.ui.theme.BadgeTone
+import dev.thotaupiqueur.brewos.ui.theme.LocalDarkTheme
+import dev.thotaupiqueur.brewos.ui.theme.badgeColors
 import dev.thotaupiqueur.brewos.core.calculation.ForcedCarbonationCalculator
 import dev.thotaupiqueur.brewos.core.calculation.ForcedCarbonationInput
 import dev.thotaupiqueur.brewos.core.calculation.PrimingCalculator
@@ -171,35 +184,59 @@ private fun Steps(session: BrewSession, actions: SessionActions) {
         }
     }
     session.steps.forEach { step ->
-        Column(
-            Modifier
+        val done = step.completedAt != null
+        // Fixed colours: they do not follow the beer accent.
+        val checked = badgeColors(BadgeTone.CHECKED, LocalDarkTheme.current)
+        val background by animateColorAsState(
+            if (done) checked.container else MaterialTheme.colorScheme.surfaceContainerLow,
+            label = "step",
+        )
+        Surface(
+            color = background,
+            shape = MaterialTheme.shapes.medium,
+            modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = Spacing.l, vertical = Spacing.s),
+                .padding(horizontal = Spacing.l, vertical = Spacing.xs)
+                .animateContentSize(),
         ) {
-            Text(
-                step.title + if (step.completedAt != null) " (fait)" else "",
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Text(step.detail, style = MaterialTheme.typography.bodyMedium)
-            step.remainingSeconds(now)?.let {
-                Text(
-                    if (it > 0) "Reste ${clock(it)}" else "Temps écoulé depuis ${clock(-it)}",
-                    style = MaterialTheme.typography.measurement,
-                )
-            }
-            if (step.completedAt == null) {
-                if (step.plannedMinutes != null && step.startedAt == null) {
-                    TextButton(onClick = { change(step) { s, at -> s.start(at) } }) {
-                        Text("Démarrer le minuteur de ${step.plannedMinutes} min")
-                    }
-                }
-                TextButton(onClick = { change(step) { s, at -> s.complete(at) } }) { Text("Marquer comme fait") }
-            }
-            if (step.startedAt != null || step.completedAt != null) {
-                TextButton(onClick = { change(step) { s, _ -> s.reset() } }) { Text("Réinitialiser l'étape") }
+            StepContent(step, now, checked.content) { transform -> change(step, transform) }
+        }
+    }
+}
+
+@Composable
+private fun StepContent(
+    step: BrewStep,
+    now: Instant,
+    doneColor: Color,
+    change: ((BrewStep, Instant) -> BrewStep) -> Unit,
+) {
+    Column(Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(step.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            // The check pops in when the step is confirmed; the words say it without the colour.
+            AnimatedVisibility(visible = step.completedAt != null, enter = scaleIn() + fadeIn(), exit = fadeOut()) {
+                Text("✓ Fait", style = MaterialTheme.typography.labelLarge, color = doneColor)
             }
         }
-        HorizontalDivider()
+        Text(step.detail, style = MaterialTheme.typography.bodyMedium)
+        step.remainingSeconds(now)?.let {
+            Text(
+                if (it > 0) "Reste ${clock(it)}" else "Temps écoulé depuis ${clock(-it)}",
+                style = MaterialTheme.typography.measurement,
+            )
+        }
+        if (step.completedAt == null) {
+            if (step.plannedMinutes != null && step.startedAt == null) {
+                TextButton(onClick = { change { s, at -> s.start(at) } }) {
+                    Text("Démarrer le minuteur de ${step.plannedMinutes} min")
+                }
+            }
+            TextButton(onClick = { change { s, at -> s.complete(at) } }) { Text("Marquer comme fait") }
+        }
+        if (step.startedAt != null || step.completedAt != null) {
+            TextButton(onClick = { change { s, _ -> s.reset() } }) { Text("Réinitialiser l'étape") }
+        }
     }
 }
 

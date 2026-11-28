@@ -107,6 +107,37 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun fromVersion4AYeastLineIsKeptWithoutInventedPitchingDetails(): Unit = runBlocking {
+        file.parentFile?.mkdirs()
+        helper.createDatabase(4).use { connection ->
+            connection.execSQL(
+                "INSERT INTO recipe (id, name, summary, style_label, notes, is_favorite, is_built_in, " +
+                    "created_at_epoch_millis, updated_at_epoch_millis) VALUES " +
+                    "('r', 'Ancienne recette', '', '', '', 0, 0, 1000, 1000)",
+            )
+            connection.execSQL(
+                "INSERT INTO recipe_ingredient (id, recipe_id, position, kind, name, amount, unit, stage, " +
+                    "attenuation_percent, properties_source) " +
+                    "VALUES ('line', 'r', 0, 'YEAST', 'Levure', 11.5, 'GRAMS', 'FERMENTATION', 80.0, 'Fiche')",
+            )
+        }
+
+        helper.runMigrationsAndValidate(5).close()
+
+        BrewOsStorage(instrumentation.targetContext, DATABASE).use { storage ->
+            val line = storage.recipes.recipes().single().ingredients.single()
+            assertEquals(80.0, line.attenuationPercent)
+            assertEquals("Fiche", line.propertiesSource)
+            assertEquals(null, line.yeastForm)
+            assertEquals(null, line.packageCount)
+            assertEquals(null, line.cellsPerPackageBillions)
+            assertEquals(null, line.manufacturedOn)
+            assertEquals(null, line.starterVolumeLiters)
+            assertEquals(null, line.starterGravity)
+        }
+    }
+
     private companion object {
         const val DATABASE = "migration-test.db"
     }

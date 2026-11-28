@@ -24,6 +24,8 @@ internal object Routes {
     const val WATER = "brew/water/edit/{id}"
     const val WATER_SEARCH = "brew/water/search"
     const val BACKUP = "settings/backup"
+    const val PROGRESS = "settings/progress"
+    const val EXCHANGE ="settings/exchange?recipe={recipe}"
 
     const val CATALOG = "catalog"
     const val CATEGORY = "catalog/category/{category}"
@@ -48,6 +50,10 @@ internal object Routes {
     fun category(category: CatalogCategory) = "catalog/category/${category.name}"
     fun entry(category: CatalogCategory, id: String) = "catalog/entry/${category.name}/${Uri.encode(id)}"
     fun style(id: String) = "catalog/style/${Uri.encode(id)}"
+
+    /** With [recipeId], only that recipe is chosen for export. */
+    fun exchange(recipeId: String? = null) =
+        if (recipeId == null) "settings/exchange" else "settings/exchange?recipe=${Uri.encode(recipeId)}"
 
     fun target(target: SearchTarget): String = when (target) {
         is SearchTarget.Recipe -> recipe(target.id)

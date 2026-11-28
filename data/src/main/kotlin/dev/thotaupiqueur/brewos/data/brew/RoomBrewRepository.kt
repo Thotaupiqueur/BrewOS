@@ -9,6 +9,7 @@ import dev.thotaupiqueur.brewos.domain.brew.BrewRepository
 import dev.thotaupiqueur.brewos.domain.brew.BrewSession
 import dev.thotaupiqueur.brewos.domain.brew.BrewingData
 import dev.thotaupiqueur.brewos.domain.equipment.EquipmentProfile
+import dev.thotaupiqueur.brewos.domain.progress.BrewerProgress
 import dev.thotaupiqueur.brewos.domain.recipe.RecipeBrewSettings
 import dev.thotaupiqueur.brewos.domain.water.WaterProfile
 import kotlinx.serialization.json.Json
@@ -47,6 +48,10 @@ internal object BrewDocumentMapping {
     const val WATER = "water"
     const val SETTINGS = "settings"
     const val SESSION = "session"
+    const val PROGRESS = "progress"
+
+    /** The single progress document. */
+    private const val PROGRESS_ID = "brewer"
 
     private val json = Json
 
@@ -63,9 +68,14 @@ internal object BrewDocumentMapping {
 
     fun entity(session: BrewSession) = entity(SESSION, session.id, json.encodeToString(SessionDocument.of(session)))
 
-    fun entities(data: BrewingData): List<BrewDocumentEntity> =
+    fun entity(progress: BrewerProgress) =
+        entity(PROGRESS, PROGRESS_ID, json.encodeToString(ProgressDocument.of(progress)))
+
+    /** With [withProgress] false, the progress is left out: an import adds items, it does not change it. */
+    fun entities(data: BrewingData, withProgress: Boolean = true): List<BrewDocumentEntity> =
         data.equipment.map(::entity) + data.waterProfiles.map(::entity) +
-            data.recipeSettings.map(::entity) + data.sessions.map(::entity)
+            data.recipeSettings.map(::entity) + data.sessions.map(::entity) +
+            listOfNotNull(entity(data.progress).takeIf { withProgress && data.progress != BrewerProgress() })
 
     /** Throws on an unreadable document or an unknown format: nothing is skipped silently. */
     fun data(entities: List<BrewDocumentEntity>): BrewingData {
@@ -79,12 +89,16 @@ internal object BrewDocumentMapping {
             recipeSettings = payloads(SETTINGS).map { json.decodeFromString<SettingsDocument>(it).toDomain() },
             sessions = payloads(SESSION).map { json.decodeFromString<SessionDocument>(it).toDomain() }
                 .sortedByDescending { it.startedAt },
+            progress = payloads(PROGRESS).singleOrNull()
+                ?.let { json.decodeFromString<ProgressDocument>(it).toDomain() }
+                ?: BrewerProgress(),
         )
     }
 
     private fun isKnown(entity: BrewDocumentEntity) = when (entity.type) {
         WATER -> entity.format == FORMAT || entity.format == WATER_IMPORT_FORMAT
         EQUIPMENT, SETTINGS, SESSION -> entity.format == FORMAT
+        PROGRESS -> entity.format == FORMAT && entity.id == PROGRESS_ID
         else -> false
     }
 
@@ -120,4 +134,6 @@ internal class RoomBrewRepository(private val dao: BrewDocumentDao) : BrewReposi
     override suspend fun saveSession(session: BrewSession) = dao.upsert(BrewDocumentMapping.entity(session))
 
     override suspend fun deleteSession(id: String) = dao.delete(BrewDocumentMapping.SESSION, id)
+
+    override suspend fun saveProgress(progress: BrewerProgress) = dao.upsert(BrewDocumentMapping.entity(progress))
 }

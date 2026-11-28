@@ -26,9 +26,14 @@ import dev.thotaupiqueur.brewos.domain.equipment.EquipmentProfile
 import dev.thotaupiqueur.brewos.domain.profile.AppearancePreference
 import dev.thotaupiqueur.brewos.domain.profile.Avatar
 import dev.thotaupiqueur.brewos.domain.profile.UserProfile
+import dev.thotaupiqueur.brewos.domain.progress.Badge
+import dev.thotaupiqueur.brewos.domain.progress.BadgeRecord
+import dev.thotaupiqueur.brewos.domain.progress.BrewerProgress
 import dev.thotaupiqueur.brewos.domain.recipe.BuiltInRecipes
+import dev.thotaupiqueur.brewos.domain.recipe.IngredientKind
 import dev.thotaupiqueur.brewos.domain.recipe.RecipeBrewSettings
 import dev.thotaupiqueur.brewos.domain.recipe.RecipeDifficulty
+import dev.thotaupiqueur.brewos.domain.recipe.YeastPitchForm
 import dev.thotaupiqueur.brewos.domain.water.WaterImportRecord
 import dev.thotaupiqueur.brewos.domain.water.WaterObservation
 import dev.thotaupiqueur.brewos.domain.water.WaterParameter
@@ -139,13 +144,81 @@ class BackupCodecTest {
 
     @Test
     fun aNewerVersionIsNamedAsSuch() {
-        assertTrue(refused(text.withVersion(3, 4)).contains("plus récente"))
+        assertTrue(refused(text.withVersion(5, 6)).contains("plus récente"))
+    }
+
+    /** A version 4 file is a version 5 file without the progress section. */
+    private fun versionFour() = text.withVersion(5, 4).replace(Regex(""",\s*"progress": \{[^{}]*\}"""), "")
+
+    private val progressed = data.copy(
+        brewing = data.brewing.copy(
+            progress = BrewerProgress(
+                "equipment", "water", listOf(BadgeRecord(Badge.FIRST_RECIPE, LocalDate.of(2026, 11, 1))),
+            ),
+        ),
+    )
+
+    @Test
+    fun theProgressSurvivesARoundTrip() {
+        assertEquals(progressed, BackupCodec.decode(BackupCodec.encode(progressed)))
+    }
+
+    @Test
+    fun aVersionFourBackupIsReadWithoutProgress() {
+        val old = versionFour()
+        assertFalse(old.contains("\"progress\""))
+
+        assertEquals(data, BackupCodec.decode(old))
+        refused(text.withVersion(5, 4))
     }
 
     private fun String.withVersion(from: Int, to: Int) = replace("\"version\": $from", "\"version\": $to")
 
+    private val yeastKeys = Regex(
+        """,\s*"(yeastForm|packageCount|cellsPerPackageBillions|manufacturedOn|starterVolumeLiters|starterGravity)": null""",
+    )
+
+    /** A version 3 file is a version 4 file without the yeast details. */
+    private fun versionThree() = versionFour().withVersion(4, 3).replace(yeastKeys, "")
+
     /** A version 2 file is a version 3 file without the water import record. */
-    private fun versionTwo() = text.withVersion(3, 2).replace(Regex(""",\s*"importRecord": null"""), "")
+    private fun versionTwo() = versionThree().withVersion(3, 2).replace(Regex(""",\s*"importRecord": null"""), "")
+
+    private val yeasted = data.copy(
+        recipes = data.recipes.map { recipe ->
+            recipe.copy(
+                ingredients = recipe.ingredients.map {
+                    if (it.kind != IngredientKind.YEAST) {
+                        it
+                    } else {
+                        it.copy(
+                            yeastForm = YeastPitchForm.PACK, packageCount = 1, cellsPerPackageBillions = 100.0,
+                            manufacturedOn = LocalDate.of(2026, 9, 15), starterVolumeLiters = 2.0, starterGravity = 1.04,
+                        )
+                    }
+                },
+            )
+        },
+    )
+
+    @Test
+    fun theYeastDetailsSurviveARoundTrip() {
+        assertEquals(yeasted, BackupCodec.decode(BackupCodec.encode(yeasted)))
+    }
+
+    @Test
+    fun aVersionThreeBackupIsStillRead() {
+        val old = versionThree()
+        assertFalse(old.contains("packageCount"))
+
+        assertEquals(data, BackupCodec.decode(old))
+    }
+
+    @Test
+    fun yeastDetailsNeedVersionFour() {
+        val encoded = BackupCodec.encode(yeasted).withVersion(5, 3)
+        refused(encoded.replace(Regex(""",\s*"progress": \{[^{}]*\}"""), ""))
+    }
 
     /** A version 1 file is a version 2 file without the brewery name. */
     private fun versionOne() =
@@ -172,7 +245,9 @@ class BackupCodecTest {
 
     @Test
     fun aWaterImportRecordNeedsVersionThree() {
-        refused(BackupCodec.encode(imported).withVersion(3, 2))
+        refused(
+            BackupCodec.encode(imported).withVersion(5, 2).replace(Regex(""",\s*"progress": \{[^{}]*\}"""), ""),
+        )
     }
 
     @Test

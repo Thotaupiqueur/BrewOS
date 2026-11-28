@@ -6,8 +6,10 @@ import dev.thotaupiqueur.brewos.domain.recipe.AmountUnit
 import dev.thotaupiqueur.brewos.domain.recipe.BuiltInRecipes
 import dev.thotaupiqueur.brewos.domain.recipe.IngredientKind
 import dev.thotaupiqueur.brewos.domain.recipe.IngredientStage
+import dev.thotaupiqueur.brewos.domain.recipe.YeastPitchForm
 import dev.thotaupiqueur.brewos.ui.TestCatalog
 import java.time.Instant
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -40,6 +42,85 @@ class IngredientDraftTest {
 
         assertEquals("Plage indicative du catalogue : 11 à 13 %", draft.alphaHint(indicative, QuantityFormatter()))
         assertEquals("", draft.alpha)
+    }
+
+    private val today = LocalDate.of(2026, 11, 28)
+
+    private fun yeast() = draft(IngredientKind.YEAST).selecting("yeast.fermentis.safale-us-05").copy(
+        yeastForm = YeastPitchForm.PACK, packages = "2", cells = "100", manufactured = "28/10/2026",
+        source = "Étiquette du paquet",
+    )
+
+    @Test
+    fun theYeastDetailsAreStoredOnTheLine() {
+        val line = yeast().toIngredient(today)!!
+
+        assertEquals(YeastPitchForm.PACK, line.yeastForm)
+        assertEquals(2, line.packageCount)
+        assertEquals(100.0, line.cellsPerPackageBillions!!, 0.0)
+        assertEquals(LocalDate.of(2026, 10, 28), line.manufacturedOn)
+        assertNull("Starter values exist only for a starter.", line.starterVolumeLiters)
+        assertEquals(yeast().copy(isNew = false), IngredientDraft.of(line).copy(name = yeast().name))
+    }
+
+    @Test
+    fun starterValuesAreKeptOnlyForAStarter() {
+        val starter = yeast().copy(yeastForm = YeastPitchForm.STARTER, starterVolume = "1,5", starterGravity = "1.036")
+        assertTrue(starter.showsStarter)
+        assertEquals(1.5, starter.toIngredient(today)!!.starterVolumeLiters!!, 0.0)
+        assertEquals(1.036, starter.toIngredient(today)!!.starterGravity!!, 0.0)
+
+        val dry = starter.withYeastForm(YeastPitchForm.DRY)
+        assertEquals("", dry.starterVolume)
+        assertNull(dry.toIngredient(today)!!.starterGravity)
+    }
+
+    @Test
+    fun wrongYeastValuesAreRefused() {
+        val errors = yeast().copy(packages = "1,5", cells = "0", manufactured = "31/02/2026").errors(today)
+
+        assertEquals(3, errors.size)
+        assertTrue(yeast().copy(manufactured = "01/12/2026").errors(today).single().contains("futur"))
+        assertTrue(yeast().copy(manufactured = "2026-10-28").errors(today).isEmpty())
+    }
+
+    @Test
+    fun changingTheCatalogueEntryClearsTheValuesOfTheLot() {
+        val other = yeast().withCatalogSelection(null, emptyList())
+
+        assertEquals("", other.cells)
+        assertEquals("", other.manufactured)
+        assertEquals("2", other.packages)
+        assertEquals(YeastPitchForm.PACK, other.yeastForm)
+    }
+
+    @Test
+    fun theYeastFeedbackComputesOnlyWhatItCanAndSaysWhatIsNotEstimated() {
+        val feedback = yeast().yeastFeedback(catalog, QuantityFormatter(), today)
+
+        assertEquals(
+            listOf(
+                "Cellules annoncées : 200 milliards (étiquette, à la fabrication)",
+                "Âge : 31 jours depuis la fabrication",
+                "Viabilité : non estimée, aucun modèle sourcé n'est intégré",
+                "Plage de température du fabricant : 18 à 26 °C",
+            ),
+            feedback,
+        )
+    }
+
+    @Test
+    fun withoutSourceTheCellsAreNotCounted() {
+        val feedback = yeast().copy(source = "").yeastFeedback(catalog, QuantityFormatter(), today)
+
+        assertEquals("Cellules annoncées : non calculable, il manque : source de la valeur « cellules par paquet (étiquette) »", feedback.first())
+    }
+
+    @Test
+    fun aStarterSaysItsGrowthIsNotEstimated() {
+        val feedback = yeast().copy(yeastForm = YeastPitchForm.STARTER).yeastFeedback(catalog, QuantityFormatter(), today)
+
+        assertTrue(feedback.contains("Croissance du starter : non estimée, aucun modèle sourcé n'est intégré"))
     }
 
     @Test

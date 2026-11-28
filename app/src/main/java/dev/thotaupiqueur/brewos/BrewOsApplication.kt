@@ -5,6 +5,7 @@ import android.content.Context
 import android.util.Log
 import dev.thotaupiqueur.brewos.brew.BrewingServices
 import dev.thotaupiqueur.brewos.brew.BrewingStore
+import dev.thotaupiqueur.brewos.brew.ProgressRecorder
 import dev.thotaupiqueur.brewos.catalog.CatalogStore
 import dev.thotaupiqueur.brewos.data.BrewOsStorage
 import dev.thotaupiqueur.brewos.data.catalog.OfflineFirstCatalogRepository
@@ -34,7 +35,11 @@ class AppContainer(context: Context) {
         Log.e("BrewOS", "Brewing storage failed", error)
     }
 
-    val brewing = BrewingServices(brewingStore, HubEauWaterQualitySource(), storage.backups) {
+    /** Records the first date of each badge while the application runs. */
+    @Suppress("unused")
+    private val progressRecorder = ProgressRecorder(recipeStore, brewingStore, scope)
+
+    val brewing = BrewingServices(brewingStore, HubEauWaterQualitySource(), storage.backups, storage.exchanges) {
         profileStore.reload()
         recipeStore.reload()
         brewingStore.reload()

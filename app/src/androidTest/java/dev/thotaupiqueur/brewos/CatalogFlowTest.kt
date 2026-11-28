@@ -48,13 +48,16 @@ class CatalogFlowTest {
         composeRule.onNodeWithText("Mosaic").performClick()
 
         app.waitForText("11,5 à 13,5 %")
+        // The notice is folded: a line says the essential, the full text is one tap away.
+        composeRule.onNodeWithText("Valeurs indicatives à recouper", substring = true).assertDoesNotExist()
+        composeRule.onNodeWithText("Fiabilité des valeurs").performClick()
         composeRule.onNodeWithText("Valeurs indicatives à recouper", substring = true).assertExists()
     }
 
     @Test
     fun aCategoryShowsTheProvenanceAndTheWaterWithoutAlkalinity() {
         composeRule.onNodeWithText("Profils d'eau").performClick()
-        composeRule.onNodeWithText("Saisie par l'utilisateur").assertIsDisplayed()
+        composeRule.onNodeWithText("Votre saisie").assertIsDisplayed()
         composeRule.onNodeWithText("Eau d'Anglet (robinet)").performClick()
 
         app.waitForText("42,2 mg/L")

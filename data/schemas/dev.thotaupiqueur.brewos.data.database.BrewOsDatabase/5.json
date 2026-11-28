@@ -1,0 +1,463 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 5,
+    "identityHash": "6670df988485988c32ec9165645b7969",
+    "entities": [
+      {
+        "tableName": "user_profile",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `display_name` TEXT NOT NULL, `created_at_epoch_millis` INTEGER NOT NULL, `avatar_jpeg` BLOB, `volume_unit` TEXT NOT NULL, `mass_unit` TEXT NOT NULL, `temperature_unit` TEXT NOT NULL, `gravity_unit` TEXT NOT NULL, `color_unit` TEXT NOT NULL, `pressure_unit` TEXT NOT NULL, `appearance` TEXT NOT NULL, `brewery_name` TEXT NOT NULL DEFAULT '', `setup_pending` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "displayName",
+            "columnName": "display_name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "createdAtEpochMillis",
+            "columnName": "created_at_epoch_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "avatarJpeg",
+            "columnName": "avatar_jpeg",
+            "affinity": "BLOB"
+          },
+          {
+            "fieldPath": "volumeUnit",
+            "columnName": "volume_unit",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "massUnit",
+            "columnName": "mass_unit",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "temperatureUnit",
+            "columnName": "temperature_unit",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "gravityUnit",
+            "columnName": "gravity_unit",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "colorUnit",
+            "columnName": "color_unit",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "pressureUnit",
+            "columnName": "pressure_unit",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "appearance",
+            "columnName": "appearance",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "breweryName",
+            "columnName": "brewery_name",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "''"
+          },
+          {
+            "fieldPath": "setupPending",
+            "columnName": "setup_pending",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "recipe",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `summary` TEXT NOT NULL, `style_label` TEXT NOT NULL, `reference_style_id` TEXT, `packaged_volume_liters` REAL, `fermenter_volume_liters` REAL, `planned_duration_hours` REAL, `difficulty` TEXT, `notes` TEXT NOT NULL, `is_favorite` INTEGER NOT NULL, `is_built_in` INTEGER NOT NULL, `created_at_epoch_millis` INTEGER NOT NULL, `updated_at_epoch_millis` INTEGER NOT NULL, `mash_temperature_c` REAL, `mash_duration_minutes` INTEGER, `mash_out_temperature_c` REAL, `boil_duration_minutes` INTEGER, `fermentation_temperature_min_c` REAL, `fermentation_temperature_max_c` REAL, `target_original_gravity` REAL, `target_final_gravity_min` REAL, `target_final_gravity_max` REAL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "summary",
+            "columnName": "summary",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "styleLabel",
+            "columnName": "style_label",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "referenceStyleId",
+            "columnName": "reference_style_id",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "packagedVolumeLiters",
+            "columnName": "packaged_volume_liters",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "fermenterVolumeLiters",
+            "columnName": "fermenter_volume_liters",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "plannedDurationHours",
+            "columnName": "planned_duration_hours",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "difficulty",
+            "columnName": "difficulty",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "notes",
+            "columnName": "notes",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isFavorite",
+            "columnName": "is_favorite",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isBuiltIn",
+            "columnName": "is_built_in",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "createdAtEpochMillis",
+            "columnName": "created_at_epoch_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updatedAtEpochMillis",
+            "columnName": "updated_at_epoch_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mashTemperatureC",
+            "columnName": "mash_temperature_c",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "mashDurationMinutes",
+            "columnName": "mash_duration_minutes",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "mashOutTemperatureC",
+            "columnName": "mash_out_temperature_c",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "boilDurationMinutes",
+            "columnName": "boil_duration_minutes",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "fermentationTemperatureMinC",
+            "columnName": "fermentation_temperature_min_c",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "fermentationTemperatureMaxC",
+            "columnName": "fermentation_temperature_max_c",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "targetOriginalGravity",
+            "columnName": "target_original_gravity",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "targetFinalGravityMin",
+            "columnName": "target_final_gravity_min",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "targetFinalGravityMax",
+            "columnName": "target_final_gravity_max",
+            "affinity": "REAL"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "recipe_ingredient",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `recipe_id` TEXT NOT NULL, `position` INTEGER NOT NULL, `kind` TEXT NOT NULL, `catalog_id` TEXT, `name` TEXT NOT NULL, `amount` REAL, `unit` TEXT NOT NULL, `stage` TEXT NOT NULL, `timing_minutes` INTEGER, `temperature_c` REAL, `duration_days` REAL, `alpha_acid_percent` REAL, `note` TEXT, `extract_dry_basis_percent` REAL, `moisture_percent` REAL, `color_ebc` REAL, `attenuation_percent` REAL, `properties_source` TEXT, `yeast_form` TEXT, `package_count` INTEGER, `cells_per_package_billions` REAL, `manufactured_on` TEXT, `starter_volume_liters` REAL, `starter_gravity` REAL, PRIMARY KEY(`id`), FOREIGN KEY(`recipe_id`) REFERENCES `recipe`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "recipeId",
+            "columnName": "recipe_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "position",
+            "columnName": "position",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "kind",
+            "columnName": "kind",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "catalogId",
+            "columnName": "catalog_id",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "amount",
+            "columnName": "amount",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "unit",
+            "columnName": "unit",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "stage",
+            "columnName": "stage",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "timingMinutes",
+            "columnName": "timing_minutes",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "temperatureC",
+            "columnName": "temperature_c",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "durationDays",
+            "columnName": "duration_days",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "alphaAcidPercent",
+            "columnName": "alpha_acid_percent",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "note",
+            "columnName": "note",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "extractDryBasisPercent",
+            "columnName": "extract_dry_basis_percent",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "moisturePercent",
+            "columnName": "moisture_percent",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "colorEbc",
+            "columnName": "color_ebc",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "attenuationPercent",
+            "columnName": "attenuation_percent",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "propertiesSource",
+            "columnName": "properties_source",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "yeastForm",
+            "columnName": "yeast_form",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "packageCount",
+            "columnName": "package_count",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "cellsPerPackageBillions",
+            "columnName": "cells_per_package_billions",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "manufacturedOn",
+            "columnName": "manufactured_on",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "starterVolumeLiters",
+            "columnName": "starter_volume_liters",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "starterGravity",
+            "columnName": "starter_gravity",
+            "affinity": "REAL"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_recipe_ingredient_recipe_id",
+            "unique": false,
+            "columnNames": [
+              "recipe_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_recipe_ingredient_recipe_id` ON `${TABLE_NAME}` (`recipe_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "recipe",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "recipe_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "applied_seed",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`seed_key` TEXT NOT NULL, PRIMARY KEY(`seed_key`))",
+        "fields": [
+          {
+            "fieldPath": "seedKey",
+            "columnName": "seed_key",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "seed_key"
+          ]
+        }
+      },
+      {
+        "tableName": "brew_document",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`type` TEXT NOT NULL, `id` TEXT NOT NULL, `format` INTEGER NOT NULL, `payload` TEXT NOT NULL, PRIMARY KEY(`type`, `id`))",
+        "fields": [
+          {
+            "fieldPath": "type",
+            "columnName": "type",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "format",
+            "columnName": "format",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "payload",
+            "columnName": "payload",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "type",
+            "id"
+          ]
+        }
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '6670df988485988c32ec9165645b7969')"
+    ]
+  }
+}

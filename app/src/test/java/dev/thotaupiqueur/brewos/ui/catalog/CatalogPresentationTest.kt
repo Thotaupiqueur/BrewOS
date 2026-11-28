@@ -8,11 +8,13 @@ import dev.thotaupiqueur.brewos.core.units.TemperatureUnit
 import dev.thotaupiqueur.brewos.core.units.UnitPreferences
 import dev.thotaupiqueur.brewos.domain.catalog.CatalogCategory
 import dev.thotaupiqueur.brewos.ui.TestCatalog
-import dev.thotaupiqueur.brewos.ui.provenanceText
+import dev.thotaupiqueur.brewos.R
+import dev.thotaupiqueur.brewos.ui.reliabilityBadge
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDate
 
 /** Expected values are those of the catalogue file, as in the iOS specification. */
 class CatalogPresentationTest {
@@ -110,18 +112,17 @@ class CatalogPresentationTest {
     }
 
     @Test
-    fun theProvenanceTextNamesTheWeakestReliabilityAndTheCheckDate() {
+    fun theBadgeNamesTheWeakestReliabilityAndTheCheckDate() {
+        val citra = reliabilityBadge(detail(CatalogCategory.HOPS, "hop.citra").provenance)
+        assertEquals(R.string.badge_manufacturer, citra.label)
+        assertEquals(LocalDate.of(2026, 11, 20), citra.verifiedOn)
         assertEquals(
-            "Données du fabricant · vérifié le 20 novembre 2026",
-            provenanceText(detail(CatalogCategory.HOPS, "hop.citra").provenance),
+            R.string.badge_indicative,
+            reliabilityBadge(detail(CatalogCategory.ADDITIVES, "additive.yuzu").provenance).label,
         )
         assertEquals(
-            "Indicatif · non vérifié",
-            provenanceText(detail(CatalogCategory.ADDITIVES, "additive.yuzu").provenance),
-        )
-        assertEquals(
-            "Saisie par l'utilisateur",
-            provenanceText(detail(CatalogCategory.WATERS, "water.anglet.tap").provenance),
+            R.string.badge_user,
+            reliabilityBadge(detail(CatalogCategory.WATERS, "water.anglet.tap").provenance).label,
         )
     }
 

@@ -22,6 +22,7 @@ import dev.thotaupiqueur.brewos.domain.recipe.RecipeIngredient
 import dev.thotaupiqueur.brewos.domain.recipe.entryFor
 import dev.thotaupiqueur.brewos.ui.catalog.Fact
 import dev.thotaupiqueur.brewos.ui.label
+import dev.thotaupiqueur.brewos.ui.longDate
 import java.text.Collator
 import java.util.Locale
 
@@ -235,7 +236,25 @@ private class RecipeDetailBuilder(private val catalog: Catalog?, private val for
             else -> Unit
         }
         line.alphaAcidPercent?.let { parts += "α ${formatter.measure(it, "%", 2)}" }
+        if (line.kind == IngredientKind.YEAST) parts += yeastDetails(line)
         return parts.joinToString(" · ")
+    }
+
+    private fun yeastDetails(line: RecipeIngredient): List<String> = buildList {
+        line.yeastForm?.let { add(it.label) }
+        val packages = line.packageCount?.let { if (it == 1) "1 paquet" else "$it paquets" }
+        val cells = line.cellsPerPackageBillions?.let { formatter.measure(it, "milliards", 1) + " de cellules" }
+        when {
+            packages != null && cells != null -> add("$packages de $cells")
+            packages != null -> add(packages)
+            cells != null -> add("$cells par paquet")
+        }
+        line.manufacturedOn?.let { add("fabriquée le ${longDate(it)}") }
+        val starter = listOfNotNull(
+            line.starterVolumeLiters?.let { "de ${formatter.volume(Volume.liters(it))}" },
+            line.starterGravity?.let { "à ${formatter.gravity(Gravity.specificGravity(it))}" },
+        )
+        if (starter.isNotEmpty()) add("starter " + starter.joinToString(" "))
     }
 
     private val IngredientKind.category: CatalogCategory

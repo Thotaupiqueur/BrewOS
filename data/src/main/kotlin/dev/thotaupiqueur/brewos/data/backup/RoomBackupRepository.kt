@@ -18,6 +18,12 @@ import dev.thotaupiqueur.brewos.data.recipe.toEntity
 import dev.thotaupiqueur.brewos.data.recipe.toIngredientEntities
 import dev.thotaupiqueur.brewos.domain.backup.BackupData
 import dev.thotaupiqueur.brewos.domain.backup.BackupRepository
+import dev.thotaupiqueur.brewos.domain.brew.BrewingData
+import dev.thotaupiqueur.brewos.domain.exchange.ExchangeData
+import dev.thotaupiqueur.brewos.domain.exchange.ExchangeRepository
+import dev.thotaupiqueur.brewos.domain.exchange.ExistingIds
+import dev.thotaupiqueur.brewos.domain.exchange.ExportRequest
+import dev.thotaupiqueur.brewos.domain.exchange.ImportPlan
 import java.time.Instant
 
 /** Every table, as read in one transaction. */
@@ -95,6 +101,74 @@ internal interface BackupDao {
         insertIngredients(ingredients)
         insertDocuments(documents)
         insertSeeds(seeds)
+    }
+
+    /** Adds items next to the stored ones; an identifier already used makes the whole addition fail. */
+    @Transaction
+    suspend fun addAll(
+        profile: UserProfileEntity?,
+        recipes: List<RecipeEntity>,
+        ingredients: List<RecipeIngredientEntity>,
+        documents: List<BrewDocumentEntity>,
+    ) {
+        if (profile != null) {
+            deleteProfile()
+            insertProfile(profile)
+        }
+        insertRecipes(recipes)
+        insertIngredients(ingredients)
+        insertDocuments(documents)
+    }
+}
+
+internal class RoomExchangeRepository(private val dao: BackupDao) : ExchangeRepository {
+    override suspend fun export(request: ExportRequest, now: Instant): String {
+        val stored = dao.snapshot()
+        val brewing = BrewDocumentMapping.data(stored.documents)
+        val chosen = request.recipeIds
+        val recipes = stored.recipes.map { it.toDomain() }.filter { chosen == null || it.id in chosen }
+        return ExchangeCodec.encode(
+            ExchangeData(
+                createdAt = now,
+                modules = request.modules,
+                profile = stored.profile?.toDomain(),
+                recipes = recipes,
+                equipment = brewing.equipment,
+                waterProfiles = brewing.waterProfiles,
+                sessions = brewing.sessions,
+            ),
+        )
+    }
+
+    override fun read(text: String): ExchangeData = ExchangeCodec.decode(text)
+
+    override suspend fun existingIds(): ExistingIds {
+        val stored = dao.snapshot()
+        val brewing = BrewDocumentMapping.data(stored.documents)
+        return ExistingIds(
+            recipes = stored.recipes.map { it.recipe.id }.toSet(),
+            ingredientLines = stored.recipes.flatMap { recipe -> recipe.ingredients.map { it.id } }.toSet(),
+            equipment = brewing.equipment.map { it.id }.toSet(),
+            waterProfiles = brewing.waterProfiles.map { it.id }.toSet(),
+            sessions = brewing.sessions.map { it.id }.toSet(),
+        )
+    }
+
+    override suspend fun import(plan: ImportPlan) {
+        dao.addAll(
+            profile = plan.profile?.toEntity(),
+            recipes = plan.recipes.map { it.toEntity() },
+            ingredients = plan.recipes.flatMap { it.toIngredientEntities() },
+            documents = BrewDocumentMapping.entities(
+                BrewingData(
+                    equipment = plan.equipment,
+                    waterProfiles = plan.waterProfiles,
+                    recipeSettings = emptyList(),
+                    sessions = plan.sessions,
+                ),
+                withProgress = false,
+            ),
+        )
     }
 }
 

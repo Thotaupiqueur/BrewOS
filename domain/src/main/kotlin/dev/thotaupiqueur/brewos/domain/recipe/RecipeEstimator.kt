@@ -32,6 +32,8 @@ import dev.thotaupiqueur.brewos.core.calculation.WaterVolumes
 import dev.thotaupiqueur.brewos.core.calculation.YeastDose
 import dev.thotaupiqueur.brewos.core.calculation.YeastDoseCalculator
 import dev.thotaupiqueur.brewos.core.calculation.YeastDoseInput
+import dev.thotaupiqueur.brewos.core.calculation.YeastPitchCalculator
+import dev.thotaupiqueur.brewos.core.calculation.YeastPitchInput
 import dev.thotaupiqueur.brewos.core.formatting.QuantityFormatter
 import dev.thotaupiqueur.brewos.core.provenance.DataSource
 import dev.thotaupiqueur.brewos.core.provenance.Reliability
@@ -86,6 +88,8 @@ data class RecipeEstimates(
     /** The manufacturer's amount, before any adjustment for gravity. */
     val yeastManufacturer: Estimate<ValueRange>,
     val yeast: Estimate<YeastDose>,
+    /** Million cells per mL and per °P, from the label of the packages (A-044). */
+    val yeastPitchRate: Estimate<Double>,
     val forcedCarbonation: Estimate<Pressure>,
     val priming: Estimate<Priming>,
     /** Average boil gravity used for the bitterness, when it could be derived. */
@@ -195,6 +199,20 @@ class RecipeEstimator(private val formatter: QuantityFormatter = QuantityFormatt
             color = color,
             yeastManufacturer = manufacturer,
             yeast = yeast,
+            yeastPitchRate = safely {
+                if (yeastLine == null) {
+                    singleYeastMissing()
+                } else {
+                    YeastPitchCalculator(formatter).calculate(
+                        YeastPitchInput(
+                            yeastLine.packageCount,
+                            yeastLine.sourced(yeastLine.cellsPerPackageBillions),
+                            fermenter,
+                            og,
+                        ),
+                    ).withUpstream("yeast.originalGravity", gravity)
+                }
+            },
             forcedCarbonation = safely {
                 ForcedCarbonationCalculator(formatter)
                     .calculate(ForcedCarbonationInput(temperature, settings.targetCo2Volumes))

@@ -12,8 +12,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavType
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import dev.thotaupiqueur.brewos.brew.BackupViewModel
+import dev.thotaupiqueur.brewos.brew.ExchangeViewModel
+import dev.thotaupiqueur.brewos.ui.brew.ExchangeScreen
 import dev.thotaupiqueur.brewos.brew.BrewingServices
 import dev.thotaupiqueur.brewos.brew.BrewingState
 import dev.thotaupiqueur.brewos.brew.BrewingStore
@@ -25,6 +29,12 @@ import dev.thotaupiqueur.brewos.domain.brew.BrewSession
 import dev.thotaupiqueur.brewos.domain.brew.BrewingData
 import dev.thotaupiqueur.brewos.domain.brew.Recalibration
 import dev.thotaupiqueur.brewos.domain.catalog.Catalog
+import dev.thotaupiqueur.brewos.domain.progress.Progression
+import dev.thotaupiqueur.brewos.domain.progress.initialSettings
+import dev.thotaupiqueur.brewos.ui.settings.ProgressScreen
+import dev.thotaupiqueur.brewos.R
+import androidx.compose.ui.res.stringResource
+import java.time.LocalDate
 import dev.thotaupiqueur.brewos.domain.recipe.Recipe
 import dev.thotaupiqueur.brewos.domain.recipe.RecipeBrewSettings
 import dev.thotaupiqueur.brewos.domain.recipe.RecipeEstimates
@@ -83,8 +93,8 @@ private fun BrewingGate(
 
 private val BrewingState.Ready.error: String? get() = if (saveFailed) SAVE_FAILED else null
 
-private fun BrewingData.settingsFor(recipeId: String) =
-    recipeSettings.find { it.recipeId == recipeId } ?: RecipeBrewSettings(recipeId)
+/** A recipe never set starts with the brewer's default equipment and water (A-046). */
+private fun BrewingData.settingsFor(recipeId: String) = initialSettings(recipeId, this)
 
 private val NavBackStackEntry.itemId: String
     get() = requireNotNull(arguments?.getString("id"))
@@ -365,6 +375,42 @@ internal fun NavGraphBuilder.brewDestinations(
         BackupScreen(
             viewModel = viewModel { BackupViewModel(services.backups, services.onRestored) },
             onBack = { navController.close(Routes.BACKUP) },
+        )
+    }
+
+    composable(Routes.PROGRESS) {
+        val back = { navController.close(Routes.PROGRESS) }
+        val recipeState by recipes.state.collectAsStateWithLifecycle()
+        BrewingGate(store, back) { brewing ->
+            val today = remember { LocalDate.now() }
+            val ready = recipeState as? RecipesState.Ready
+            if (ready == null) {
+                ScreenScaffold(stringResource(R.string.progress_title), back) { LoadingContent() }
+            } else {
+                val report = Progression.report(
+                    Progression.stats(ready.recipes, brewing.data), brewing.data.progress.badges, today,
+                )
+                ProgressScreen(report, brewing.data, today, onProgress = { store.updateProgress(it) }, onBack = back)
+            }
+        }
+    }
+
+    composable(
+        Routes.EXCHANGE,
+        arguments = listOf(
+            navArgument("recipe") {
+                type = NavType.StringType
+                nullable = true
+                defaultValue = null
+            },
+        ),
+    ) { entry ->
+        val preselected = entry.arguments?.getString("recipe")
+        val recipeState by recipes.state.collectAsStateWithLifecycle()
+        ExchangeScreen(
+            viewModel = viewModel { ExchangeViewModel(services.exchanges, services.onRestored, preselected) },
+            recipes = (recipeState as? RecipesState.Ready)?.recipes.orEmpty(),
+            onBack = { navController.popBackStack(Routes.EXCHANGE, inclusive = true) },
         )
     }
 }

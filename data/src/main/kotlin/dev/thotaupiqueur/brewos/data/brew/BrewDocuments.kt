@@ -13,11 +13,15 @@ import dev.thotaupiqueur.brewos.domain.brew.Measurement
 import dev.thotaupiqueur.brewos.domain.brew.MeasurementKind
 import dev.thotaupiqueur.brewos.domain.equipment.EquipmentField
 import dev.thotaupiqueur.brewos.domain.equipment.EquipmentProfile
+import dev.thotaupiqueur.brewos.domain.progress.Badge
+import dev.thotaupiqueur.brewos.domain.progress.BadgeRecord
+import dev.thotaupiqueur.brewos.domain.progress.BrewerProgress
 import dev.thotaupiqueur.brewos.domain.recipe.ProcessParameters
 import dev.thotaupiqueur.brewos.domain.recipe.Recipe
 import dev.thotaupiqueur.brewos.domain.recipe.RecipeBrewSettings
 import dev.thotaupiqueur.brewos.domain.recipe.RecipeIngredient
 import dev.thotaupiqueur.brewos.domain.recipe.RecipeTargets
+import dev.thotaupiqueur.brewos.domain.recipe.YeastPitchForm
 import dev.thotaupiqueur.brewos.domain.water.WaterImportRecord
 import dev.thotaupiqueur.brewos.domain.water.WaterObservation
 import dev.thotaupiqueur.brewos.domain.water.WaterProfile
@@ -199,6 +203,33 @@ internal data class SettingsDocument(
 }
 
 @Serializable
+internal data class BadgeRecordDocument(val badge: String, val obtainedOn: String)
+
+/** Added by backup version 5: default equipment and water, and the first date of each badge. */
+@Serializable
+internal data class ProgressDocument(
+    val defaultEquipmentId: String? = null,
+    val defaultWaterId: String? = null,
+    val badges: List<BadgeRecordDocument> = emptyList(),
+) {
+    fun toDomain() = BrewerProgress(
+        defaultEquipmentId,
+        defaultWaterId,
+        badges.map { BadgeRecord(enumValueOf<Badge>(it.badge), LocalDate.parse(it.obtainedOn)) },
+    )
+
+    companion object {
+        fun of(progress: BrewerProgress) = with(progress) {
+            ProgressDocument(
+                defaultEquipmentId,
+                defaultWaterId,
+                badges.map { BadgeRecordDocument(it.badge.name, it.obtainedOn.toString()) },
+            )
+        }
+    }
+}
+
+@Serializable
 internal data class IngredientDocument(
     val id: String,
     val kind: String,
@@ -217,11 +248,24 @@ internal data class IngredientDocument(
     val colorEbc: Double? = null,
     val attenuationPercent: Double? = null,
     val propertiesSource: String? = null,
+    /** Yeast details, added by backup version 4; absent (null) in older files and documents. */
+    val yeastForm: String? = null,
+    val packageCount: Int? = null,
+    val cellsPerPackageBillions: Double? = null,
+    val manufacturedOn: String? = null,
+    val starterVolumeLiters: Double? = null,
+    val starterGravity: Double? = null,
 ) {
+    val hasYeastDetails: Boolean
+        get() = yeastForm != null || packageCount != null || cellsPerPackageBillions != null ||
+            manufacturedOn != null || starterVolumeLiters != null || starterGravity != null
+
     fun toDomain() = RecipeIngredient(
         id, enumValueOf(kind), name, enumValueOf(stage), catalogId, amount, enumValueOf(unit), timingMinutes,
         temperatureC, durationDays, alphaAcidPercent, note, extractDryBasisPercent, moisturePercent, colorEbc,
         attenuationPercent, propertiesSource,
+        yeastForm?.let { enumValueOf<YeastPitchForm>(it) }, packageCount, cellsPerPackageBillions,
+        manufacturedOn?.let(LocalDate::parse), starterVolumeLiters, starterGravity,
     )
 
     companion object {
@@ -230,6 +274,8 @@ internal data class IngredientDocument(
                 id, kind.name, name, stage.name, catalogId, amount, unit.name, timingMinutes, temperatureC,
                 durationDays, alphaAcidPercent, note, extractDryBasisPercent, moisturePercent, colorEbc,
                 attenuationPercent, propertiesSource,
+                yeastForm?.name, packageCount, cellsPerPackageBillions, manufacturedOn?.toString(),
+                starterVolumeLiters, starterGravity,
             )
         }
     }

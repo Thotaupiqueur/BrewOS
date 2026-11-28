@@ -4,10 +4,15 @@ import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import dev.thotaupiqueur.brewos.ui.components.BeerFillIndicator
+import dev.thotaupiqueur.brewos.ui.theme.Spacing
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.thotaupiqueur.brewos.brew.BackupViewModel
 import dev.thotaupiqueur.brewos.domain.brew.BrewSession
@@ -52,12 +57,12 @@ fun BrewHomeScreen(
 /** Above this size, a file is not a BrewOS backup. */
 private const val MAX_BACKUP_BYTES = 20 * 1024 * 1024
 
-private fun writeText(context: Context, uri: Uri, text: String) {
+internal fun writeText(context: Context, uri: Uri, text: String) {
     val stream = context.contentResolver.openOutputStream(uri, "wt") ?: throw IOException("Fichier inaccessible.")
     stream.use { it.write(text.toByteArray(Charsets.UTF_8)) }
 }
 
-private fun readText(context: Context, uri: Uri): String {
+internal fun readText(context: Context, uri: Uri): String {
     val stream = context.contentResolver.openInputStream(uri) ?: throw IOException("Fichier inaccessible.")
     return stream.use { input ->
         val output = ByteArrayOutputStream()
@@ -123,7 +128,10 @@ fun BackupScreen(viewModel: BackupViewModel, onBack: () -> Unit) {
                 // File providers do not all give a JSON type.
                 open.launch(arrayOf("*/*"))
             }
-            if (state.busy) SupportingText("Restauration en cours…")
+            if (state.busy) {
+                BeerFillIndicator("Restauration en cours", Modifier.padding(horizontal = Spacing.l), size = 40.dp)
+                SupportingText("Restauration en cours…")
+            }
             state.message?.let { SupportingText(it) }
         }
     }

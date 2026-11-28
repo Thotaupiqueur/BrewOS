@@ -4,7 +4,9 @@ import dev.thotaupiqueur.brewos.domain.recipe.ProcessParameters
 import dev.thotaupiqueur.brewos.domain.recipe.Recipe
 import dev.thotaupiqueur.brewos.domain.recipe.RecipeIngredient
 import dev.thotaupiqueur.brewos.domain.recipe.RecipeTargets
+import dev.thotaupiqueur.brewos.domain.recipe.YeastPitchForm
 import java.time.Instant
+import java.time.LocalDate
 
 /** Dates are stored to the millisecond. */
 internal fun Recipe.toEntity() = RecipeEntity(
@@ -54,6 +56,12 @@ internal fun Recipe.toIngredientEntities() = ingredients.mapIndexed { position, 
         colorEbc = line.colorEbc,
         attenuationPercent = line.attenuationPercent,
         propertiesSource = line.propertiesSource,
+        yeastForm = line.yeastForm?.name,
+        packageCount = line.packageCount,
+        cellsPerPackageBillions = line.cellsPerPackageBillions,
+        manufacturedOn = line.manufacturedOn?.toString(),
+        starterVolumeLiters = line.starterVolumeLiters,
+        starterGravity = line.starterGravity,
     )
 }
 
@@ -105,4 +113,10 @@ private fun RecipeIngredientEntity.toDomain() = RecipeIngredient(
     colorEbc = colorEbc,
     attenuationPercent = attenuationPercent,
     propertiesSource = propertiesSource,
+    yeastForm = yeastForm?.let { enumValueOf<YeastPitchForm>(it) },
+    packageCount = packageCount,
+    cellsPerPackageBillions = cellsPerPackageBillions,
+    manufacturedOn = manufacturedOn?.let(LocalDate::parse),
+    starterVolumeLiters = starterVolumeLiters,
+    starterGravity = starterGravity,
 )

@@ -12,9 +12,11 @@ import dev.thotaupiqueur.brewos.domain.recipe.IngredientKind
 import dev.thotaupiqueur.brewos.domain.recipe.IngredientStage
 import dev.thotaupiqueur.brewos.domain.recipe.Recipe
 import dev.thotaupiqueur.brewos.domain.recipe.RecipeIngredient
+import dev.thotaupiqueur.brewos.domain.recipe.YeastPitchForm
 import dev.thotaupiqueur.brewos.ui.TestCatalog
 import dev.thotaupiqueur.brewos.ui.catalog.Fact
 import java.time.Instant
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -114,6 +116,28 @@ class RecipePresentationTest {
         assertEquals("Ébullition · 60${nb}min avant la fin", groups[1].rows[0].details)
         assertEquals("Whirlpool · palier de 20${nb}min · à 78$nb°C", groups[1].rows[1].details)
         assertEquals("À définir", groups[2].rows[0].amount)
+    }
+
+    @Test
+    fun aYeastLineShowsHowItIsPitched() {
+        val pitched = yuzu.copy(
+            ingredients = yuzu.ingredients.map {
+                if (it.kind != IngredientKind.YEAST) {
+                    it
+                } else {
+                    it.copy(
+                        yeastForm = YeastPitchForm.STARTER, packageCount = 2, cellsPerPackageBillions = 100.0,
+                        manufacturedOn = LocalDate.of(2026, 10, 28), starterVolumeLiters = 1.5, starterGravity = 1.036,
+                    )
+                }
+            },
+        )
+
+        assertEquals(
+            "Fermentation · Starter · 2 paquets de 100${nb}milliards de cellules · fabriquée le 28 octobre 2026 · " +
+                "starter de 1,5${nb}L à 1.036",
+            detail(pitched).groups[2].rows[0].details,
+        )
     }
 
     @Test

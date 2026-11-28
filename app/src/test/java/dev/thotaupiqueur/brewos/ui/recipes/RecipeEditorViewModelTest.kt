@@ -47,6 +47,15 @@ class RecipeEditorViewModelTest {
     }
 
     @Test
+    fun anIngredientAddedFromTheHopSectionStartsAsAHop() = editorTest { store ->
+        val editor = editor(store)
+
+        editor.startIngredient(null, IngredientKind.HOP)
+
+        assertEquals(IngredientKind.HOP, editor.state.value.ingredient!!.kind)
+    }
+
+    @Test
     fun aNewRecipeCannotBeSavedWithoutAName() = editorTest { store ->
         val editor = editor(store)
 

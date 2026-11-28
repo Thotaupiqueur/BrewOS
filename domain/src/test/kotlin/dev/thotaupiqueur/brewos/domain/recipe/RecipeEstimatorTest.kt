@@ -118,6 +118,33 @@ class RecipeEstimatorTest {
     }
 
     @Test
+    fun thePitchRateUsesTheLabelledCellsAndTheEstimatedGravity() {
+        val labelled = recipe.copy(
+            ingredients = recipe.ingredients.map {
+                if (it.id == "yeast") {
+                    it.copy(packageCount = 2, cellsPerPackageBillions = 100.0, propertiesSource = "Étiquette du paquet")
+                } else {
+                    it
+                }
+            },
+        )
+        val estimates = estimate(labelled)
+        val plato = estimates.originalGravity.value().originalGravity.plato
+
+        // 200 billion cells = 200 000 million, in 20 000 mL.
+        assertEquals(200_000 / (20_000 * plato), estimates.yeastPitchRate.value(), 1e-9)
+    }
+
+    @Test
+    fun thePitchRateNamesTheMissingYeastValues() {
+        assertEquals(
+            listOf("yeast.packageCount", "yeast.cellsPerPackage"),
+            estimate().yeastPitchRate.missingKeys(),
+        )
+        assertEquals(listOf("yeast.single"), estimate(recipe.copy(ingredients = emptyList())).yeastPitchRate.missingKeys())
+    }
+
+    @Test
     fun theBoilGravityAveragesStartAndEndOfTheBoil() {
         val estimates = estimate()
         val volumes = estimates.volumes.value()

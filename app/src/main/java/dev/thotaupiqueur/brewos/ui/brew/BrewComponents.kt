@@ -1,5 +1,6 @@
 package dev.thotaupiqueur.brewos.ui.brew
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,6 +24,7 @@ import androidx.compose.ui.semantics.semantics
 import dev.thotaupiqueur.brewos.core.calculation.Explanation
 import dev.thotaupiqueur.brewos.core.provenance.DataSource
 import dev.thotaupiqueur.brewos.core.provenance.Reliability
+import dev.thotaupiqueur.brewos.ui.components.SectionCard
 import dev.thotaupiqueur.brewos.ui.theme.Spacing
 import dev.thotaupiqueur.brewos.ui.theme.measurement
 
@@ -93,35 +95,32 @@ internal fun Problems(messages: List<String>) {
 @Composable
 internal fun EstimateCardView(card: EstimateCard) {
     var expanded by rememberSaveable(card.title) { mutableStateOf(false) }
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Spacing.l, vertical = Spacing.s),
-    ) {
-        Column(Modifier.semantics(mergeDescendants = true) {}) {
-            Text(card.title, style = MaterialTheme.typography.titleMedium)
-            when {
-                card.value != null -> {
-                    Text(card.value, style = MaterialTheme.typography.measurement)
-                    Text("Valeur calculée, non mesurée", style = MaterialTheme.typography.labelMedium)
+    SectionCard(Modifier.animateContentSize()) {
+        Column(Modifier.padding(horizontal = Spacing.l)) {
+            Column(Modifier.semantics(mergeDescendants = true) {}) {
+                Text(card.title, style = MaterialTheme.typography.titleMedium)
+                when {
+                    card.value != null -> {
+                        Text(card.value, style = MaterialTheme.typography.measurement)
+                        Text("Valeur calculée, non mesurée", style = MaterialTheme.typography.labelMedium)
+                    }
+                    card.invalid.isNotEmpty() -> card.invalid.forEach {
+                        Text(it, color = MaterialTheme.colorScheme.error)
+                    }
+                    else -> Text(
+                        "Non calculable. Il manque : " + card.missing.joinToString(" ; ") + ".",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
                 }
-                card.invalid.isNotEmpty() -> card.invalid.forEach {
-                    Text(it, color = MaterialTheme.colorScheme.error)
+            }
+            card.explanation?.let { explanation ->
+                TextButton(onClick = { expanded = !expanded }) {
+                    Text(if (expanded) "Masquer le calcul" else "Comment c'est calculé")
                 }
-                else -> Text(
-                    "Non calculable. Il manque : " + card.missing.joinToString(" ; ") + ".",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+                if (expanded) ExplanationText(explanation)
             }
-        }
-        card.explanation?.let { explanation ->
-            TextButton(onClick = { expanded = !expanded }) {
-                Text(if (expanded) "Masquer le calcul" else "Comment c'est calculé")
-            }
-            if (expanded) ExplanationText(explanation)
         }
     }
-    HorizontalDivider()
 }
 
 @Composable

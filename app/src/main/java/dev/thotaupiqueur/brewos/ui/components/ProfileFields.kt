@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -57,7 +56,7 @@ fun PhotoSection(picture: AvatarDraft, name: String) {
                 }
             }
         }
-        if (picture.isImporting) CircularProgressIndicator()
+        if (picture.isImporting) BeerFillIndicator(stringResource(R.string.loading), size = 32.dp)
     }
     if (picture.failed) {
         Text(

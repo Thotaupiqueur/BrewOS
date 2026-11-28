@@ -4,6 +4,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.thotaupiqueur.brewos.data.BrewOsStorage
 import dev.thotaupiqueur.brewos.domain.equipment.EquipmentProfile
+import dev.thotaupiqueur.brewos.domain.exchange.ExchangeMerger
+import dev.thotaupiqueur.brewos.domain.exchange.ExchangeModule
+import dev.thotaupiqueur.brewos.domain.exchange.ExistingIds
+import dev.thotaupiqueur.brewos.domain.exchange.ExportRequest
 import dev.thotaupiqueur.brewos.domain.recipe.BuiltInRecipes
 import java.time.Instant
 import kotlinx.coroutines.runBlocking
@@ -64,6 +68,42 @@ class BackupPersistenceTest {
             val broken = data.copy(recipes = data.recipes + data.recipes)
 
             assertThrows(Exception::class.java) { runBlocking { storage.backups.restore(broken) } }
+
+            assertEquals(before, storage.backups.export(now))
+        }
+    }
+
+    @Test
+    fun importingTheSameRecipesTwiceAddsCopiesAndKeepsTheOriginals(): Unit = runBlocking {
+        BrewOsStorage(context, FIRST).use { storage ->
+            storage.fill()
+            val text = storage.exchanges.export(
+                ExportRequest(setOf(ExchangeModule.RECIPES, ExchangeModule.EQUIPMENT)), now,
+            )
+            val incoming = storage.exchanges.read(text)
+            var ids = 0
+
+            storage.exchanges.import(
+                ExchangeMerger.plan(incoming, storage.exchanges.existingIds(), { "copy-${ids++}" }, now),
+            )
+
+            val names = storage.recipes.recipes().map { it.name }.sorted()
+            assertEquals(listOf("Yuzu Haze", "Yuzu Haze (importée)"), names)
+            assertEquals(listOf("Cuve", "Cuve (importé)"), storage.brewing.load().equipment.map { it.name }.sorted())
+            assertEquals("Sauvegarde", storage.userProfiles.loadOrCreate().displayName)
+        }
+    }
+
+    @Test
+    fun anImportThatFailsAddsNothing(): Unit = runBlocking {
+        BrewOsStorage(context, FIRST).use { storage ->
+            storage.fill()
+            val before = storage.backups.export(now)
+            val incoming = storage.exchanges.read(storage.exchanges.export(ExportRequest(setOf(ExchangeModule.RECIPES)), now))
+            // Planned as if the database were empty: the identifiers collide in the middle of the transaction.
+            val broken = ExchangeMerger.plan(incoming, ExistingIds(), { "unused" }, now)
+
+            assertThrows(Exception::class.java) { runBlocking { storage.exchanges.import(broken) } }
 
             assertEquals(before, storage.backups.export(now))
         }

@@ -3,6 +3,7 @@ package dev.thotaupiqueur.brewos.domain.recipe
 import dev.thotaupiqueur.brewos.core.units.Mass
 import dev.thotaupiqueur.brewos.core.units.Volume
 import java.time.Instant
+import java.time.LocalDate
 
 /*
  * The names of these enumeration values are stored in the database: renaming one needs a migration.
@@ -14,6 +15,9 @@ enum class IngredientKind { MALT, HOP, YEAST, ADDITIVE }
 
 /** When an ingredient is used in the process. */
 enum class IngredientStage { MASH, FIRST_WORT, BOIL, WHIRLPOOL, DRY_HOP, FERMENTATION, PACKAGING }
+
+/** How a yeast is pitched: dry, liquid in bulk or harvested, a pack or vial, or a starter. */
+enum class YeastPitchForm { DRY, LIQUID, PACK, STARTER }
 
 enum class AmountUnit(val isMass: Boolean) {
     GRAMS(true),
@@ -55,6 +59,15 @@ data class RecipeIngredient(
      * sheet). Without it, calculations treat those values as unsourced.
      */
     val propertiesSource: String? = null,
+    /** Yeast: how it is pitched. The fields below are typed by the user; none has a default. */
+    val yeastForm: YeastPitchForm? = null,
+    val packageCount: Int? = null,
+    /** Cells per package at manufacture, as printed on the label, in billions; sourced by [propertiesSource]. */
+    val cellsPerPackageBillions: Double? = null,
+    val manufacturedOn: LocalDate? = null,
+    val starterVolumeLiters: Double? = null,
+    /** Starter wort, as specific gravity. */
+    val starterGravity: Double? = null,
 ) {
     /** Null unless the quantity is defined and expressed as a mass. */
     val mass: Mass?

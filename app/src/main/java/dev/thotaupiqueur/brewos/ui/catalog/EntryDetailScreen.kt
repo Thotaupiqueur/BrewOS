@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -24,12 +23,13 @@ import dev.thotaupiqueur.brewos.core.provenance.DataSource
 import dev.thotaupiqueur.brewos.domain.catalog.CatalogOrigin
 import dev.thotaupiqueur.brewos.ui.components.FactRows
 import dev.thotaupiqueur.brewos.ui.components.MessageContent
-import dev.thotaupiqueur.brewos.ui.components.Notice
-import dev.thotaupiqueur.brewos.ui.components.ProvenanceLabel
+import dev.thotaupiqueur.brewos.ui.components.ReliabilityBadgeView
+import dev.thotaupiqueur.brewos.ui.components.ReliabilityStatement
 import dev.thotaupiqueur.brewos.ui.components.ScreenScaffold
+import dev.thotaupiqueur.brewos.ui.components.SectionCard
+import dev.thotaupiqueur.brewos.ui.reliabilityBadge
 import dev.thotaupiqueur.brewos.ui.components.SectionHeader
 import dev.thotaupiqueur.brewos.ui.components.SupportingText
-import dev.thotaupiqueur.brewos.ui.label
 import dev.thotaupiqueur.brewos.ui.longDate
 import dev.thotaupiqueur.brewos.ui.theme.Spacing
 
@@ -48,17 +48,21 @@ fun EntryDetailScreen(detail: EntryDetail?, origin: CatalogOrigin, onBack: () ->
                 .padding(bottom = Spacing.xl),
         ) {
             detail.subtitle?.let { SupportingText(it) }
-            ProvenanceLabel(detail.provenance, Modifier.padding(horizontal = Spacing.l))
-            Notice(catalogNotice(origin))
+            ReliabilityStatement(reliabilityBadge(detail.provenance))
+            CatalogReliability(origin)
 
             SectionHeader(stringResource(R.string.entry_facts))
-            FactRows(detail.facts)
-            if (detail.descriptors.isNotEmpty()) {
-                FactRows(listOf(Fact(stringResource(R.string.entry_aromas), detail.descriptors.joinToString(", "))))
-            }
-            detail.usage?.let { SupportingText(it) }
-            if (detail.missing.isNotEmpty()) {
-                SupportingText(stringResource(R.string.entry_missing, detail.missing.joinToString(", ")))
+            SectionCard {
+                FactRows(detail.facts)
+                if (detail.descriptors.isNotEmpty()) {
+                    FactRows(
+                        listOf(Fact(stringResource(R.string.entry_aromas), detail.descriptors.joinToString(", "))),
+                    )
+                }
+                detail.usage?.let { SupportingText(it) }
+                if (detail.missing.isNotEmpty()) {
+                    SupportingText(stringResource(R.string.entry_missing, detail.missing.joinToString(", ")))
+                }
             }
             detail.notes?.let {
                 SectionHeader(stringResource(R.string.entry_notes))
@@ -66,10 +70,7 @@ fun EntryDetailScreen(detail: EntryDetail?, origin: CatalogOrigin, onBack: () ->
             }
 
             SectionHeader(stringResource(R.string.entry_sources))
-            detail.sources.forEach {
-                SourceBlock(it)
-                HorizontalDivider()
-            }
+            detail.sources.forEach { SectionCard { SourceBlock(it) } }
         }
     }
 }
@@ -87,7 +88,7 @@ private fun SourceBlock(source: DataSource) {
         val secondary = MaterialTheme.colorScheme.onSurfaceVariant
         val small = MaterialTheme.typography.bodyMedium
         Text(source.title, style = MaterialTheme.typography.titleSmall)
-        Text(source.reliability.label, style = small, color = secondary)
+        ReliabilityBadgeView(reliabilityBadge(source.reliability, source.verifiedOn))
         source.reference?.let { Text(it, style = small, color = secondary) }
         source.collectedOn?.let {
             Text(stringResource(R.string.source_collected_on, longDate(it)), style = small, color = secondary)

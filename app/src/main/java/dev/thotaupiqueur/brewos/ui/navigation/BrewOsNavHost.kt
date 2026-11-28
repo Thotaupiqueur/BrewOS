@@ -2,6 +2,11 @@ package dev.thotaupiqueur.brewos.ui.navigation
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -73,6 +78,11 @@ fun BrewOsNavHost(
         NavHost(
             navController = navController,
             startDestination = Routes.RECIPES,
+            // A short fade with a slight slide: the system animator scale shortens or removes it.
+            enterTransition = { fadeIn(tween(220)) + slideInHorizontally(tween(220)) { it / 12 } },
+            exitTransition = { fadeOut(tween(160)) },
+            popEnterTransition = { fadeIn(tween(220)) },
+            popExitTransition = { fadeOut(tween(160)) + slideOutHorizontally(tween(220)) { it / 12 } },
             modifier = Modifier
                 .padding(bottom)
                 .consumeWindowInsets(bottom),
@@ -124,6 +134,8 @@ private fun NavGraphBuilder.settingsDestinations(
             onOpenEquipment = dropUnlessResumed { navController.open(Routes.EQUIPMENT_LIST) },
             onOpenWater = dropUnlessResumed { navController.open(Routes.WATER_LIST) },
             onOpenBackup = dropUnlessResumed { navController.open(Routes.BACKUP) },
+            onOpenExchange = dropUnlessResumed { navController.open(Routes.exchange()) },
+            onOpenProgress = dropUnlessResumed { navController.open(Routes.PROGRESS) },
         )
     }
     composable(Routes.PROFILE) {

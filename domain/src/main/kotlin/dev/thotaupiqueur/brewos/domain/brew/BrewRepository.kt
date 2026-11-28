@@ -1,6 +1,7 @@
 package dev.thotaupiqueur.brewos.domain.brew
 
 import dev.thotaupiqueur.brewos.domain.equipment.EquipmentProfile
+import dev.thotaupiqueur.brewos.domain.progress.BrewerProgress
 import dev.thotaupiqueur.brewos.domain.recipe.RecipeBrewSettings
 import dev.thotaupiqueur.brewos.domain.water.WaterProfile
 
@@ -10,6 +11,7 @@ data class BrewingData(
     val waterProfiles: List<WaterProfile> = emptyList(),
     val recipeSettings: List<RecipeBrewSettings> = emptyList(),
     val sessions: List<BrewSession> = emptyList(),
+    val progress: BrewerProgress = BrewerProgress(),
 )
 
 /** Every function may throw. Saving replaces the item with the same identifier. */
@@ -22,4 +24,5 @@ interface BrewRepository {
     suspend fun saveRecipeSettings(settings: RecipeBrewSettings)
     suspend fun saveSession(session: BrewSession)
     suspend fun deleteSession(id: String)
+    suspend fun saveProgress(progress: BrewerProgress)
 }

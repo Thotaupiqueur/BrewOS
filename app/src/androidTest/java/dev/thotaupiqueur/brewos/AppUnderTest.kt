@@ -72,7 +72,7 @@ class AppUnderTest(
         val recipeStore = RecipeStore(storage.recipes, scope)
         val catalogStore = CatalogStore(catalog, scope)
         val brewingStore = BrewingStore(storage.brewing, scope)
-        val brewing = BrewingServices(brewingStore, water, storage.backups) {
+        val brewing = BrewingServices(brewingStore, water, storage.backups, storage.exchanges) {
             profileStore.reload()
             recipeStore.reload()
             brewingStore.reload()

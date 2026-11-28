@@ -153,6 +153,7 @@ internal fun NavGraphBuilder.recipeDestinations(
                     openAnalysis = dropUnlessResumed { navController.open(Routes.analysis(id)) },
                     openCalculations = dropUnlessResumed { navController.open(Routes.calculations(id)) },
                     openCatalogEntry = { navController.open(Routes.entry(it.category, it.id)) },
+                    export = dropUnlessResumed { navController.open(Routes.exchange(id)) },
                 ),
             )
         }
