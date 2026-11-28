@@ -1,16 +1,22 @@
-À partir de maintenant, réponds-moi toujours en français (le code, les tests et les commits restent en anglais).
+1\. Oui, je valide la Phase 0.
+
+2\. Oui, supprime `colors.xml` qui ne sert plus, vérifie que le build et les tests restent verts, puis commite proprement toute la Phase 0 sur la branche `android` (avec un message de commit en anglais).
+
+3\. Passe ensuite à la Phase 1 (cœur de calcul dans le module pur `:core`, en approche tests d'abord — TDD), étapes 1.1 à 1.6 une par une en vérifiant `.\\gradlew test` à chaque étape :
+
+\- 1.1 : Unités de volume, masse, température et pression (valeurs exactes de conversion selon la référence iOS §7.1).
+
+\- 1.2 : Densité (SG et °Plato), couleur (EBC / SRM), plages de valeurs et préférences d'unités.
+
+\- 1.3 : Provenance des données, types de mesures, erreurs de validation, explications détaillées et contrat `CalculationResult` (`Computed` / `NonCalculable` listant toutes les entrées manquantes).
+
+\- 1.4 : Formateur français (virgule décimale, espace insécable, point conservé pour la densité SG, règles d'arrondi).
+
+\- 1.5 : Normalisation de texte insensible aux accents, apostrophes et espaces.
+
+\- 1.6 : Calculateur de grain (`GrainBillCalculator`) avec correction du bug de formatage français (67,2 % au lieu de 67.2 %) et tests sur cas nominaux, invalides et incomplets.
 
 
 
-Je valide intégralement ton architecture (4 modules :core, :domain, :data, :app avec Jetpack Compose et Room) et ton plan.
-
-Voici mes confirmations pour lancer la Phase 0 :
-
-1\. App ID définitif : `dev.thotaupiqueur.brewos`, nom de l'app : `BrewOS`, `minSdk = 26`.
-
-2\. J'approuve les 3 modifications du template Android (suppression des 2 tests d'exemple, remplacement d'AppCompat/Material Views par Jetpack Compose, adaptation des deux fichiers `themes.xml`).
-
-3\. Tu peux d'abord vérifier l'absence de secrets/fichiers générés et commiter proprement `CLAUDE.md`, `docs/` et `BrewOS-v2-phase2/` comme référence en lecture seule.
-
-4\. Une fois ce commit fait, exécute la Phase 0 étape par étape (0.1 à 0.6) et arrête-toi à la fin de la Phase 0 pour ma validation.
+Arrête-toi à la fin de la Phase 1 et présente-moi le bilan des tests avant de toucher à `:domain` ou `:data`.
 

@@ -23,5 +23,5 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Brew"
-include(":app")
+include(":app", ":core", ":domain", ":data")
  
