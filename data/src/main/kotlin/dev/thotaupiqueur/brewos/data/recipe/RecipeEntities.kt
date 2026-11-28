@@ -64,6 +64,11 @@ internal data class RecipeIngredientEntity(
     @ColumnInfo(name = "duration_days") val durationDays: Double?,
     @ColumnInfo(name = "alpha_acid_percent") val alphaAcidPercent: Double?,
     val note: String?,
+    @ColumnInfo(name = "extract_dry_basis_percent") val extractDryBasisPercent: Double? = null,
+    @ColumnInfo(name = "moisture_percent") val moisturePercent: Double? = null,
+    @ColumnInfo(name = "color_ebc") val colorEbc: Double? = null,
+    @ColumnInfo(name = "attenuation_percent") val attenuationPercent: Double? = null,
+    @ColumnInfo(name = "properties_source") val propertiesSource: String? = null,
 )
 
 /** Remembers the built-in recipes already inserted, so that a deleted one is not recreated. */

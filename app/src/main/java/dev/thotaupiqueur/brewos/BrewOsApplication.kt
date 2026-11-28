@@ -3,9 +3,12 @@ package dev.thotaupiqueur.brewos
 import android.app.Application
 import android.content.Context
 import android.util.Log
+import dev.thotaupiqueur.brewos.brew.BrewingServices
+import dev.thotaupiqueur.brewos.brew.BrewingStore
 import dev.thotaupiqueur.brewos.catalog.CatalogStore
 import dev.thotaupiqueur.brewos.data.BrewOsStorage
 import dev.thotaupiqueur.brewos.data.catalog.OfflineFirstCatalogRepository
+import dev.thotaupiqueur.brewos.data.water.HubEauWaterQualitySource
 import dev.thotaupiqueur.brewos.profile.ProfileStore
 import dev.thotaupiqueur.brewos.recipes.RecipeStore
 import kotlinx.coroutines.CoroutineScope
@@ -25,6 +28,16 @@ class AppContainer(context: Context) {
 
     val catalogStore = CatalogStore(OfflineFirstCatalogRepository.create(context), scope) { error ->
         Log.e("BrewOS", "Catalogue failed", error)
+    }
+
+    private val brewingStore = BrewingStore(storage.brewing, scope) { error ->
+        Log.e("BrewOS", "Brewing storage failed", error)
+    }
+
+    val brewing = BrewingServices(brewingStore, HubEauWaterQualitySource(), storage.backups) {
+        profileStore.reload()
+        recipeStore.reload()
+        brewingStore.reload()
     }
 }
 

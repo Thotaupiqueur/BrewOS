@@ -151,6 +151,7 @@ internal fun NavGraphBuilder.recipeDestinations(
                     },
                     delete = { scope.launch { if (recipes.delete(id).await()) back() } },
                     openAnalysis = dropUnlessResumed { navController.open(Routes.analysis(id)) },
+                    openCalculations = dropUnlessResumed { navController.open(Routes.calculations(id)) },
                     openCatalogEntry = { navController.open(Routes.entry(it.category, it.id)) },
                 ),
             )

@@ -44,6 +44,17 @@ data class RecipeIngredient(
     /** Alpha acid actually used (read on the package), for a hop. */
     val alphaAcidPercent: Double? = null,
     val note: String? = null,
+    /** Fermentable: laboratory extract, fine grind, dry basis, of the lot used. */
+    val extractDryBasisPercent: Double? = null,
+    val moisturePercent: Double? = null,
+    val colorEbc: Double? = null,
+    /** Yeast: apparent attenuation retained for this recipe; replaces the catalogue range. */
+    val attenuationPercent: Double? = null,
+    /**
+     * Origin of the technical values typed on this line (lot certificate, package label, data
+     * sheet). Without it, calculations treat those values as unsourced.
+     */
+    val propertiesSource: String? = null,
 ) {
     /** Null unless the quantity is defined and expressed as a mass. */
     val mass: Mass?

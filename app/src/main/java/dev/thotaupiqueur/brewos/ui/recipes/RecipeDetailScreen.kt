@@ -46,6 +46,7 @@ class RecipeDetailActions(
     val duplicate: () -> Unit,
     val delete: () -> Unit,
     val openAnalysis: () -> Unit,
+    val openCalculations: () -> Unit,
     val openCatalogEntry: (CatalogLink) -> Unit,
 )
 
@@ -99,6 +100,11 @@ fun RecipeDetailScreen(
             } else {
                 SupportingText(stringResource(R.string.analysis_no_catalog))
             }
+            LinkRow(
+                title = stringResource(R.string.calculations_title),
+                supporting = stringResource(R.string.calculations_summary),
+                onClick = actions.openCalculations,
+            )
             HorizontalDivider()
 
             SectionHeader(stringResource(R.string.section_general))
@@ -121,7 +127,6 @@ fun RecipeDetailScreen(
                 SectionHeader(stringResource(R.string.section_notes))
                 SupportingText(recipe.notes)
             }
-            SupportingText(stringResource(R.string.no_calculation))
         }
     }
 

@@ -21,6 +21,10 @@ private val ALPHA = NumberRule(0.0, 40.0, "%", excludesMin = true)
 private val TIMING = NumberRule(0.0, 1000.0, "min", wholeNumber = true)
 private val TEMPERATURE = NumberRule(0.0, 100.0, "°C")
 private val DRY_HOP_DAYS = NumberRule(0.0, 60.0, "j")
+private val EXTRACT = NumberRule(0.0, 100.0, "%", excludesMin = true)
+private val MOISTURE = NumberRule(0.0, 100.0, "%")
+private val COLOR = NumberRule(0.0, 3000.0, "EBC")
+private val ATTENUATION = NumberRule(0.0, 100.0, "%", excludesMin = true)
 
 /**
  * One ingredient line being edited, in base units. No technical value is ever filled in from the
@@ -41,6 +45,12 @@ data class IngredientDraft(
     val duration: String = "",
     val alpha: String = "",
     val note: String = "",
+    val extract: String = "",
+    val moisture: String = "",
+    val color: String = "",
+    val attenuation: String = "",
+    /** Origin of the technical values typed on this line. */
+    val source: String = "",
 ) {
     val stageChoices: List<IngredientStage>
         get() = when (kind) {
@@ -68,6 +78,9 @@ data class IngredientDraft(
     val showsTemperature get() = isHop && stage == IngredientStage.WHIRLPOOL
     val showsDuration get() = isHop && stage == IngredientStage.DRY_HOP
     val showsAlpha get() = isHop && stage != IngredientStage.DRY_HOP
+    val showsLotValues get() = kind == IngredientKind.MALT
+    val showsAttenuation get() = kind == IngredientKind.YEAST
+    val showsSource get() = showsLotValues || showsAttenuation || showsAlpha
 
     fun withKind(kind: IngredientKind): IngredientDraft = if (kind == this.kind) {
         this
@@ -80,12 +93,16 @@ data class IngredientDraft(
         )
     }
 
-    /** An alpha acid typed for another hop is cleared: it belongs to a package. */
+    /** Lot values typed for another product are cleared: they belong to a package. */
     fun withCatalogSelection(id: String?, choices: List<CatalogChoice>): IngredientDraft =
         if (id == catalogId) {
             this
         } else {
-            copy(catalogId = id, name = choices.find { it.id == id }?.name ?: name, alpha = "")
+            copy(
+                catalogId = id,
+                name = choices.find { it.id == id }?.name ?: name,
+                alpha = "", extract = "", moisture = "", color = "", attenuation = "", source = "",
+            )
         }
 
     /** The fields that do not apply to the new stage are cleared. */
@@ -115,6 +132,12 @@ data class IngredientDraft(
         if (showsTiming) check("Durée", timing, TIMING)
         if (showsTemperature) check("Température", temperature, TEMPERATURE)
         if (showsDuration) check("Durée du dry hop", duration, DRY_HOP_DAYS)
+        if (showsLotValues) {
+            check("Extrait sur sec", extract, EXTRACT)
+            check("Humidité", moisture, MOISTURE)
+            check("Couleur", color, COLOR)
+        }
+        if (showsAttenuation) check("Atténuation", attenuation, ATTENUATION)
     }
 
     fun toIngredient(): RecipeIngredient? {
@@ -133,6 +156,11 @@ data class IngredientDraft(
             durationDays = value(showsDuration, duration),
             alphaAcidPercent = value(showsAlpha, alpha),
             note = note.trim().ifEmpty { null },
+            extractDryBasisPercent = value(showsLotValues, extract),
+            moisturePercent = value(showsLotValues, moisture),
+            colorEbc = value(showsLotValues, color),
+            attenuationPercent = value(showsAttenuation, attenuation),
+            propertiesSource = if (showsSource) source.trim().ifEmpty { null } else null,
         )
     }
 
@@ -166,6 +194,11 @@ data class IngredientDraft(
             duration = NumberInput.text(line.durationDays),
             alpha = NumberInput.text(line.alphaAcidPercent),
             note = line.note.orEmpty(),
+            extract = NumberInput.text(line.extractDryBasisPercent),
+            moisture = NumberInput.text(line.moisturePercent),
+            color = NumberInput.text(line.colorEbc),
+            attenuation = NumberInput.text(line.attenuationPercent),
+            source = line.propertiesSource.orEmpty(),
         )
     }
 }

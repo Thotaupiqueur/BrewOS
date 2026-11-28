@@ -3,16 +3,23 @@ package dev.thotaupiqueur.brewos
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.test.platform.app.InstrumentationRegistry
+import dev.thotaupiqueur.brewos.brew.BrewingServices
+import dev.thotaupiqueur.brewos.brew.BrewingStore
 import dev.thotaupiqueur.brewos.catalog.CatalogStore
 import dev.thotaupiqueur.brewos.data.BrewOsStorage
 import dev.thotaupiqueur.brewos.data.catalog.BundledCatalogRepository
 import dev.thotaupiqueur.brewos.data.catalog.OfflineFirstCatalogRepository
+import dev.thotaupiqueur.brewos.domain.water.WaterImport
+import dev.thotaupiqueur.brewos.domain.water.WaterQualitySource
+import dev.thotaupiqueur.brewos.domain.water.WaterSector
+import dev.thotaupiqueur.brewos.domain.water.WaterSourceException
 import dev.thotaupiqueur.brewos.profile.ProfileStore
 import dev.thotaupiqueur.brewos.recipes.RecipeStore
 import dev.thotaupiqueur.brewos.ui.BrewOsApp
 import java.io.File
 import java.io.IOException
 import java.net.URI
+import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -47,7 +54,20 @@ class AppUnderTest(private val composeRule: ComposeContentTestRule, name: String
         val profileStore = ProfileStore(storage.userProfiles, scope)
         val recipeStore = RecipeStore(storage.recipes, scope)
         val catalogStore = CatalogStore(catalog, scope)
-        composeRule.setContent { BrewOsApp(profileStore, recipeStore, catalogStore) }
+        val brewingStore = BrewingStore(storage.brewing, scope)
+        val water = object : WaterQualitySource {
+            override fun searchSectors(query: String): List<WaterSector> =
+                throw WaterSourceException("réseau coupé pour le test")
+
+            override fun fetchProfile(sector: WaterSector, consultedOn: LocalDate, id: String): WaterImport =
+                throw WaterSourceException("réseau coupé pour le test")
+        }
+        val brewing = BrewingServices(brewingStore, water, storage.backups) {
+            profileStore.reload()
+            recipeStore.reload()
+            brewingStore.reload()
+        }
+        composeRule.setContent { BrewOsApp(profileStore, recipeStore, catalogStore, brewing) }
         waitForText("Yuzu Haze")
     }
 
@@ -59,6 +79,8 @@ class AppUnderTest(private val composeRule: ComposeContentTestRule, name: String
     }
 
     fun storedProfile() = runBlocking { storage.userProfiles.loadOrCreate() }
+
+    fun storedBrewing() = runBlocking { storage.brewing.load() }
 
     fun storedRecipes() = runBlocking { storage.recipes.recipes() }
 

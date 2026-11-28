@@ -7,6 +7,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.thotaupiqueur.brewos.core.units.TemperatureUnit
 import dev.thotaupiqueur.brewos.data.BrewOsStorage
+import dev.thotaupiqueur.brewos.domain.brew.BrewingData
 import dev.thotaupiqueur.brewos.domain.recipe.BuiltInRecipes
 import java.time.Instant
 import kotlinx.coroutines.runBlocking
@@ -53,6 +54,33 @@ class MigrationTest {
             val yuzu = BuiltInRecipes.yuzuHaze(Instant.ofEpochMilli(5_000))
             storage.recipes.seedOnce(BuiltInRecipes.YUZU_HAZE_SEED_KEY, yuzu)
             assertEquals(listOf(yuzu), storage.recipes.recipes())
+        }
+    }
+
+    @Test
+    fun fromVersion2ARecipeIsKeptWithoutInventedLotValues(): Unit = runBlocking {
+        file.parentFile?.mkdirs()
+        helper.createDatabase(2).use { connection ->
+            connection.execSQL(
+                "INSERT INTO recipe (id, name, summary, style_label, notes, is_favorite, is_built_in, " +
+                    "created_at_epoch_millis, updated_at_epoch_millis) VALUES " +
+                    "('r', 'Ancienne recette', '', '', '', 0, 0, 1000, 1000)",
+            )
+            connection.execSQL(
+                "INSERT INTO recipe_ingredient (id, recipe_id, position, kind, name, amount, unit, stage) " +
+                    "VALUES ('line', 'r', 0, 'MALT', 'Pale', 5.0, 'KILOGRAMS', 'MASH')",
+            )
+        }
+
+        helper.runMigrationsAndValidate(3).close()
+
+        BrewOsStorage(instrumentation.targetContext, DATABASE).use { storage ->
+            val line = storage.recipes.recipes().single().ingredients.single()
+            assertEquals(5.0, line.amount)
+            assertEquals(null, line.extractDryBasisPercent)
+            assertEquals(null, line.moisturePercent)
+            assertEquals(null, line.propertiesSource)
+            assertEquals(BrewingData(), storage.brewing.load())
         }
     }
 

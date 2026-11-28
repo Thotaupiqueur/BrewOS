@@ -58,6 +58,20 @@ class ProfileStore(
         }
     }
 
+    /** Reads the profile again after a restore, without leaving the current screen. */
+    fun reload(): Job = scope.launch {
+        mutex.withLock {
+            mutableState.value = try {
+                ProfileState.Ready(repository.loadOrCreate())
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                onError(error)
+                ProfileState.LoadFailed
+            }
+        }
+    }
+
     /**
      * Applies [change] to the latest profile. The result is `false` if the profile is not loaded or
      * could not be stored; the previous profile is then kept.

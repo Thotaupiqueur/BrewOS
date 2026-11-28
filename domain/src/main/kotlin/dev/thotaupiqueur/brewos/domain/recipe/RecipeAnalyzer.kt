@@ -382,8 +382,8 @@ class RecipeAnalyzer(
         report(
             "style.comparison.pending", INFO,
             message = "Comparaison au style limitée à vos objectifs",
-            detail = "BrewOS ne calcule pas encore la densité, l'amertume, la couleur ni l'alcool d'une " +
-                "recette. Seuls vos objectifs théoriques sont comparés.",
+            detail = "Cette analyse compare vos objectifs théoriques au style, pas les estimations " +
+                "calculées de la recette.",
             fields = listOf("style"),
         )
     }

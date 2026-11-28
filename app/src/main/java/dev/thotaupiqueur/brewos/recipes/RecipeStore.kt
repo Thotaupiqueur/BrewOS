@@ -62,6 +62,9 @@ class RecipeStore(
         }
     }
 
+    /** Reads the recipes again after a restore, without adding any built-in recipe. */
+    fun reload(): Job = scope.launch { mutex.withLock { publish(error = null) } }
+
     /**
      * Creates or updates a recipe and stamps its modification date. The favourite mark of the stored
      * recipe is kept: it has its own action.

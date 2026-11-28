@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.thotaupiqueur.brewos.brew.BrewingServices
 import dev.thotaupiqueur.brewos.catalog.CatalogStore
 import dev.thotaupiqueur.brewos.domain.profile.AppearancePreference
 import dev.thotaupiqueur.brewos.profile.ProfileState
@@ -21,7 +22,12 @@ import dev.thotaupiqueur.brewos.ui.theme.BrewOsTheme
 import dev.thotaupiqueur.brewos.ui.theme.isDark
 
 @Composable
-fun BrewOsApp(profileStore: ProfileStore, recipeStore: RecipeStore, catalogStore: CatalogStore) {
+fun BrewOsApp(
+    profileStore: ProfileStore,
+    recipeStore: RecipeStore,
+    catalogStore: CatalogStore,
+    brewing: BrewingServices,
+) {
     val state by profileStore.state.collectAsStateWithLifecycle()
     val appearance = (state as? ProfileState.Ready)?.profile?.appearance ?: AppearancePreference.SYSTEM
     val darkTheme = appearance.isDark(isSystemInDarkTheme())
@@ -32,7 +38,7 @@ fun BrewOsApp(profileStore: ProfileStore, recipeStore: RecipeStore, catalogStore
             when (val current = state) {
                 ProfileState.Loading -> LaunchScreen()
                 ProfileState.LoadFailed -> LaunchScreen(onRetry = { profileStore.load() })
-                is ProfileState.Ready -> BrewOsNavHost(profileStore, current, recipeStore, catalogStore)
+                is ProfileState.Ready -> BrewOsNavHost(profileStore, current, recipeStore, catalogStore, brewing)
             }
         }
     }

@@ -12,7 +12,12 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val container = (application as BrewOsApplication).container
         setContent {
-            BrewOsApp(container.profileStore, container.recipeStore, container.catalogStore)
+            BrewOsApp(
+                container.profileStore,
+                container.recipeStore,
+                container.catalogStore,
+                container.brewing,
+            )
         }
     }
 }

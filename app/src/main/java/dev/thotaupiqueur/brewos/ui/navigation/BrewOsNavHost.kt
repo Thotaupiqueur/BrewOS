@@ -27,6 +27,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import dev.thotaupiqueur.brewos.R
+import dev.thotaupiqueur.brewos.brew.BrewingServices
 import dev.thotaupiqueur.brewos.catalog.CatalogStore
 import dev.thotaupiqueur.brewos.core.formatting.QuantityFormatter
 import dev.thotaupiqueur.brewos.profile.ProfileState
@@ -40,6 +41,7 @@ import dev.thotaupiqueur.brewos.ui.settings.UnitsScreen
 
 private enum class Tab(val route: String, @StringRes val label: Int, @DrawableRes val icon: Int) {
     RECIPES(Routes.RECIPES, R.string.tab_recipes, R.drawable.ic_recipes),
+    BREW(Routes.BREW, R.string.tab_brew, R.drawable.ic_brew),
     CATALOG(Routes.CATALOG, R.string.tab_catalog, R.drawable.ic_catalog),
     SETTINGS(Routes.SETTINGS, R.string.tab_settings, R.drawable.ic_settings),
 }
@@ -50,6 +52,7 @@ fun BrewOsNavHost(
     state: ProfileState.Ready,
     recipeStore: RecipeStore,
     catalogStore: CatalogStore,
+    brewing: BrewingServices,
 ) {
     val navController = rememberNavController()
     val currentEntry by navController.currentBackStackEntryAsState()
@@ -75,6 +78,7 @@ fun BrewOsNavHost(
                 .consumeWindowInsets(bottom),
         ) {
             recipeDestinations(navController, recipeStore, catalogStore, formatter)
+            brewDestinations(navController, brewing, recipeStore, catalogStore, formatter)
             catalogDestinations(navController, catalogStore, recipeStore, formatter)
             settingsDestinations(navController, profileStore) { profileState }
         }
@@ -117,6 +121,7 @@ private fun NavGraphBuilder.settingsDestinations(
             onOpenProfile = dropUnlessResumed { navController.open(Routes.PROFILE) },
             onOpenUnits = dropUnlessResumed { navController.open(Routes.UNITS) },
             onOpenAppearance = dropUnlessResumed { navController.open(Routes.APPEARANCE) },
+            onOpenBackup = dropUnlessResumed { navController.open(Routes.BACKUP) },
         )
     }
     composable(Routes.PROFILE) {

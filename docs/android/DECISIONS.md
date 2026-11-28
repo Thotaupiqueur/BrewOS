@@ -170,9 +170,9 @@ Sélecteur de photos du système, sans permission. Image redressée selon l'EXIF
 
 ## Phase 4 : recettes, catalogue et recherche
 
-Les entrées A-023 à A-027 sont **à valider**.
+L'utilisateur a validé le 2026-11-28 les entrées A-023 à A-027, **y compris le comportement du catalogue après un échec de synchronisation** : le catalogue courant est conservé, y compris un téléchargement précédent valide ; un nouveau catalogue n'est appliqué que s'il est valide, strictement plus récent et conserve tous les identifiants embarqués.
 
-### A-023 · Recettes et base v2 (2026-11-28) · à valider
+### A-023 · Recettes et base v2 (2026-11-28) · validé
 - Schéma **v2** : tables `recipe`, `recipe_ingredient` (suppression en cascade) et `applied_seed`, ajoutées par `AutoMigration(1, 2)`. Le schéma v1 n'est pas modifié. La migration est testée sur appareil avec un profil écrit en v1.
 - Yuzu Haze est insérée par `seedOnce` : insertion et mémorisation dans **la même transaction** (iOS les séparait, avec `UserDefaults`). Une recette supprimée n'est pas recréée ; une recette existante n'est pas écrasée.
 - Valeurs de Yuzu Haze : celles de `CONTEXTE_PROJET.md` §2.3 et de la référence iOS. La dose de levure, les doses de yuzu, les acides alpha et la durée d'empâtage restent vides. Textes passés au vouvoiement, mentions de « phase 3 » retirées.
@@ -180,7 +180,7 @@ Les entrées A-023 à A-027 sont **à valider**.
 - Les identifiants de lignes sont uniques dans toute la base ; un conflit annule l'écriture entière.
 - Un favori ne change pas la date de modification (iOS la changeait). La date de dernière consultation d'iOS n'est pas reprise : aucun écran ne l'utilise.
 
-### A-024 · Analyseur de recette (2026-11-28) · à valider
+### A-024 · Analyseur de recette (2026-11-28) · validé
 - Règles portées d'iOS. Aucun calcul de densité, d'amertume, de couleur ni d'alcool. Températures et densités suivent les unités choisies.
 - **Écart principal :** si une céréale (hors balles de riz) n'a pas de masse, la répartition est « non calculable » avec **toutes** les masses manquantes, et les règles de composition ne sont pas évaluées. iOS calculait les parts sur les seules lignes remplies.
 - Une référence à une entrée d'un autre type (houblon pointant vers un malt) est signalée comme introuvable.
@@ -188,7 +188,7 @@ Les entrées A-023 à A-027 sont **à valider**.
 - Les phrases d'explication brassicole des constats (enzymes des malts de base, colmatage, effet de la température au whirlpool) viennent d'iOS et **ne citent aucune source**.
 - La répartition « par litre » utilise le volume conditionné, comme iOS.
 
-### A-025 · Catalogue : cache et synchronisation facultative (2026-11-28) · à valider
+### A-025 · Catalogue : cache et synchronisation facultative (2026-11-28) · validé
 - `OfflineFirstCatalogRepository` (`:data`) et `CatalogStore` (`:app`). Le chargement ne fait **aucune requête**.
 - Aucune adresse n'est fournie. La synchronisation n'a lieu que sur appui, avec une adresse `https` saisie par l'utilisateur. La permission `INTERNET` a été ajoutée pour elle seule.
 - Interprétation retenue du « repli hors ligne strict » : un téléchargement n'est utilisé que s'il (1) passe la lecture et la validation strictes, (2) porte une version `AAAA-MM-JJ.N` **strictement plus récente**, (3) conserve **tous les identifiants** du catalogue embarqué. Sinon le catalogue embarqué est utilisé, et l'écran dit pourquoi si une copie existe. Un échec de synchronisation laisse le catalogue courant (embarqué, ou dernier téléchargement valide) ; « Revenir au catalogue de l'application » supprime la copie.
@@ -196,7 +196,7 @@ Les entrées A-023 à A-027 sont **à valider**.
 - Limites : 2 Mio, délais de 15 s, UTF-8 strict. Copie et adresse dans `files/catalog/`, exclues de la sauvegarde (A-022).
 - **La validation ne prouve pas l'exactitude des valeurs**, ni l'authenticité du fichier (pas de signature). Un catalogue tiers peut déclarer n'importe quelle fiabilité : l'écran signale qu'il s'agit d'un téléchargement.
 
-### A-026 · Navigation et saisie (2026-11-28) · à valider · complète A-018
+### A-026 · Navigation et saisie (2026-11-28) · validé · complète A-018
 - Barre à trois onglets : Recettes (départ), Catalogue (recherche globale, catégories, styles, synchronisation), Réglages. La barre n'apparaît que sur ces trois écrans. Pas d'accueil.
 - L'analyse a son propre écran, ouvert depuis le détail.
 - **Saisie en unités de base** (L, °C, min, h, SG ; g, kg, mL, L), comme la limite ADR-021 d'iOS ; l'écran le dit.
@@ -205,7 +205,82 @@ Les entrées A-023 à A-027 sont **à valider**.
 - Le brouillon survit à la rotation, **pas à la fermeture du processus par le système**.
 - Couleur d'accent : toujours ambre. Les recettes n'ont pas de couleur calculée, et la couleur d'un style de référence ne serait pas celle de la bière (révise la dernière phrase d'A-019 sur le branchement avec les recettes).
 
-### A-027 · Fiches et mentions de fiabilité (2026-11-28) · à valider
+### A-027 · Fiches et mentions de fiabilité (2026-11-28) · validé
 - Fiches, styles BJCP et libellés sont dans `:app` ; la recherche globale est dans `:domain` et reçoit les libellés français. Plages mises en forme par `QuantityFormatter` ; une borne reste « ≥ » ou « ≤ ».
 - Chaque écran du catalogue et chaque fiche affichent « Valeurs indicatives à recouper avec les fiches techniques », avec la limite de relevé (extraits de recherche web, copies de revendeurs) pour le catalogue embarqué. La provenance est écrite en toutes lettres.
 - Aucune valeur du catalogue n'a été recontrôlée en ligne pendant la Phase 4 ; `catalog.json` est inchangé.
+
+## Brassage complet (après la Phase 4)
+
+L'utilisateur a demandé le 2026-11-28 d'enchaîner en TDD sur l'ensemble des fonctions de brassage, avec des sources et API existantes quand elles existent. Les entrées A-028 à A-035 décrivent les choix faits pendant ce travail.
+
+L'utilisateur a validé le 2026-11-28 **l'intégralité des entrées A-028 à A-035**, dont : l'IBU rapporté au volume conditionné, le facteur d'alcool 131,25, la distinction claire des sources et des niveaux de fiabilité, la provenance exigée par ingrédient (acide alpha compris), le taux de majoration de la levure au-delà de 1.060 saisi avec sa source, le stockage en documents JSON en base v3, et la restauration qui remplace les données en conservant le profil actuel s'il est absent de la sauvegarde. Cette validation porte sur les choix ; elle ne change ni le niveau de fiabilité des formules (tableau d'A-029) ni la liste de ce qui n'est pas vérifié (`COMMANDS.md`).
+
+### A-028 · Provenance des valeurs de calcul (2026-11-28) · validé
+- `SourcedValue` et `SourcedRange` (`:core`) : une valeur sans source, ou à titre de source vide, compte comme **manquante** (clé `….source`).
+- Les valeurs de lot (extrait sur sec, humidité, couleur, atténuation, **acide alpha compris**) se saisissent sur la ligne d'ingrédient avec une source par ligne. Les recettes existantes, dont Yuzu Haze, n'ont pas de source : leurs calculs sont non calculables tant qu'elle n'est pas saisie.
+- Une plage du catalogue n'est utilisée que pour l'atténuation et le dosage de levure, avec ses **deux** bornes, et donne une plage. Extrait, couleur et acide alpha ne viennent jamais du catalogue.
+- BrewOS ne vérifie pas que la source citée est exacte.
+
+### A-029 · Formules et sources (2026-11-28) · validé
+Pages consultées le 2026-11-28 ; les références sont aussi dans `BrewingReferences` et affichées dans « Comment c'est calculé ».
+
+| Calcul | Formule retenue | Source | Référence de test indépendante | Solidité |
+| --- | --- | --- | --- | --- |
+| DI | masse × extrait sur sec × (1 − humidité) × 46 ppg × rendement ÷ volume | Palmer, How to Brew, ch. 18 | saccharose 1,046 ; exemple 81,7 % → ≈ 37 ppg | bibliographique ; la correction d'humidité est une définition de BrewOS |
+| DF | points × (1 − atténuation) | définition de l'atténuation apparente | calcul manuel | théorique |
+| ABV | (DI − DF) × 131,25 | Brewer's Friend | 5,64 % pour 1,055 / 1,012 | indicative ; 131,25 retenu contre 131 |
+| IBU | Tinseth | page d'origine, copie d'archive | **tableau publié par Tinseth** | bibliographique |
+| Whirlpool | × 2,39·10¹¹ × e^(−9773/T), plafonné à 1 | blog Alchemy Overlord | 0,1956 à 78 °C | **indicative** : 49 % à 90 °C, alors qu'une page secondaire cite environ 43 % ; publication de Malowicki non lue |
+| Couleur | Morey | BeerSmith | 10 MCU → 7,24 SRM | indicative ; article de Morey non lu |
+| Carbonatation forcée | polynôme PSI, °F | Brew Your Own | exemple 2,3 vol. à 46 °F → 13 PSI ; 0,60 et 0,75 bar de la passation | indicative ; origine du polynôme non citée |
+| CO₂ résiduel | 3,0378 − 0,050062 T + 0,00026555 T², **T en °F** | Beer & Brewing ; unité d'après Brew Your Own | 0,86 vol. à 68 °F | indicative ; l'exemple de la page Beer & Brewing applique la formule en °C et est faux |
+| Sucre de resucrage | saccharose : 342,297 ÷ (4 × 22,414) g/L par volume | stœchiométrie | la même méthode redonne 4,01 g/L de glucose (Brew Your Own) | ne déduit pas la croissance de la levure |
+| Sels | masses molaires | CIAAW (valeurs abrégées) | fractions massiques de la passation | solide |
+
+- **Tinseth, volume :** le volume « de bière finie » est pris égal au **volume conditionné**, selon le texte de la source. Beaucoup de logiciels prennent le volume en fermenteur : le résultat y est plus faible (environ 10 % pour 18 L contre 20 L).
+- **Densité d'ébullition :** moyenne du début et de la fin, par conservation de l'extrait ; elle exige donc le bilan des volumes.
+- **IBU :** dry hop et ajouts à froid listés « non comptés ». Un houblonnage à l'empâtage ou au premier moût rend le total non calculable.
+- **Levure :** au-delà de 1.060, la majoration doit être saisie avec sa source. Les facteurs de l'ancienne app (×1,25 et ×1,5) ne sont pas repris.
+- **pH :** `PhEstimator` répond toujours non calculable.
+
+### A-030 · Matériel, volumes et mise à l'échelle (2026-11-28) · validé
+- Plusieurs profils possibles ; **aucune valeur par défaut**. La recette désigne celui qui sert au calcul.
+- Bilan à rebours depuis le fermenteur. L'absorption des houblons n'est exigée qu'avec des houblons en cuve. La dilatation de l'eau avant ébullition et le volume du grain ne sont pas modélisés.
+- Les alertes de capacité n'existent que si le volume utilisable est renseigné et sourcé. En BIAB, c'est l'eau totale qui est comparée à la cuve.
+- La technique ne change **que** cette alerte : elle n'adapte pas encore les étapes ni les volumes.
+- La mise à l'échelle crée une copie. L'interface ne change que le volume ; le changement de rendement existe dans le calculateur, pas à l'écran.
+
+### A-031 · Brassage, suivi et recalibrage (2026-11-28) · validé
+- Un brassin garde une copie de la recette et du matériel. Les valeurs prévues ne remplissent jamais une mesure.
+- Minuteurs calculés depuis l'heure de départ : justes après arrière-plan ou fermeture. **Aucune alarme ni notification.** Un changement manuel de l'horloge les fausse.
+- Les étapes avancent d'une à la fois, sur confirmation, sans retour. BrewOS ne juge pas si la fermentation est terminée.
+- Recalibrage proposé pour l'évaporation et le rendement, d'après les dernières mesures d'un seul brassin, appliqué après confirmation, avec une source qui nomme le brassin.
+- Pas de courbe de fermentation.
+
+### A-032 · Eau : Hub'Eau et sels (2026-11-28) · validé
+- API ouverte « Qualité de l'eau potable » (France), sans clé. Seuls la recherche et le réseau choisi sont envoyés, sur appui.
+- Recherche par nom ou **code INSEE**, limitée à l'année en cours puis à la précédente. **Constat sur le service réel :** sans `annee`, `communes_udi` dépasse le délai ou répond 502. Les tests simulés ne le détectaient pas.
+- HTTP 206 est un succès (liste paginée).
+- **`resultat_numerique` n'est pas lu** : il vaut 0 pour un résultat « <5 ».
+- Pour chaque paramètre, seul le dernier résultat publié compte. Un seuil ou une unité inattendue laisse la valeur absente ; aucun résultat plus ancien ne le remplace. Les bicarbonates ne sont pas déduits du TAC.
+- Les valeurs d'une même eau peuvent donc avoir des dates différentes, et un seul prélèvement ne représente pas la variation d'un réseau. Chaque valeur garde son prélèvement, sa date et la date de consultation.
+- Une requête en échec fait échouer tout l'import : pas de profil partiel silencieux.
+- Six sels, chacun dans une forme chimique précise. Un ion inconnu au départ reste inconnu après ajout.
+
+### A-033 · Ingrédients et catalogue : sources externes (2026-11-28) · validé
+- Aucune API ouverte et fiable d'ingrédients n'a été recherchée de façon approfondie ni intégrée pendant ce travail ; la passation n'en avait vérifié aucune. La source externe configurable reste le catalogue téléchargé depuis une adresse `https` saisie (A-025). Aucune valeur de catalogue n'a été ajoutée.
+
+### A-034 · Base v3 et documents de brassage (2026-11-28) · validé
+- v3 (`AutoMigration(2, 3)`) : cinq colonnes facultatives sur `recipe_ingredient` et table `brew_document`.
+- Matériel, eaux, réglages de calcul et brassins sont stockés en **documents JSON** numérotés (`format` 1), avec les mêmes structures que la sauvegarde. Compromis : moins de tables, mais aucune requête SQL sur leur contenu. Un changement de forme exige un nouveau numéro et un lecteur de l'ancien.
+- Un document illisible bloque la lecture des données de brassage avec « Réessayer » : rien n'est ignoré en silence.
+- Les réglages de calcul d'une recette supprimée restent stockés.
+
+### A-035 · Sauvegarde JSON et interface (2026-11-28) · validé · complète A-022 et A-026
+- Format `brewos-backup` version 1, lecture stricte (clés inconnues, sections manquantes, doublons et versions plus récentes refusés). Contenu : profil et photo, recettes, matériel, eaux, réglages, brassins, mémoire des recettes préchargées. Pas le catalogue ni son adresse. **Non chiffré.**
+- La restauration **remplace** tout, en une transaction, après confirmation. Pas de fusion. Une sauvegarde sans profil conserve le profil actuel.
+- Quatre onglets : Recettes, Brassage, Catalogue, Réglages.
+- Les nouveaux écrans ont leurs textes français dans le code Kotlin, non dans `strings.xml` : **écart** avec la convention des écrans précédents, à reprendre si une traduction est envisagée.
+- Saisie en unités de base ; les résultats suivent les préférences, mais les écrans de brassin affichent les mesures en unités de base.
+

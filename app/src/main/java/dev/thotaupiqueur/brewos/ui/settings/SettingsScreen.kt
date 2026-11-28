@@ -25,6 +25,7 @@ fun SettingsScreen(
     onOpenProfile: () -> Unit,
     onOpenUnits: () -> Unit,
     onOpenAppearance: () -> Unit,
+    onOpenBackup: () -> Unit,
 ) {
     SettingsScaffold(
         title = stringResource(R.string.settings_title),
@@ -45,6 +46,9 @@ fun SettingsScreen(
         SectionHeader(stringResource(R.string.display_section))
         NavigationRow(stringResource(R.string.units_title), onOpenUnits)
         NavigationRow(stringResource(R.string.appearance_title), onOpenAppearance)
+        HorizontalDivider()
+        SectionHeader(stringResource(R.string.data_section))
+        NavigationRow(stringResource(R.string.backup_title), onOpenBackup)
         HorizontalDivider()
         SupportingText(stringResource(R.string.no_account))
     }

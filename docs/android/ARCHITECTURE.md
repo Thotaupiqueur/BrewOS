@@ -1,10 +1,10 @@
 # BrewOS Android : architecture
 
-Dernière mise à jour : Phase 4.
+Dernière mise à jour : brassage complet (après la Phase 4).
 
 ## État
 
-La Phase 0 met en place les modules, Compose et un écran de lancement. La Phase 1 ajoute le moteur de `:core`. La Phase 2 ajoute le catalogue embarqué. La Phase 3 pose le thème, la navigation, la base Room et le profil. La Phase 4 ajoute les recettes (liste, détail, éditeur, analyse), Yuzu Haze préchargée, le catalogue avec ses fiches et les styles BJCP, la recherche globale et une mise à jour facultative du catalogue. **BrewOS ne calcule encore ni densité, ni amertume, ni couleur, ni alcool** ; le seul calcul affiché est la répartition des céréales. Matériel, brassage, fermentation, conditionnement et export n'existent pas.
+Les phases 0 à 4 posent les modules, le moteur de base, le catalogue, le profil et les recettes. Le travail suivant ajoute les calculs de recette, le matériel, l'eau (dont Hub'Eau), le brassin, la fermentation, le conditionnement, le recalibrage et la sauvegarde JSON (A-028 à A-035). **Non construits :** alarmes en arrière-plan, courbes, adaptation des étapes selon la technique, encyclopédie, statistiques, estimation du pH (refusée).
 
 La référence fonctionnelle est l'app iOS dans `BrewOS-v2-phase2/`, **en lecture seule**. D'après `docs/CONTEXTE_PROJET.md`, sa phase 2 n'a jamais été compilée : ses tests sont des spécifications à recontrôler, pas des références prouvées.
 
@@ -40,6 +40,15 @@ La lecture renvoie un catalogue valide ou lève `CatalogException` (`ResourceMis
 - `:domain` : modèle `Recipe`, `BuiltInRecipes`, `RecipeAnalyzer`, `RecipeGrainBill`, `GlobalSearch`.
 - `:app` : la mise en forme (`RecipePresentation`, `CatalogPresentation`) et la saisie (`RecipeDraft`, `IngredientDraft`) sont des fonctions et des classes sans Compose, testées sur la JVM. Les écrans affichent.
 
+## Brassage
+
+Écrans → `BrewingStore` (`:app`) → `BrewRepository` (`:domain`) → table `brew_document` (`:data`).
+
+- `:core` : tous les calculateurs, leurs références (`BrewingReferences`) et les sels (`core/water`). `InputCheck` rassemble **toutes** les données manquantes et invalides.
+- `:domain` : `equipment`, `water` (profil, interface `WaterQualitySource`, sélection des résultats publiés), `recipe/RecipeEstimator` et `RecipeScaling` (rassemblent les entrées ; seule la densité moyenne d'ébullition y est dérivée), `brew` (brassin, plan, recalibrage), `backup`.
+- `:data` : `HubEauWaterQualitySource` (second accès réseau, avec le catalogue), `BrewDocuments` (structures partagées par la base et la sauvegarde), `BackupCodec`.
+- `:app` : brouillons et présentation sans Compose (`BrewDrafts`, `EstimatePresentation`), `WaterSearchViewModel`, `BackupViewModel`.
+
 ## Profil et stockage
 
 Écrans → `ProfileStore` (`:app`) → `UserProfileRepository` (`:domain`) → `BrewOsStorage` (`:data`) → Room 3 (`brewos.db`).
@@ -47,7 +56,7 @@ La lecture renvoie un catalogue valide ou lève `CatalogException` (`ResourceMis
 - `ProfileStore` expose un `StateFlow` : chargement, échec, ou profil. Une modification est enregistrée avant d'être publiée ; les écritures se font une à une, chacune appliquée au dernier profil.
 - Room reste interne à `:data`. Le schéma est exporté dans `data/schemas/` : un schéma publié ne se modifie plus (nouvelle version, migration et test).
 - La base et les fichiers locaux sont exclus de la sauvegarde et du transfert Android (A-022).
-- Schéma courant : v2 (A-023). Migration 1 → 2 testée.
+- Schéma courant : v3 (A-034). Migrations 1 → 2 et 2 → 3 testées.
 - `AppContainer` (`BrewOsApplication.kt`) assemble les dépendances à la main.
 - Une seule Activity, Navigation Compose. Une destination n'existe que si la fonctionnalité est utilisable.
 

@@ -49,6 +49,11 @@ internal fun Recipe.toIngredientEntities() = ingredients.mapIndexed { position, 
         durationDays = line.durationDays,
         alphaAcidPercent = line.alphaAcidPercent,
         note = line.note,
+        extractDryBasisPercent = line.extractDryBasisPercent,
+        moisturePercent = line.moisturePercent,
+        colorEbc = line.colorEbc,
+        attenuationPercent = line.attenuationPercent,
+        propertiesSource = line.propertiesSource,
     )
 }
 
@@ -95,4 +100,9 @@ private fun RecipeIngredientEntity.toDomain() = RecipeIngredient(
     durationDays = durationDays,
     alphaAcidPercent = alphaAcidPercent,
     note = note,
+    extractDryBasisPercent = extractDryBasisPercent,
+    moisturePercent = moisturePercent,
+    colorEbc = colorEbc,
+    attenuationPercent = attenuationPercent,
+    propertiesSource = propertiesSource,
 )

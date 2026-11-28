@@ -90,7 +90,7 @@
     <string name="section_targets">Objectifs</string>
     <string name="section_notes">Notes</string>
     <string name="targets_footer">Valeurs théoriques saisies, ni calculées ni mesurées.</string>
-    <string name="no_calculation">BrewOS ne calcule pas encore la densité, l\'amertume, la couleur ni l\'alcool d\'une recette.</string>
+    <string name="no_calculation">L\'analyse ne compare que vos saisies. Les estimations sont sur l\'écran « Calculs et brassage ».</string>
     <string name="custom_ingredient">Ingrédient personnalisé : aucune donnée du catalogue</string>
     <string name="ingredient_not_in_catalog">Introuvable dans le catalogue actuel</string>
     <string name="ingredient_catalog_unavailable">Catalogue indisponible</string>
@@ -189,4 +189,15 @@
     <string name="sync_not_newer">Rien à mettre à jour : la version distante (%1$s) n\'est pas plus récente.</string>
     <string name="sync_removed">Le catalogue de l\'application est de nouveau utilisé.</string>
     <string name="sync_remove">Revenir au catalogue de l\'application</string>
+    <string name="ingredient_extract">Extrait sur sec, mouture fine (%)</string>
+    <string name="ingredient_moisture">Humidité (%)</string>
+    <string name="ingredient_color">Couleur du lot (EBC)</string>
+    <string name="ingredient_attenuation">Atténuation apparente retenue (%)</string>
+    <string name="ingredient_source">Source de ces valeurs</string>
+    <string name="ingredient_source_footer">Certificat de lot, étiquette ou fiche technique, acide alpha compris. Sans source, les calculs considèrent ces valeurs comme manquantes.</string>
+    <string name="tab_brew">Brassage</string>
+    <string name="data_section">Données</string>
+    <string name="backup_title">Sauvegarde et restauration</string>
+    <string name="calculations_title">Calculs et brassage</string>
+    <string name="calculations_summary">Estimations, eau, mise à l\'échelle et jour de brassage</string>
 </resources>

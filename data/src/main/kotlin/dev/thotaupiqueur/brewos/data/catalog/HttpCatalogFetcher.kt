@@ -11,7 +11,11 @@ import java.nio.charset.CodingErrorAction
  * Downloads a text file. Error messages are in French, they are shown to the user. The size limit
  * protects the memory of the device; the bundled catalogue is far smaller.
  */
-class HttpCatalogFetcher(private val maxBytes: Int = MAX_BYTES, private val timeoutMillis: Int = TIMEOUT_MILLIS) {
+class HttpCatalogFetcher(
+    private val maxBytes: Int = MAX_BYTES,
+    private val timeoutMillis: Int = TIMEOUT_MILLIS,
+    private val acceptedStatuses: Set<Int> = setOf(HttpURLConnection.HTTP_OK),
+) {
 
     /** Blocking. Redirections that change the protocol are not followed. */
     fun fetch(uri: URI): String {
@@ -22,7 +26,7 @@ class HttpCatalogFetcher(private val maxBytes: Int = MAX_BYTES, private val time
             connection.useCaches = false
             connection.setRequestProperty("Accept", "application/json")
             val status = connection.responseCode
-            if (status != HttpURLConnection.HTTP_OK) throw IOException("réponse HTTP $status du serveur.")
+            if (status !in acceptedStatuses) throw IOException("réponse HTTP $status du serveur.")
             return decode(connection.inputStream.use { readLimited(it) })
         } finally {
             connection.disconnect()

@@ -134,6 +134,33 @@ fun IngredientEditorScreen(
                 draft.alphaHint(catalog, formatter)?.let { SupportingText(it) }
                 SupportingText(stringResource(R.string.ingredient_alpha_footer))
             }
+            if (draft.showsLotValues) {
+                FormField(
+                    stringResource(R.string.ingredient_extract), draft.extract,
+                    { text -> onChange { it.copy(extract = text) } }, keyboardType = KeyboardType.Decimal,
+                )
+                FormField(
+                    stringResource(R.string.ingredient_moisture), draft.moisture,
+                    { text -> onChange { it.copy(moisture = text) } }, keyboardType = KeyboardType.Decimal,
+                )
+                FormField(
+                    stringResource(R.string.ingredient_color), draft.color,
+                    { text -> onChange { it.copy(color = text) } }, keyboardType = KeyboardType.Decimal,
+                )
+            }
+            if (draft.showsAttenuation) {
+                FormField(
+                    stringResource(R.string.ingredient_attenuation), draft.attenuation,
+                    { text -> onChange { it.copy(attenuation = text) } }, keyboardType = KeyboardType.Decimal,
+                )
+            }
+            if (draft.showsSource) {
+                FormField(
+                    stringResource(R.string.ingredient_source), draft.source,
+                    { text -> onChange { it.copy(source = text) } },
+                )
+                SupportingText(stringResource(R.string.ingredient_source_footer))
+            }
             SectionHeader(stringResource(R.string.section_notes))
             FormField(
                 stringResource(R.string.ingredient_note), draft.note,

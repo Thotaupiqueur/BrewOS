@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Only for the optional catalogue update, started by the user (decision A-025). -->
+    <!-- Only for requests started by the user: the optional catalogue update (A-025) and the
+         water quality search on Hub'Eau (A-032). -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application

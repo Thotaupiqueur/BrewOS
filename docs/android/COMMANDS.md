@@ -132,3 +132,27 @@ La commande de vérification complète (avec `clean` et `--rerun-tasks`), puis l
 **Non vérifié :** synchronisation réussie avec un vrai serveur (le succès n'est couvert que par les tests locaux, avec un téléchargement simulé) ; API 26 à 36 ; téléphone physique ; TalkBack, grandes polices, paysage ; ouverture d'une source dans le navigateur ; reprise après fermeture du processus par le système ; listes longues (le catalogue est petit).
 
 Après un changement de schéma Room, le premier `connectedDebugAndroidTest` peut ne pas encore embarquer le nouveau fichier de schéma : relancer la commande.
+
+## Résultats après le brassage complet (2026-11-28)
+
+| Vérification | Résultat |
+| --- | --- |
+| Référence avant modification (après l'ajout de `core/src`) : build debug et release, tests, lint | Réussi, 297 sur 297 |
+| Vérification complète avec `clean` et `--rerun-tasks` | Réussi |
+| Tests `:core` | 135 sur 135 |
+| Tests `:domain` | 65 sur 65 |
+| Tests locaux `:data` | 109 sur 109 |
+| Tests locaux `:app` | 110 sur 110 |
+| Tests instrumentés `:data`, émulateur API 37 | 17 sur 17 |
+| Tests instrumentés `:app`, émulateur API 37 | 27 sur 27 |
+| Lint `:core`, `:domain`, `:data` | Aucun problème |
+| Lint `:app` | 0 erreur, 5 avertissements (les mêmes qu'avant) |
+| APK release, Hub'Eau réel (code INSEE 35238) | Recherche et import réussis après correction du paramètre `annee` ; valeurs identiques à une lecture directe |
+| APK release, eau et brassin | Conservés après arrêt forcé |
+| APK release, export, effacement des données, restauration, redémarrage | Brassin et eau retrouvés |
+| APK release, mise à niveau depuis l'APK release du commit de la Phase 4 | Recette dupliquée conservée, aucun plantage relevé |
+
+**Non vérifié :** API 26 à 36 (dont le sélecteur de fichiers et `java.util.Base64` sur API 26) ; téléphone physique ; TalkBack, grandes polices, paysage, thème sombre sur les nouveaux écrans ; recherche Hub'Eau par nom sur appareil ; minuteur sur une durée longue réelle ; saisie du matériel, calculs complets, sels et recalibrage sur l'APK release (couverts par les tests locaux et, en partie, par les tests sur appareil en debug) ; exactitude des calculs face à un brassin réel.
+
+L'APK release n'est pas couvert par les tests instrumentés : refaire le contrôle après tout changement des documents JSON (R8).
+
