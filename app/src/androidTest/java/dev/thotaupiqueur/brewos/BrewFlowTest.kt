@@ -109,7 +109,8 @@ class BrewFlowTest {
 
     @Test
     fun theBackupScreenIsReachableFromTheSettings() {
-        click("Réglages")
+        app.openTab("Profil")
+        composeRule.onNodeWithContentDescription("Réglages").performClick()
         scrollAndClick("Sauvegarde et restauration")
         composeRule.onNodeWithText("Exporter une sauvegarde").assertExists()
         composeRule.onNodeWithText("Restaurer une sauvegarde").assertExists()

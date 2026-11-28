@@ -61,7 +61,9 @@ internal fun NavGraphBuilder.catalogDestinations(
     formatter: () -> QuantityFormatter,
 ) {
     composable(Routes.CATALOG) {
-        CatalogGate(catalog, onBack = null) { state ->
+        // No longer a tab (A-050): it opens from the recipes and the home screen.
+        val back: () -> Unit = { navController.close(Routes.CATALOG) }
+        CatalogGate(catalog, back) { state ->
             val stored by recipes.state.collectAsStateWithLifecycle()
             CatalogScreen(
                 loaded = state.loaded,
@@ -69,6 +71,7 @@ internal fun NavGraphBuilder.catalogDestinations(
                 onOpenCategory = { navController.open(Routes.category(it)) },
                 onOpen = { navController.open(Routes.target(it)) },
                 onOpenSync = dropUnlessResumed { navController.open(Routes.SYNC) },
+                onBack = back,
             )
         }
     }

@@ -454,3 +454,38 @@ Recherche menée le 2026-11-28 (deux recherches web approfondies, lecture du dé
 - **Sons :** trois carillons courts **synthétisés sur l'appareil** (aucun fichier audio) : niveau gagné (arpège do-mi-sol-do, joué quand un nouveau badge est enregistré), étape de brassin confirmée, minuteur arrivé à zéro **pendant que l'écran du brassin est ouvert** (A-031 inchangé : pas d'alarme en arrière-plan). Volume crête à 30 %, attaque et fin douces (testé). Usage Android « sonification ».
 - **Contrôles :** interrupteur « Sons » dans Réglages (activé par défaut). Aucun son en mode silencieux ou vibreur, en Ne pas déranger, ni si les animations sont supprimées (`SoundPolicy`, testé). Le choix est une préférence de l'appareil (préférences Android), **hors des sauvegardes BrewOS**.
 - **Ailleurs :** petit cône de houblon décoratif devant chaque titre de section (ignoré par TalkBack) ; scène de brassage (cuve, vapeur, houblons, verre) pour la liste de recettes vide et l'accueil Brassage sans brassin. Ces illustrations n'affichent aucun chiffre et ne remplacent aucune donnée.
+
+## Refonte visuelle, Phase 1 : accueil, navigation, profil, cartes de recette
+
+Demande de l'utilisateur (`docs/prompt.md`, 2026-11-28) : interface moins textuelle et moins « réglages Android », accueil personnel, profil directement accessible, cartes et fiches de recette visuelles avec une représentation de la bière. Mise en œuvre **sans validation intermédiaire**, à la demande ; les entrées A-050 à A-053 sont **à valider**. Aucun changement de schéma Room, de format de sauvegarde ni de calcul.
+
+### A-050 · Navigation en quatre onglets (2026-11-28) · à valider · révise A-026 et A-035
+- **Onglets :** Accueil (départ), Recettes, Brassage, Profil. L'icône de profil de l'accueil ouvre aussi l'onglet Profil.
+- **Catalogue :** n'est plus un onglet. Il s'ouvre depuis la liste des recettes (icône de la barre du haut) et depuis un raccourci de l'accueil, avec un bouton retour. Raison : il sert surtout pendant la conception d'une recette.
+- **Réglages :** secondaires, derrière l'icône d'engrenage du Profil. Ils ne gardent qu'Affichage (unités, apparence, sons) et Données (échange, sauvegarde). Le profil, la progression, le matériel et les eaux sont sur l'écran Profil ; matériel et eaux restent aussi dans l'onglet Brassage. Titre « Réglages » (au lieu de « Profil et réglages »).
+- **Communauté :** pas d'onglet. Rien ne la justifie techniquement aujourd'hui (aucun compte, aucun serveur, A-017, A-022) ; c'est l'objet de la Phase 3, à étudier avant toute construction.
+- Chaînes `tab_catalog`, `tab_settings`, `brewing_setup_section` et `recipe_ingredient_count`, devenues inutiles, retirées de `strings.xml`.
+
+### A-051 · Valeurs clés d'une recette et origine affichée (2026-11-28) · à valider
+- `recipeVitals` (`:app`, testé) donne alcool, amertume, couleur et volume conditionné à partir de **`RecipeEstimator`**, le même que « Calculs et brassage », avec les réglages de la recette ou les défauts d'A-046. Aucune formule nouvelle.
+- **Alcool :** l'estimation si elle est calculable ; sinon l'alcool **entre les densités visées** saisies (même formule × 131,25, A-029), marqué « visé ». Yuzu Haze affiche donc « 5,5 à 5,8 % · visé » (DI 1.055, DF 1.011 à 1.013).
+- **Amertume et couleur :** estimations seulement, la recette n'ayant pas de cible pour elles. Sinon « — » et « à compléter » ; TalkBack lit « non calculé ».
+- Chaque valeur porte son origine écrite (« estimé » ou « visé ») ; la carte rappelle qu'aucune n'est une mesure. Les valeurs sans source (A-028) ne sont pas utilisées : la couleur d'une recette sans valeurs de lot sourcées reste inconnue.
+- Les estimations de toutes les recettes sont recalculées à l'affichage de la liste et de l'accueil (calculs instantanés, non mesurés sur une longue liste).
+
+### A-052 · Le verre BrewOS (2026-11-28) · à valider · complète A-019 et A-042
+- `BeerGlass` (Canvas) : verre « nonic », liquide dégradé, tête de mousse, reflet. **La couleur du liquide vient uniquement de la couleur estimée (EBC, Morey)** rendue par `BeerColorRenderer` (table sans source, A-019 : rendu indicatif).
+- **Sans couleur calculée :** verre vide à contour pointillé, jamais une couleur par défaut ni celle du style de référence (A-026). Un brassin en cours sans couleur montre un liquide gris hachuré, sans mousse.
+- **Niveau de remplissage :** plein pour une recette dont la couleur est connue ; pour un brassin, part des étapes franchies (jour de brassage = premier tiers réparti entre ses étapes, fermentation = 1/3, conditionnement = 2/3, terminé = plein). Il ne représente ni un volume, ni un temps restant. Testé (`GlassGeometryTest`, `HomePresentationTest`).
+- **Palette fixe** `BrewPalette` (malt torréfié, cuivre, mousse, houblon) pour les surfaces vedettes (en-tête d'accueil, de fiche, de profil), identique en clair et en sombre ; texte clair dessus. Ce n'est jamais une couleur de bière. L'accent du thème reste l'ambre (A-026).
+- Statique : aucune animation ajoutée (Phase 2).
+
+### A-053 · Accueil et profil (2026-11-28) · à valider
+- **Accueil :** salutation avec le nom et la brasserie ; accès au profil par l'avatar ; carte vedette du brassin le plus récemment modifié et non terminé (étape, « prochaine action » lue dans les données : premier minuteur en cours, première étape non faite, dernier relevé, conditionnement), ou à défaut la recette en préparation (la dernière modifiée) avec « Préparer le brassin » ; raccourcis Nouvelle recette, Brassins, Catalogue ; étagères « Récemment modifiées » et « Vos favoris » ; activité récente.
+- **BrewOS ne décide pas à la place du brasseur :** « Étapes du jour terminées » invite à passer à la fermentation quand il le décide ; aucune fin de fermentation n'est déduite (A-031).
+- **Activité :** reconstruite à partir des dates enregistrées (création ou modification de recette, brassin démarré, relevé, conditionnement, badge détenu avec sa première date). Aucun journal n'est ajouté. Une recette préchargée jamais modifiée n'y figure pas. Tout enregistrement d'une recette compte comme une modification : `RecipeStore.save` le date toujours (comportement existant).
+- **Profil :** identité (photo, nom, brasserie, « Modifier le profil »), compteurs (recettes à soi, brassins, relevés : les mêmes que les badges), carte de rang ouvrant la Progression, badges obtenus, « Ma brasserie » (matériel, eaux).
+- **Fiche de recette :** en-tête vedette (verre, style, valeurs clés), bouton principal « Calculs et brassage », carte d'analyse avec pastille d'état (la phrase dit aussi les nombres), ingrédients, puis « Fiche technique » repliée (général, procédé, objectifs).
+- **Liste des recettes :** cartes avec verre, nom, style, mentions, et quatre valeurs clés ; le nombre d'ingrédients n'est plus affiché.
+- **Brassage :** brassins en cours puis terminés, en cartes avec verre et prochaine action ; matériel et eaux en dessous.
+- Textes nouveaux dans `strings.xml` ; ceux des écrans de brassage repris restent en Kotlin (écart d'A-035).

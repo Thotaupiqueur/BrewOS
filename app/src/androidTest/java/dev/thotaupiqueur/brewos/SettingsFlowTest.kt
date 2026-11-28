@@ -24,11 +24,12 @@ class SettingsFlowTest {
 
     private val app by lazy { AppUnderTest(composeRule, "settings-flow-test") }
 
+    /** The profile is a section of its own; the settings are behind its gear. */
     @Before
     fun start() {
-        app.start()
-        composeRule.onNodeWithText("Réglages").performClick()
-        app.waitForText("Profil et réglages")
+        app.start(onRecipes = false)
+        app.openTab("Profil")
+        app.waitForText("Ma brasserie")
     }
 
     @After
@@ -36,10 +37,28 @@ class SettingsFlowTest {
 
     private fun back() = composeRule.onNodeWithContentDescription("Retour").performClick()
 
+    private fun openSettings() {
+        composeRule.onNodeWithContentDescription("Réglages").performClick()
+        app.waitForText("Unités")
+    }
+
+    private fun openProgress() {
+        composeRule.onNodeWithText("Voir tous les badges").performScrollTo().performClick()
+        app.waitForText("Progression")
+    }
+
+    @Test
+    fun theProfileShowsTheBrewerTheirLevelAndTheirBrewery() {
+        composeRule.onNodeWithText("Brasseur").assertIsDisplayed()
+        composeRule.onNodeWithText("Niveau 1 · Apprenti brasseur").assertIsDisplayed()
+        composeRule.onNodeWithText("Aucun badge pour l'instant.").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("0 profil(s) de matériel").performScrollTo().assertIsDisplayed()
+    }
+
     /** Only the built-in recipe is stored: it is not the brewer's work, so nothing is earned yet. */
     @Test
     fun theProgressStartsAtTheFirstLevelWithEveryBadgeToEarn() {
-        composeRule.onNodeWithText("Progression").performClick()
+        openProgress()
 
         app.waitForText("Niveau 1 · Apprenti brasseur")
         composeRule.onNodeWithText("0 badge(s) sur 9").assertIsDisplayed()
@@ -50,7 +69,7 @@ class SettingsFlowTest {
     /** The rules are one tap away instead of crowding the screen. */
     @Test
     fun theProgressRulesAreFoldedAndABadgeShowsItsRuleOnDemand() {
-        composeRule.onNodeWithText("Progression").performClick()
+        openProgress()
         app.waitForText("Niveau 1 · Apprenti brasseur")
         composeRule.onNodeWithText("Les badges sont calculés", substring = true).assertDoesNotExist()
         composeRule.onNodeWithText("Avoir 1 recette(s) à vous", substring = true).assertDoesNotExist()
@@ -63,12 +82,14 @@ class SettingsFlowTest {
 
     @Test
     fun theSoundsCanBeTurnedOffInTheSettings() {
+        openSettings()
         composeRule.onNodeWithText("Sons").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Jamais en mode silencieux", substring = true).assertExists()
     }
 
     @Test
     fun choosingAUnitUpdatesThePreviewAndIsStored() {
+        openSettings()
         composeRule.onNodeWithText("Unités").performClick()
         composeRule.onNodeWithText("Fahrenheit (°F)").performScrollTo().performClick()
 
@@ -82,11 +103,14 @@ class SettingsFlowTest {
         assertEquals(TemperatureUnit.CELSIUS, app.storedProfile().units.temperature)
 
         back()
-        composeRule.onNodeWithText("Profil et réglages").assertIsDisplayed()
+        composeRule.onNodeWithText("Réglages").assertIsDisplayed()
+        back()
+        composeRule.onNodeWithText("Ma brasserie").assertIsDisplayed()
     }
 
     @Test
     fun choosingAnAppearanceIsStored() {
+        openSettings()
         composeRule.onNodeWithText("Apparence").performClick()
         composeRule.onNodeWithText("Sombre").performClick()
 
@@ -97,18 +121,18 @@ class SettingsFlowTest {
 
     @Test
     fun theBreweryNameCanBeAddedLater() {
-        composeRule.onNodeWithText("Brasseur").performClick()
+        composeRule.onNodeWithText("Modifier le profil").performClick()
         composeRule.onNodeWithText("Nom de la brasserie (facultatif)").performTextReplacement("Brasserie du Port")
         composeRule.onNodeWithText("Enregistrer").performClick()
 
-        app.waitForText("Profil et réglages")
+        app.waitForText("Ma brasserie")
         composeRule.onNodeWithText("Brasserie du Port").assertIsDisplayed()
         assertEquals("Brasserie du Port", app.storedProfile().breweryName)
     }
 
     @Test
-    fun editingTheNameSavesAndGoesBackToTheSettings() {
-        composeRule.onNodeWithText("Brasseur").performClick()
+    fun editingTheNameSavesAndGoesBackToTheProfile() {
+        composeRule.onNodeWithText("Modifier le profil").performClick()
         composeRule.onNodeWithText("Enregistrer").assertIsNotEnabled()
         composeRule.onNodeWithText("Nom ou pseudonyme").performTextReplacement("   ")
         composeRule.onNodeWithText("Le nom ne peut pas être vide.").assertIsDisplayed()
@@ -117,7 +141,7 @@ class SettingsFlowTest {
         composeRule.onNodeWithText("Nom ou pseudonyme").performTextReplacement("Thomas")
         composeRule.onNodeWithText("Enregistrer").performClick()
 
-        app.waitForText("Profil et réglages")
+        app.waitForText("Ma brasserie")
         composeRule.onNodeWithText("Thomas").assertIsDisplayed()
         assertEquals("Thomas", app.storedProfile().displayName)
     }

@@ -2,11 +2,15 @@ package dev.thotaupiqueur.brewos.ui.navigation
 
 import android.net.Uri
 import androidx.navigation.NavController
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import dev.thotaupiqueur.brewos.domain.catalog.CatalogCategory
 import dev.thotaupiqueur.brewos.domain.search.SearchTarget
 
 /** Only delivered features have a destination. */
 internal object Routes {
+    const val HOME = "home"
+    const val ME = "me"
+
     const val RECIPES = "recipes"
     const val RECIPE = "recipes/view/{id}"
     const val ANALYSIS = "recipes/analysis/{id}"
@@ -63,6 +67,13 @@ internal object Routes {
 }
 
 internal fun NavController.open(route: String) = navigate(route) { launchSingleTop = true }
+
+/** Shows a section of the tab bar, keeping the state of each section, as a tap on its tab does. */
+internal fun NavController.openTab(route: String) = navigate(route) {
+    popUpTo(graph.findStartDestination().id) { saveState = true }
+    launchSingleTop = true
+    restoreState = true
+}
 
 /** Closing a given destination is idempotent: a double tap cannot also remove the screen below. */
 internal fun NavController.close(route: String) {

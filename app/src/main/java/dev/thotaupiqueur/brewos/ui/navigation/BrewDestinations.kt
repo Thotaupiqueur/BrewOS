@@ -59,6 +59,7 @@ import dev.thotaupiqueur.brewos.ui.brew.WaterSearchScreen
 import dev.thotaupiqueur.brewos.ui.components.LoadingContent
 import dev.thotaupiqueur.brewos.ui.components.MessageContent
 import dev.thotaupiqueur.brewos.ui.components.ScreenScaffold
+import dev.thotaupiqueur.brewos.ui.recipes.recipeVitals
 import java.time.Instant
 import java.util.UUID
 import kotlinx.coroutines.launch
@@ -72,7 +73,7 @@ private class DraftHolder<T>(initial: T) : ViewModel() {
 
 /** Shows the brewing data once it is read, and its loading or failure before. */
 @Composable
-private fun BrewingGate(
+internal fun BrewingGate(
     store: BrewingStore,
     onBack: (() -> Unit)?,
     content: @Composable (BrewingState.Ready) -> Unit,
@@ -149,9 +150,16 @@ internal fun NavGraphBuilder.brewDestinations(
     val dismiss = store::dismissError
 
     composable(Routes.BREW) {
+        val available = catalog.availableCatalog()
         BrewingGate(store, onBack = null) { state ->
+            val units = formatter()
+            // Only the colour of each recipe copy is drawn: no equipment is needed for it.
+            val vitals = remember(state.data.sessions, available, units.preferences) {
+                state.data.sessions.associate { it.id to recipeVitals(it.recipe, available, null, units) }
+            }
             BrewHomeScreen(
                 sessions = state.data.sessions,
+                vitals = vitals,
                 onOpenSession = { navController.open(Routes.session(it)) },
                 onOpenEquipment = { navController.open(Routes.EQUIPMENT_LIST) },
                 onOpenWater = { navController.open(Routes.WATER_LIST) },

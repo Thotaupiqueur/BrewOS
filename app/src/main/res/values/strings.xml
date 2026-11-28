@@ -9,13 +9,12 @@
     <string name="profile_load_failed">Impossible de charger le profil. Aucune donnée n\'a été modifiée.</string>
     <string name="save_failed">Enregistrement impossible : la modification n\'a pas été appliquée.</string>
 
-    <string name="settings_title">Profil et réglages</string>
+    <string name="settings_title">Réglages</string>
     <string name="local_profile">Profil local</string>
     <string name="edit_profile">Modifier le profil</string>
     <string name="display_section">Affichage</string>
     <string name="no_account">Profil local : BrewOS ne propose aucun compte en ligne.</string>
 
-    <string name="brewing_setup_section">Brasserie</string>
     <string name="equipment_title">Matériel</string>
     <string name="water_title">Eaux</string>
 
@@ -104,8 +103,6 @@
     <string name="appearance_footer">« Système » suit le réglage clair ou sombre de l\'appareil.</string>
 
     <string name="tab_recipes">Recettes</string>
-    <string name="tab_catalog">Catalogue</string>
-    <string name="tab_settings">Réglages</string>
     <string name="cancel">Annuler</string>
     <string name="delete">Supprimer</string>
     <string name="loading">Chargement…</string>
@@ -120,7 +117,6 @@
     <string name="recipe_sort">Trier</string>
     <string name="recipes_empty">Aucune recette. Créez votre première recette.</string>
     <string name="recipes_empty_filter">Aucune recette dans ce filtre.</string>
-    <string name="recipe_ingredient_count">Ingrédients : %1$d</string>
     <string name="recipe_built_in">Préchargée</string>
     <string name="favorite">Favori</string>
     <string name="favorite_add">Ajouter aux favoris</string>
@@ -343,4 +339,78 @@
     <string name="backup_title">Sauvegarde et restauration</string>
     <string name="calculations_title">Calculs et brassage</string>
     <string name="calculations_summary">Estimations, eau, mise à l\'échelle et jour de brassage</string>
+
+    <!-- Navigation, home, profile and recipe cards. -->
+    <string name="tab_home">Accueil</string>
+    <string name="tab_profile">Profil</string>
+
+    <string name="vital_alcohol">Alcool</string>
+    <string name="vital_bitterness">Amertume</string>
+    <string name="vital_color">Couleur</string>
+    <string name="vital_volume">Volume</string>
+    <string name="vital_estimated">estimé</string>
+    <string name="vital_target">visé</string>
+    <string name="vital_missing">à compléter</string>
+    <string name="vital_not_set">—</string>
+    <string name="vital_description">%1$s : %2$s, %3$s</string>
+    <string name="vital_description_missing">%1$s : non calculé</string>
+    <string name="vitals_footnote">Estimé : calculé par BrewOS à partir de vos valeurs sourcées. Visé : d\'après vos densités cibles. Aucune de ces valeurs n\'est une mesure.</string>
+    <string name="glass_color_estimated">Verre de couleur estimée %1$s</string>
+    <string name="glass_color_unknown">Couleur non calculée</string>
+    <string name="recipe_technical_sheet">Fiche technique</string>
+    <string name="recipe_technical_sheet_summary">Volumes, procédé et densités visées.</string>
+    <string name="recipe_ingredients_title">Ingrédients</string>
+    <string name="recipe_open_catalog">Catalogue des ingrédients</string>
+
+    <string name="home_greeting">Bonjour, %1$s</string>
+    <string name="home_open_profile">Ouvrir mon profil</string>
+    <string name="home_in_progress">Brassin en cours</string>
+    <string name="home_resume">Reprendre le brassin</string>
+    <string name="home_no_brew">Aucun brassin en cours</string>
+    <string name="home_prepare_brew">Préparer le brassin</string>
+    <string name="home_create_first">Créer ma première recette</string>
+    <string name="home_no_recipe">Créez une recette pour préparer votre premier brassin.</string>
+    <string name="home_on_the_bench">Recette en préparation</string>
+    <string name="home_open_recipe">Ouvrir la recette</string>
+    <string name="home_recent">Récemment modifiées</string>
+    <string name="home_favorites">Vos favoris</string>
+    <string name="home_activity">Activité</string>
+    <string name="home_activity_empty">Vos recettes, brassins et badges apparaîtront ici.</string>
+    <string name="home_quick_new">Nouvelle recette</string>
+    <string name="home_quick_brews">Brassins</string>
+    <string name="home_quick_catalog">Catalogue</string>
+    <string name="home_other_active">%1$d autre(s) brassin(s) en cours dans l\'onglet Brassage.</string>
+    <string name="home_started_on">Démarré le %1$s</string>
+    <string name="home_stage_fill">Étape %1$d sur 4 : %2$s</string>
+
+    <string name="next_step">Prochaine étape : %1$s</string>
+    <string name="next_timer">Minuteur en cours : %1$s</string>
+    <string name="next_steps_done">Étapes du jour terminées. Passez à la fermentation quand vous le décidez.</string>
+    <string name="next_no_steps">Aucune étape planifiée pour ce brassin.</string>
+    <string name="next_first_reading">Notez le premier relevé de fermentation.</string>
+    <string name="next_last_reading">Dernier relevé le %1$s</string>
+    <string name="next_conditioning_since">En conditionnement depuis le %1$s</string>
+    <string name="next_conditioning_missing">Indiquez le mode de conditionnement.</string>
+    <string name="next_finished">Brassin terminé.</string>
+
+    <string name="activity_brew_started">Brassin démarré : %1$s</string>
+    <string name="activity_reading">Relevé de fermentation : %1$s</string>
+    <string name="activity_conditioning">Conditionnement : %1$s</string>
+    <string name="activity_recipe_created">Recette créée : %1$s</string>
+    <string name="activity_recipe_updated">Recette modifiée : %1$s</string>
+    <string name="activity_badge">Badge obtenu : %1$s</string>
+
+    <string name="profile_all_badges">Voir tous les badges</string>
+    <string name="profile_stat_recipes">Recettes à vous</string>
+    <string name="profile_stat_brews">Brassins</string>
+    <string name="profile_stat_readings">Relevés</string>
+    <string name="profile_brewery">Ma brasserie</string>
+    <string name="profile_equipment_count">%1$d profil(s) de matériel</string>
+    <string name="profile_water_count">%1$d eau(x) enregistrée(s)</string>
+    <string name="profile_no_badge">Aucun badge pour l\'instant.</string>
+
+    <string name="brew_active">En cours</string>
+    <string name="brew_finished">Terminés</string>
+    <string name="brew_setup">Votre brasserie</string>
+    <string name="brew_empty">Aucun brassin. Ouvrez une recette, puis « Calculs et brassage » pour en démarrer un.</string>
 </resources>

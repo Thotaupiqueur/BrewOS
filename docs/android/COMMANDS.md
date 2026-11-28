@@ -295,3 +295,27 @@ Phase de recherche : **aucun fichier de code ni de catalogue modifié**, donc pa
 | APK release : Progression en clair et en sombre, Brassage vide | Médailles débloquées et verrouillées distinctes, carte de rang, scène de brassage ; journal des plantages vide. Le petit houblon de la médaille de rang chevauchait le chiffre : corrigé, revu sur l'APK debug |
 
 **Non vérifié :** **écoute réelle des sons** (l'émulateur n'a pas été écouté ; seule la forme d'onde est testée) ; comportement en Ne pas déranger et en mode vibreur sur un appareil ; son au déblocage d'un badge sur appareil ; TalkBack sur les médailles ; grandes polices sur la grille de badges.
+
+## Tests instrumentés : un seul appareil
+
+Si un téléphone personnel est branché ou appairé, `connectedDebugAndroidTest` installe et lance les tests **sur tous les appareils**. Pour n'utiliser que l'émulateur :
+
+```powershell
+$env:ANDROID_SERIAL = "emulator-5554"
+```
+
+Pour une seule classe : `-Pandroid.testInstrumentationRunnerArguments.class=dev.thotaupiqueur.brewos.HomeFlowTest`. **Une liste séparée par des virgules n'a lancé que la première classe** depuis PowerShell : lancer les classes une par une.
+
+## Résultats de la refonte visuelle, Phase 1 (2026-11-28)
+
+| Vérification | Résultat |
+| --- | --- |
+| Build debug, release, APK de test ; lint (avec `--rerun-tasks`) | Réussis ; lint `:app` 0 erreur, 5 avertissements (les mêmes qu'avant ; 5 chaînes devenues inutiles retirées) |
+| Tests `:core` / `:domain` / `:data` / `:app` locaux | 143 / 91 / 152 / 209 (nouveaux : `RecipeVitalsTest`, `GlassGeometryTest`, `HomePresentationTest`, `HomeContentTest`) |
+| Tests instrumentés `:app`, suite complète, émulateur API 37 | 43 sur 44. Échec : `SetupFlowTest.theWholeSetupCanBeSkippedAndIsNotShownAgain`, **à la fermeture de l'activité** (« Activity never becomes requested state DESTROYED »), pas sur une assertion, comme en P6. `SetupFlowTest` seul : 3 sur 3 |
+| Après la dernière retouche des cartes : `HomeFlowTest`, `RecipeFlowTest`, `LaunchSmokeTest` relancés | 3 / 10 / 2, réussis |
+| APK debug sur l'émulateur (données existantes), thème clair | Accueil, liste et fiche de recette, Profil, Brassage vus. Corrigés après capture : valeurs clés trop serrées dans la carte de liste, « Nouvelle recette » tronqué, titre « Recettes » pendant le chargement de l'accueil |
+
+Pendant la suite complète, l'émulateur a redémarré une fois (après la fin des tests).
+
+**Non vérifié :** APK release (aucune dépendance ni réglage de build modifié) ; thème sombre ; brassin en cours à l'écran (verre partiellement rempli, prochaine action : couvert par les tests locaux) ; couleur estimée réelle d'un verre (aucune recette de l'émulateur n'a de valeurs de lot sourcées) ; TalkBack, grandes polices, paysage ; tests instrumentés de `:data` (non touché) ; téléphone physique.

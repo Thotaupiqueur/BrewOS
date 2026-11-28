@@ -3,8 +3,8 @@ package dev.thotaupiqueur.brewos
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -20,21 +20,22 @@ class LaunchSmokeTest {
     val composeRule = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun theApplicationStartsOnTheRecipesWithItsThreeSections() {
-        val recipes = hasContentDescription("Nouvelle recette")
+    fun theApplicationStartsOnTheHomeScreenWithItsFourSections() {
+        val home = hasContentDescription("Ouvrir mon profil")
         val skipSetup = hasText("Passer la configuration")
         composeRule.waitUntil(TIMEOUT_MILLIS) {
-            composeRule.onAllNodes(recipes or skipSetup).fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodes(home or skipSetup).fetchSemanticsNodes().isNotEmpty()
         }
         // On a fresh installation, the first launch setup comes first.
         if (composeRule.onAllNodes(skipSetup).fetchSemanticsNodes().isNotEmpty()) {
             composeRule.onNode(skipSetup).performScrollTo().performClick()
         }
         composeRule.waitUntil(TIMEOUT_MILLIS) {
-            composeRule.onAllNodes(hasContentDescription("Nouvelle recette")).fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodes(home).fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithText("Catalogue").assertIsDisplayed()
-        composeRule.onNodeWithText("Réglages").assertIsDisplayed()
+        listOf("Accueil", "Recettes", "Brassage", "Profil").forEach {
+            composeRule.onNode(hasText(it) and isSelectable()).assertIsDisplayed()
+        }
     }
 
     @Test

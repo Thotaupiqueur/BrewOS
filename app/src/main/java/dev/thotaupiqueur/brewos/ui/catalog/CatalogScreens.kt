@@ -71,6 +71,7 @@ fun CatalogScreen(
     onOpenCategory: (CatalogCategory) -> Unit,
     onOpen: (SearchTarget) -> Unit,
     onOpenSync: () -> Unit,
+    onBack: () -> Unit,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     val catalog = loaded.catalog
@@ -79,7 +80,7 @@ fun CatalogScreen(
     }
     val styles = remember(catalog) { styleGroups(catalog) }
 
-    ScreenScaffold(title = stringResource(R.string.catalog_title)) {
+    ScreenScaffold(title = stringResource(R.string.catalog_title), onBack = onBack) {
         SearchField(stringResource(R.string.search_label), query) { query = it }
         LazyColumn(Modifier.fillMaxSize()) {
             if (query.isNotBlank()) {

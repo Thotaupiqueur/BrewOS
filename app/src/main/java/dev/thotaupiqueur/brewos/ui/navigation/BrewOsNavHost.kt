@@ -25,7 +25,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -44,11 +43,15 @@ import dev.thotaupiqueur.brewos.ui.settings.ProfileEditViewModel
 import dev.thotaupiqueur.brewos.ui.settings.SettingsScreen
 import dev.thotaupiqueur.brewos.ui.settings.UnitsScreen
 
+/**
+ * Four sections, by use: the dashboard, the recipes, the brews and the brewer. The catalogue opens
+ * from the recipes and the home screen; the settings from the profile.
+ */
 private enum class Tab(val route: String, @StringRes val label: Int, @DrawableRes val icon: Int) {
+    HOME(Routes.HOME, R.string.tab_home, R.drawable.ic_home),
     RECIPES(Routes.RECIPES, R.string.tab_recipes, R.drawable.ic_recipes),
     BREW(Routes.BREW, R.string.tab_brew, R.drawable.ic_brew),
-    CATALOG(Routes.CATALOG, R.string.tab_catalog, R.drawable.ic_catalog),
-    SETTINGS(Routes.SETTINGS, R.string.tab_settings, R.drawable.ic_settings),
+    PROFILE(Routes.ME, R.string.tab_profile, R.drawable.ic_profile),
 }
 
 @Composable
@@ -70,14 +73,14 @@ fun BrewOsNavHost(
         // Each screen handles the system bars itself; only the tab bar takes room here.
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
-            // Shown on the three sections only, so that a form cannot be left by a tab.
+            // Shown on the sections only, so that a form cannot be left by a tab.
             if (Tab.entries.any { it.route == currentRoute }) TabBar(navController, currentRoute)
         },
     ) { padding ->
         val bottom = PaddingValues(bottom = padding.calculateBottomPadding())
         NavHost(
             navController = navController,
-            startDestination = Routes.RECIPES,
+            startDestination = Routes.HOME,
             // A short fade with a slight slide: the system animator scale shortens or removes it.
             enterTransition = { fadeIn(tween(220)) + slideInHorizontally(tween(220)) { it / 12 } },
             exitTransition = { fadeOut(tween(160)) },
@@ -87,7 +90,8 @@ fun BrewOsNavHost(
                 .padding(bottom)
                 .consumeWindowInsets(bottom),
         ) {
-            recipeDestinations(navController, recipeStore, catalogStore, formatter)
+            homeDestinations(navController, profileStore, { profileState }, recipeStore, catalogStore, brewing.store, formatter)
+            recipeDestinations(navController, recipeStore, catalogStore, brewing.store, formatter)
             brewDestinations(navController, brewing, recipeStore, catalogStore, formatter)
             catalogDestinations(navController, catalogStore, recipeStore, formatter)
             settingsDestinations(navController, profileStore) { profileState }
@@ -101,13 +105,7 @@ private fun TabBar(navController: NavController, currentRoute: String?) {
         Tab.entries.forEach { tab ->
             NavigationBarItem(
                 selected = currentRoute == tab.route,
-                onClick = {
-                    navController.navigate(tab.route) {
-                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                },
+                onClick = { navController.openTab(tab.route) },
                 icon = { Icon(painterResource(tab.icon), contentDescription = null) },
                 label = { Text(stringResource(tab.label)) },
             )
@@ -124,18 +122,14 @@ private fun NavGraphBuilder.settingsDestinations(
 
     composable(Routes.SETTINGS) {
         SettingsScreen(
-            profile = state().profile,
             saveFailed = state().saveFailed,
             onDismissError = dismissError,
             // A tap during a transition is ignored.
-            onOpenProfile = dropUnlessResumed { navController.open(Routes.PROFILE) },
             onOpenUnits = dropUnlessResumed { navController.open(Routes.UNITS) },
             onOpenAppearance = dropUnlessResumed { navController.open(Routes.APPEARANCE) },
-            onOpenEquipment = dropUnlessResumed { navController.open(Routes.EQUIPMENT_LIST) },
-            onOpenWater = dropUnlessResumed { navController.open(Routes.WATER_LIST) },
             onOpenBackup = dropUnlessResumed { navController.open(Routes.BACKUP) },
             onOpenExchange = dropUnlessResumed { navController.open(Routes.exchange()) },
-            onOpenProgress = dropUnlessResumed { navController.open(Routes.PROGRESS) },
+            onBack = { navController.close(Routes.SETTINGS) },
         )
     }
     composable(Routes.PROFILE) {

@@ -1,12 +1,10 @@
 package dev.thotaupiqueur.brewos.ui.recipes
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -15,10 +13,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -27,11 +22,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import dev.thotaupiqueur.brewos.R
 import dev.thotaupiqueur.brewos.core.formatting.QuantityFormatter
@@ -48,12 +41,15 @@ class RecipeListActions(
     val toggleFavorite: (String) -> Unit,
     val duplicate: (String) -> Unit,
     val delete: (String) -> Unit,
+    val openCatalog: () -> Unit,
 )
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun RecipeListScreen(
     recipes: List<Recipe>,
+    /** Key values by recipe identifier; a recipe without an entry shows none. */
+    vitals: Map<String, RecipeVitals>,
     formatter: QuantityFormatter,
     errorMessage: String?,
     onDismissError: () -> Unit,
@@ -70,7 +66,10 @@ fun RecipeListScreen(
         title = stringResource(R.string.tab_recipes),
         errorMessage = errorMessage,
         onDismissError = onDismissError,
-        actions = { SortMenu(sort) { sort = it } },
+        actions = {
+            IconAction(R.drawable.ic_catalog, stringResource(R.string.recipe_open_catalog), actions.openCatalog)
+            SortMenu(sort) { sort = it }
+        },
         floatingActionButton = {
             val label = stringResource(R.string.recipe_new)
             ExtendedFloatingActionButton(
@@ -100,10 +99,14 @@ fun RecipeListScreen(
             )
         } else {
             // The bottom space keeps the last row reachable above the floating button.
-            LazyColumn(contentPadding = PaddingValues(bottom = 96.dp)) {
+            LazyColumn(contentPadding = PaddingValues(top = Spacing.xs, bottom = 96.dp)) {
                 items(rows, key = { it.id }) { row ->
-                    RecipeListItem(row, actions, onAskDeletion = { pendingDeletion = row.id })
-                    HorizontalDivider()
+                    RecipeCard(
+                        row = row,
+                        vitals = vitals[row.id] ?: RecipeVitals.NONE,
+                        onOpen = { actions.open(row.id) },
+                        trailing = { RecipeRowMenu(row, actions, onAskDeletion = { pendingDeletion = row.id }) },
+                    )
                 }
             }
         }
@@ -150,30 +153,6 @@ private fun SortMenu(selected: RecipeSort, onSelect: (RecipeSort) -> Unit) {
             }
         }
     }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun RecipeListItem(row: RecipeRow, actions: RecipeListActions, onAskDeletion: () -> Unit) {
-    ListItem(
-        headlineContent = { Text(row.name, style = MaterialTheme.typography.titleMedium) },
-        supportingContent = {
-            val details = listOfNotNull(
-                row.styleLabel.ifBlank { null },
-                row.volume,
-                stringResource(R.string.recipe_ingredient_count, row.ingredientCount),
-                if (row.isBuiltIn) stringResource(R.string.recipe_built_in) else null,
-                if (row.isFavorite) stringResource(R.string.favorite) else null,
-            )
-            Text(details.joinToString(" · "))
-        },
-        trailingContent = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                RecipeRowMenu(row, actions, onAskDeletion)
-            }
-        },
-        modifier = Modifier.clickable(role = Role.Button) { actions.open(row.id) },
-    )
 }
 
 @Composable

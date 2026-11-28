@@ -13,6 +13,11 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import dev.thotaupiqueur.brewos.R
+import dev.thotaupiqueur.brewos.brew.BrewingState
+import dev.thotaupiqueur.brewos.brew.BrewingStore
+import dev.thotaupiqueur.brewos.domain.brew.BrewingData
+import dev.thotaupiqueur.brewos.ui.recipes.RecipeVitals
+import dev.thotaupiqueur.brewos.ui.recipes.recipeVitals
 import dev.thotaupiqueur.brewos.catalog.CatalogState
 import dev.thotaupiqueur.brewos.catalog.CatalogStore
 import dev.thotaupiqueur.brewos.core.formatting.QuantityFormatter
@@ -37,16 +42,17 @@ import kotlinx.coroutines.launch
 
 /** Shows the recipes once they are read, and their loading or failure before. */
 @Composable
-private fun RecipesGate(
+internal fun RecipesGate(
     store: RecipeStore,
     onBack: (() -> Unit)?,
+    title: String = stringResource(R.string.tab_recipes),
     content: @Composable (RecipesState.Ready) -> Unit,
 ) {
     val state by store.state.collectAsStateWithLifecycle()
     when (val current = state) {
         is RecipesState.Ready -> content(current)
-        RecipesState.Loading -> ScreenScaffold(stringResource(R.string.tab_recipes), onBack) { LoadingContent() }
-        RecipesState.LoadFailed -> ScreenScaffold(stringResource(R.string.tab_recipes), onBack) {
+        RecipesState.Loading -> ScreenScaffold(title, onBack) { LoadingContent() }
+        RecipesState.LoadFailed -> ScreenScaffold(title, onBack) {
             MessageContent(
                 stringResource(R.string.recipes_load_failed),
                 actionLabel = stringResource(R.string.retry),
@@ -77,13 +83,31 @@ private fun RecipeGate(
 }
 
 @Composable
-private fun CatalogStore.availableCatalog(): Catalog? {
+internal fun CatalogStore.availableCatalog(): Catalog? {
     val state by state.collectAsStateWithLifecycle()
     return (state as? CatalogState.Ready)?.loaded?.catalog
 }
 
+/** The brewing data once read; null while loading or after a failure (shown on its own screens). */
 @Composable
-private fun errorText(error: RecipeError?): String? = error?.let {
+internal fun BrewingStore.availableData(): BrewingData? {
+    val state by state.collectAsStateWithLifecycle()
+    return (state as? BrewingState.Ready)?.data
+}
+
+/** Key values of every recipe, computed again only when one of their inputs changes. */
+@Composable
+internal fun rememberVitals(
+    recipes: List<Recipe>,
+    catalog: Catalog?,
+    brewing: BrewingData?,
+    formatter: QuantityFormatter,
+): Map<String, RecipeVitals> = remember(recipes, catalog, brewing, formatter.preferences) {
+    recipes.associate { it.id to recipeVitals(it, catalog, brewing, formatter) }
+}
+
+@Composable
+internal fun errorText(error: RecipeError?): String? = error?.let {
     stringResource(
         when (it) {
             RecipeError.SAVE -> R.string.recipe_save_failed
@@ -100,13 +124,16 @@ internal fun NavGraphBuilder.recipeDestinations(
     navController: NavController,
     recipes: RecipeStore,
     catalog: CatalogStore,
+    brewing: BrewingStore,
     formatter: () -> QuantityFormatter,
 ) {
     composable(Routes.RECIPES) {
         RecipesGate(recipes, onBack = null) { state ->
+            val units = formatter()
             RecipeListScreen(
                 recipes = state.recipes,
-                formatter = formatter(),
+                vitals = rememberVitals(state.recipes, catalog.availableCatalog(), brewing.availableData(), units),
+                formatter = units,
                 errorMessage = errorText(state.error),
                 onDismissError = recipes::dismissError,
                 actions = RecipeListActions(
@@ -115,6 +142,7 @@ internal fun NavGraphBuilder.recipeDestinations(
                     toggleFavorite = { recipes.toggleFavorite(it) },
                     duplicate = { recipes.duplicate(it) },
                     delete = { recipes.delete(it) },
+                    openCatalog = dropUnlessResumed { navController.open(Routes.CATALOG) },
                 ),
             )
         }
@@ -130,9 +158,14 @@ internal fun NavGraphBuilder.recipeDestinations(
             val analysis = remember(recipe, available, units.preferences) {
                 available?.let { recipeAnalysis(recipe, it, units) }
             }
+            val data = brewing.availableData()
+            val vitals = remember(recipe, available, data, units.preferences) {
+                recipeVitals(recipe, available, data, units)
+            }
             RecipeDetailScreen(
                 recipe = recipe,
                 detail = detail,
+                vitals = vitals,
                 analysis = analysis,
                 errorMessage = errorText(state.error),
                 onDismissError = recipes::dismissError,

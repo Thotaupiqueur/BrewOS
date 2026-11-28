@@ -69,6 +69,9 @@ fun levelTitle(level: Int): Int = when {
     else -> R.string.level_master
 }
 
+@StringRes
+fun badgeTitle(badge: Badge): Int = badge.titleRes
+
 private val Badge.titleRes: Int
     get() = when (this) {
         Badge.FIRST_RECIPE -> R.string.badge_first_recipe
@@ -152,7 +155,7 @@ fun ProgressScreen(
 
 /** The rank medal with the level, and a bar that is exactly the share of badges held. */
 @Composable
-private fun RankCard(report: ProgressReport) {
+internal fun RankCard(report: ProgressReport) {
     val held = report.statuses.count { it.earned }
     val total = report.statuses.size
     SectionCard {

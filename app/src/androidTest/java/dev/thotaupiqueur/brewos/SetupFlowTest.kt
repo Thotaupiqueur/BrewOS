@@ -116,13 +116,15 @@ class SetupFlowTest {
         assertEquals(listOf("<5"), stored.importRecord?.observations?.map { it.publishedText })
         assertEquals(listOf("Ma cuve"), app.storedBrewing().equipment.map { it.name })
 
-        click("Réglages")
-        app.waitForText("Profil et réglages")
+        // The home screen greets the brewer by name, and the profile shows their brewery.
+        composeRule.onNodeWithText("Bonjour, Camille").assertIsDisplayed()
+        app.openTab("Profil")
+        app.waitForText("Ma brasserie")
         composeRule.onNodeWithText("Brasserie du Port").assertIsDisplayed()
         scrollAndClick("Matériel")
         app.waitForText("Ma cuve")
         composeRule.onNodeWithContentDescription("Retour").performClick()
-        app.waitForText("Profil et réglages")
+        app.waitForText("Ma brasserie")
         scrollAndClick("Eaux")
         app.waitForText("Eau d'essai")
     }

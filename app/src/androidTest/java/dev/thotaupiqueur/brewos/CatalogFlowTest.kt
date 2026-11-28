@@ -27,7 +27,8 @@ class CatalogFlowTest {
 
     @Before
     fun start() {
-        app.start()
+        // The catalogue is no longer a tab: it opens from the home screen (and from the recipes).
+        app.start(onRecipes = false)
         composeRule.onNodeWithText("Catalogue").performClick()
         app.waitForText("Catégories")
     }

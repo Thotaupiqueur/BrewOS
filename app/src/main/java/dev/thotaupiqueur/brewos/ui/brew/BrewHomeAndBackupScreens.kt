@@ -4,25 +4,44 @@ import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import dev.thotaupiqueur.brewos.ui.art.BrewScene
 import androidx.compose.ui.unit.dp
 import dev.thotaupiqueur.brewos.ui.components.BeerFillIndicator
 import dev.thotaupiqueur.brewos.ui.theme.Spacing
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.thotaupiqueur.brewos.R
 import dev.thotaupiqueur.brewos.brew.BackupViewModel
 import dev.thotaupiqueur.brewos.domain.brew.BrewSession
+import dev.thotaupiqueur.brewos.domain.brew.BrewStatus
+import dev.thotaupiqueur.brewos.ui.beer.BeerGlass
 import dev.thotaupiqueur.brewos.ui.components.ConfirmDialog
 import dev.thotaupiqueur.brewos.ui.components.LinkRow
 import dev.thotaupiqueur.brewos.ui.components.ScreenScaffold
 import dev.thotaupiqueur.brewos.ui.components.SectionHeader
 import dev.thotaupiqueur.brewos.ui.components.SupportingText
+import dev.thotaupiqueur.brewos.ui.home.activeSessions
+import dev.thotaupiqueur.brewos.ui.home.nextAction
+import dev.thotaupiqueur.brewos.ui.home.nextActionText
+import dev.thotaupiqueur.brewos.ui.home.sessionFill
+import dev.thotaupiqueur.brewos.ui.recipes.RecipeVitals
+import dev.thotaupiqueur.brewos.ui.recipes.glassDescription
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.time.LocalDate
@@ -30,27 +49,75 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/**
+ * Brews in progress first, as glasses that fill stage after stage, then finished ones; the
+ * brewery set-up (equipment, waters) below.
+ */
 @Composable
 fun BrewHomeScreen(
     sessions: List<BrewSession>,
+    /** Key values of each brew's recipe copy, by brew identifier: only the colour is drawn. */
+    vitals: Map<String, RecipeVitals>,
     onOpenSession: (String) -> Unit,
     onOpenEquipment: () -> Unit,
     onOpenWater: () -> Unit,
 ) {
-    ScreenScaffold("Brassage") {
+    ScreenScaffold(stringResource(R.string.tab_brew)) {
         ScrollingColumn {
-            LinkRow("Matériel", "Profils, volumes, pertes et rendement", onOpenEquipment)
-            LinkRow("Eaux", "Analyses par commune ou saisies", onOpenWater)
-            SectionHeader("Brassins")
             if (sessions.isEmpty()) {
                 BrewScene(Modifier.align(Alignment.CenterHorizontally).padding(top = Spacing.l))
-                SupportingText(
-                    "Aucun brassin. Ouvrez une recette, puis « Calculs et brassage » pour en démarrer un.",
-                )
+                SupportingText(stringResource(R.string.brew_empty))
             }
-            sessions.forEach { session ->
-                LinkRow(session.recipe.name, "${session.status.label} · ${session.startedAt.display()}") {
-                    onOpenSession(session.id)
+            val active = activeSessions(sessions)
+            if (active.isNotEmpty()) SectionHeader(stringResource(R.string.brew_active))
+            active.forEach { SessionCard(it, vitals[it.id] ?: RecipeVitals.NONE) { onOpenSession(it.id) } }
+            val finished = sessions.filter { it.status == BrewStatus.DONE }.sortedByDescending { it.updatedAt }
+            if (finished.isNotEmpty()) SectionHeader(stringResource(R.string.brew_finished))
+            finished.forEach { SessionCard(it, vitals[it.id] ?: RecipeVitals.NONE) { onOpenSession(it.id) } }
+
+            SectionHeader(stringResource(R.string.brew_setup))
+            LinkRow("Matériel", "Profils, volumes, pertes et rendement", onOpenEquipment)
+            LinkRow("Eaux", "Analyses par commune ou saisies", onOpenWater)
+        }
+    }
+}
+
+@Composable
+private fun SessionCard(session: BrewSession, vitals: RecipeVitals, onOpen: () -> Unit) {
+    val stage = stringResource(R.string.home_stage_fill, session.status.ordinal + 1, session.status.label)
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = MaterialTheme.shapes.large,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Spacing.l, vertical = Spacing.s),
+    ) {
+        Row(
+            Modifier
+                .clickable(role = Role.Button, onClick = onOpen)
+                .padding(Spacing.m),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            BeerGlass(
+                vitals.color,
+                fill = sessionFill(session),
+                height = 72.dp,
+                description = "${glassDescription(vitals)}. $stage",
+            )
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(session.recipe.name, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "${session.status.label} · ${session.startedAt.display()}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (session.status != BrewStatus.DONE) {
+                    Text(
+                        nextActionText(nextAction(session)),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
                 }
             }
         }

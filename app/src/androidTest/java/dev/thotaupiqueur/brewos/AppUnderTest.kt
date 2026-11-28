@@ -1,6 +1,8 @@
 package dev.thotaupiqueur.brewos
 
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.thotaupiqueur.brewos.brew.BrewingServices
@@ -46,7 +48,11 @@ class AppUnderTest(
 
     val requests = mutableListOf<URI>()
 
-    fun start() {
+    /**
+     * Starts on the home screen; with [onRecipes], goes on to the recipe list, where most flows
+     * begin.
+     */
+    fun start(onRecipes: Boolean = true) {
         context.deleteDatabase(database)
         catalogDirectory.deleteRecursively()
         storage = BrewOsStorage(context, database)
@@ -79,6 +85,13 @@ class AppUnderTest(
         }
         composeRule.setContent { BrewOsApp(profileStore, recipeStore, catalogStore, brewing) }
         waitForText(if (firstLaunch) "Préparez votre profil de brassage" else "Yuzu Haze")
+        if (!firstLaunch && onRecipes) openTab("Recettes")
+    }
+
+    /** Taps a tab of the bottom bar. */
+    fun openTab(label: String) {
+        composeRule.onNode(hasText(label) and isSelectable()).performClick()
+        composeRule.waitForIdle()
     }
 
     fun stop() {
