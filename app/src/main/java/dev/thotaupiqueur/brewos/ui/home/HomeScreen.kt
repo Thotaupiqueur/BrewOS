@@ -1,34 +1,40 @@
 package dev.thotaupiqueur.brewos.ui.home
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -41,11 +47,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.thotaupiqueur.brewos.R
 import dev.thotaupiqueur.brewos.domain.brew.BrewSession
-import dev.thotaupiqueur.brewos.domain.brew.BrewStatus
 import dev.thotaupiqueur.brewos.domain.profile.UserProfile
 import dev.thotaupiqueur.brewos.domain.recipe.Recipe
 import dev.thotaupiqueur.brewos.ui.beer.BeerGlassOnDark
+import dev.thotaupiqueur.brewos.ui.brew.BrewStageRail
+import dev.thotaupiqueur.brewos.ui.brew.STAGE_MARKS
 import dev.thotaupiqueur.brewos.ui.components.AvatarView
+import dev.thotaupiqueur.brewos.ui.components.EditorialHeader
+import dev.thotaupiqueur.brewos.ui.components.FeatureSurface
+import dev.thotaupiqueur.brewos.ui.components.Hairline
+import dev.thotaupiqueur.brewos.ui.components.Overline
 import dev.thotaupiqueur.brewos.ui.components.ErrorBanner
 import dev.thotaupiqueur.brewos.ui.longDate
 import dev.thotaupiqueur.brewos.ui.recipes.RecipeCard
@@ -58,6 +69,7 @@ import dev.thotaupiqueur.brewos.ui.recipes.vitalCells
 import dev.thotaupiqueur.brewos.ui.settings.badgeTitle
 import dev.thotaupiqueur.brewos.ui.theme.BrewPalette
 import dev.thotaupiqueur.brewos.ui.theme.Spacing
+import dev.thotaupiqueur.brewos.ui.theme.TABULAR_NUMBERS
 import java.time.Instant
 import java.time.ZoneId
 
@@ -140,24 +152,18 @@ private fun Header(profile: UserProfile, onOpenProfile: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(start = Spacing.l, end = Spacing.s, top = Spacing.m, bottom = Spacing.s),
+            .padding(start = Spacing.l, end = Spacing.s, top = Spacing.l, bottom = Spacing.s),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            if (profile.breweryName.isNotEmpty()) Overline(profile.breweryName, caps = false)
             Text(
                 stringResource(R.string.home_greeting, profile.displayName),
-                style = MaterialTheme.typography.headlineSmall,
+                style = MaterialTheme.typography.headlineMedium,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.semantics { heading() },
             )
-            if (profile.breweryName.isNotEmpty()) {
-                Text(
-                    profile.breweryName,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
         }
         // The profile is one tap away from the home screen, at the place the thumb expects it.
         val label = stringResource(R.string.home_open_profile)
@@ -175,38 +181,23 @@ private fun Header(profile: UserProfile, onOpenProfile: () -> Unit) {
 
 @Composable
 private fun Hero(content: HomeContent, actions: HomeActions) {
-    Surface(
-        shape = MaterialTheme.shapes.extraLarge,
-        color = BrewPalette.MaltDeep,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Spacing.l, vertical = Spacing.s),
-    ) {
-        Column(
-            Modifier
-                .background(BrewPalette.maltGradient)
-                .padding(Spacing.l),
-            verticalArrangement = Arrangement.spacedBy(Spacing.m),
-        ) {
-            val brew = content.brew
-            val bench = content.bench
-            when {
-                brew != null -> BrewHero(brew, content.otherActiveBrews) { actions.openSession(brew.session.id) }
-                bench != null -> BenchHero(bench, actions)
-                else -> {
-                    Overline(stringResource(R.string.home_no_brew))
-                    Text(stringResource(R.string.home_no_recipe), style = MaterialTheme.typography.titleMedium, color = BrewPalette.Foam)
-                    HeroButton(stringResource(R.string.home_create_first), actions.createRecipe)
-                }
+    FeatureSurface {
+        val brew = content.brew
+        val bench = content.bench
+        when {
+            brew != null -> BrewHero(brew, content.otherActiveBrews) { actions.openSession(brew.session.id) }
+            bench != null -> BenchHero(bench, actions)
+            else -> {
+                HeroOverline(stringResource(R.string.home_no_brew))
+                Text(stringResource(R.string.home_no_recipe), style = MaterialTheme.typography.titleLarge, color = BrewPalette.Foam)
+                HeroButton(stringResource(R.string.home_create_first), actions.createRecipe)
             }
         }
     }
 }
 
 @Composable
-private fun Overline(text: String) {
-    Text(text.uppercase(), style = MaterialTheme.typography.labelMedium, color = BrewPalette.CopperLight)
-}
+private fun HeroOverline(text: String) = Overline(text, color = BrewPalette.CopperLight)
 
 @Composable
 private fun HeroButton(label: String, onClick: () -> Unit) {
@@ -223,7 +214,7 @@ private fun HeroButton(label: String, onClick: () -> Unit) {
 @Composable
 private fun BrewHero(brew: HomeBrew, others: Int, onResume: () -> Unit) {
     val session = brew.session
-    Overline(stringResource(R.string.home_in_progress))
+    HeroOverline(stringResource(R.string.home_in_progress))
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.l), verticalAlignment = Alignment.CenterVertically) {
         val stage = stringResource(R.string.home_stage_fill, session.status.ordinal + 1, session.status.label)
         BeerGlassOnDark(
@@ -231,13 +222,14 @@ private fun BrewHero(brew: HomeBrew, others: Int, onResume: () -> Unit) {
             fill = brew.fill,
             height = 140.dp,
             description = "${glassDescription(brew.vitals)}. $stage",
+            marks = STAGE_MARKS,
         )
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             Text(
                 session.recipe.name,
                 style = MaterialTheme.typography.headlineSmall,
                 color = BrewPalette.Foam,
-                maxLines = 2,
+                maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
@@ -245,9 +237,9 @@ private fun BrewHero(brew: HomeBrew, others: Int, onResume: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall,
                 color = BrewPalette.FoamMuted,
             )
-            StageTrack(session.status)
         }
     }
+    BrewStageRail(session, onDark = true)
     Text(nextActionText(brew.next), style = MaterialTheme.typography.bodyLarge, color = BrewPalette.Foam)
     HeroButton(stringResource(R.string.home_resume), onResume)
     if (others > 0) {
@@ -255,42 +247,9 @@ private fun BrewHero(brew: HomeBrew, others: Int, onResume: () -> Unit) {
     }
 }
 
-/** The four stages of a brew, the current one marked; its name is also written, not only coloured. */
-@Composable
-private fun StageTrack(current: BrewStatus) {
-    Column(
-        Modifier.clearAndSetSemantics {},
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        BrewStatus.entries.forEach { status ->
-            val passed = status.ordinal < current.ordinal
-            val now = status == current
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                Box(
-                    Modifier
-                        .size(if (now) 10.dp else 8.dp)
-                        .background(
-                            when {
-                                now -> BrewPalette.CopperLight
-                                passed -> BrewPalette.Hop
-                                else -> BrewPalette.FoamMuted.copy(alpha = 0.3f)
-                            },
-                            CircleShape,
-                        ),
-                )
-                Text(
-                    status.label,
-                    style = if (now) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelMedium,
-                    color = if (now) BrewPalette.Foam else BrewPalette.FoamMuted.copy(alpha = if (passed) 0.9f else 0.6f),
-                )
-            }
-        }
-    }
-}
-
 @Composable
 private fun BenchHero(bench: RecipeWithVitals, actions: HomeActions) {
-    Overline(stringResource(R.string.home_no_brew))
+    HeroOverline(stringResource(R.string.home_no_brew))
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.l), verticalAlignment = Alignment.CenterVertically) {
         BeerGlassOnDark(bench.vitals.color, height = 124.dp, description = glassDescription(bench.vitals))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
@@ -335,62 +294,47 @@ private fun day(at: Instant): String = longDate(at.atZone(ZoneId.systemDefault()
 
 @Composable
 private fun QuickActions(actions: HomeActions) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Spacing.l, vertical = Spacing.s),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.s),
-    ) {
-        QuickTile(R.drawable.ic_add, stringResource(R.string.home_quick_new), actions.createRecipe, Modifier.weight(1f))
-        QuickTile(R.drawable.ic_brew, stringResource(R.string.home_quick_brews), actions.openBrewing, Modifier.weight(1f))
-        QuickTile(R.drawable.ic_catalog, stringResource(R.string.home_quick_catalog), actions.openCatalog, Modifier.weight(1f))
+    Column(Modifier.padding(top = Spacing.s)) {
+        Hairline()
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min)
+                .padding(horizontal = Spacing.l),
+        ) {
+            QuickTile(R.drawable.ic_add, stringResource(R.string.home_quick_new), actions.createRecipe, Modifier.weight(1f))
+            VerticalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(vertical = Spacing.m))
+            QuickTile(R.drawable.ic_brew, stringResource(R.string.home_quick_brews), actions.openBrewing, Modifier.weight(1f))
+            VerticalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(vertical = Spacing.m))
+            QuickTile(R.drawable.ic_catalog, stringResource(R.string.home_quick_catalog), actions.openCatalog, Modifier.weight(1f))
+        }
+        Hairline()
     }
 }
 
 @Composable
 private fun QuickTile(@DrawableRes icon: Int, label: String, onClick: () -> Unit, modifier: Modifier) {
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = MaterialTheme.shapes.large,
-        modifier = modifier,
+    Column(
+        modifier
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 76.dp)
+            .padding(vertical = Spacing.m, horizontal = Spacing.xs),
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Column(
-            Modifier
-                .clickable(role = Role.Button, onClick = onClick)
-                .heightIn(min = 88.dp)
-                .padding(Spacing.m),
-            verticalArrangement = Arrangement.spacedBy(Spacing.s, Alignment.CenterVertically),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Box(
-                Modifier
-                    .size(36.dp)
-                    .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            }
-            Text(
-                label,
-                style = MaterialTheme.typography.labelLarge,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+        Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Text(
+            label,
+            style = MaterialTheme.typography.labelLarge,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
 @Composable
-private fun HomeSection(title: String) {
-    Text(
-        title,
-        style = MaterialTheme.typography.titleLarge,
-        modifier = Modifier
-            .padding(start = Spacing.l, end = Spacing.l, top = Spacing.l, bottom = Spacing.xs)
-            .semantics { heading() },
-    )
-}
+private fun HomeSection(title: String) = EditorialHeader(title)
 
 @Composable
 private fun Shelf(title: String, recipes: List<RecipeWithVitals>, onOpen: (String) -> Unit) {
@@ -417,21 +361,13 @@ private fun ActivityList(items: List<ActivityItem>) {
         )
         return
     }
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = MaterialTheme.shapes.large,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Spacing.l, vertical = Spacing.s),
-    ) {
-        Column(Modifier.padding(vertical = Spacing.s)) {
-            items.forEach { ActivityRow(it) }
-        }
+    Column(Modifier.padding(vertical = Spacing.xs)) {
+        items.forEachIndexed { index, item -> ActivityRow(item, first = index == 0, last = index == items.lastIndex) }
     }
 }
 
 @Composable
-private fun ActivityRow(item: ActivityItem) {
+private fun ActivityRow(item: ActivityItem, first: Boolean, last: Boolean) {
     val text = when (item.kind) {
         ActivityKind.BREW_STARTED -> stringResource(R.string.activity_brew_started, item.subject)
         ActivityKind.FERMENTATION_READING -> stringResource(R.string.activity_reading, item.subject)
@@ -445,22 +381,42 @@ private fun ActivityRow(item: ActivityItem) {
         ActivityKind.RECIPE_CREATED, ActivityKind.RECIPE_UPDATED -> MaterialTheme.colorScheme.primary
         else -> BrewPalette.Hop
     }
+    val rule = MaterialTheme.colorScheme.outlineVariant
+    val hole = MaterialTheme.colorScheme.background
     Row(
         Modifier
             .fillMaxWidth()
+            .height(IntrinsicSize.Min)
             .semantics(mergeDescendants = true) {}
-            .padding(horizontal = Spacing.l, vertical = Spacing.s),
+            .padding(horizontal = Spacing.l),
         horizontalArrangement = Arrangement.spacedBy(Spacing.m),
-        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
+        // The timeline: a fine rule through every event, a ringed node for each.
+        Canvas(
             Modifier
-                .size(10.dp)
-                .background(accent, CircleShape),
-        )
-        Column(Modifier.weight(1f)) {
+                .width(14.dp)
+                .fillMaxHeight()
+                .clearAndSetSemantics {},
+        ) {
+            val x = size.width / 2
+            val y = 22.dp.toPx()
+            val stroke = 1.dp.toPx()
+            drawLine(rule, Offset(x, if (first) y else 0f), Offset(x, if (last) y else size.height), stroke)
+            drawCircle(hole, 6.dp.toPx(), Offset(x, y))
+            drawCircle(accent, 6.dp.toPx(), Offset(x, y), style = Stroke(stroke * 2))
+            drawCircle(accent, 2.5.dp.toPx(), Offset(x, y))
+        }
+        Column(
+            Modifier
+                .weight(1f)
+                .padding(vertical = Spacing.s),
+        ) {
             Text(text, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(day(item.at), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                day(item.at),
+                style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = TABULAR_NUMBERS),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

@@ -1,9 +1,18 @@
 package dev.thotaupiqueur.brewos.ui.beer
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -22,6 +31,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.thotaupiqueur.brewos.core.units.BeerColor
+import dev.thotaupiqueur.brewos.ui.components.rememberAnimationsEnabled
 import dev.thotaupiqueur.brewos.ui.theme.BeerColorRenderer
 
 /** Heights in fractions of the glass box, measured from its top: 0 is the rim line, 1 the bottom. */
@@ -54,6 +64,12 @@ object GlassGeometry {
         return GlassLevels(liquidTop, liquidTop - headHeight)
     }
 
+    /** Height of the graduation drawn for a stage boundary at [fill], same scale as [levels]. */
+    fun markLevel(fill: Float, head: Boolean): Float = levels(fill.coerceIn(0f, 1f), head).liquidTop
+
+    /** Duration of the fill animation, when the system allows animations. */
+    const val FILL_MILLIS = 900
+
     /** Lighter near the surface, deeper at the bottom, as light passes through less beer. */
     fun liquidShades(base: Color): Pair<Color, Color> = lerp(base, Color.White, 0.18f) to lerp(base, Color.Black, 0.28f)
 }
@@ -77,18 +93,12 @@ fun BeerGlass(
     fill: Float = if (color == null) 0f else 1f,
     height: Dp = 64.dp,
     description: String? = null,
+    /** Fill levels where a fine graduation is engraved, such as the boundaries of brew stages. */
+    marks: List<Float> = emptyList(),
 ) {
     val outline = MaterialTheme.colorScheme.onSurfaceVariant
     val glassTint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f)
-    val liquid = color?.let(BeerColorRenderer::color)
-    val semantics = if (description == null) {
-        Modifier.clearAndSetSemantics {}
-    } else {
-        Modifier.semantics { contentDescription = description }
-    }
-    Canvas(modifier.size(height * 0.72f, height).then(semantics)) {
-        drawGlass(liquid, fill, outline, glassTint)
-    }
+    GlassCanvas(color, modifier, fill, height, description, marks, outline, glassTint)
 }
 
 /** Same drawing on a dark feature surface, where the outline must stay light. */
@@ -99,6 +109,21 @@ fun BeerGlassOnDark(
     fill: Float = if (color == null) 0f else 1f,
     height: Dp = 120.dp,
     description: String? = null,
+    marks: List<Float> = emptyList(),
+) {
+    GlassCanvas(color, modifier, fill, height, description, marks, Color(0xCCFFF4E2), Color(0x14FFFFFF))
+}
+
+@Composable
+private fun GlassCanvas(
+    color: BeerColor?,
+    modifier: Modifier,
+    fill: Float,
+    height: Dp,
+    description: String?,
+    marks: List<Float>,
+    outline: Color,
+    glassTint: Color,
 ) {
     val liquid = color?.let(BeerColorRenderer::color)
     val semantics = if (description == null) {
@@ -106,9 +131,27 @@ fun BeerGlassOnDark(
     } else {
         Modifier.semantics { contentDescription = description }
     }
+    val shown = animatedFill(fill)
     Canvas(modifier.size(height * 0.72f, height).then(semantics)) {
-        drawGlass(liquid, fill, Color(0xCCFFF4E2), Color(0x14FFFFFF))
+        drawGlass(liquid, shown, outline, glassTint, marks)
     }
+}
+
+/**
+ * The glass pours up to [target] when it first appears and follows its changes; with animations
+ * removed in the system settings, it shows [target] at once.
+ */
+@Composable
+private fun animatedFill(target: Float): Float {
+    val motion = rememberAnimationsEnabled()
+    var appeared by remember { mutableStateOf(!motion) }
+    LaunchedEffect(Unit) { appeared = true }
+    val value by animateFloatAsState(
+        targetValue = if (appeared) target else 0f,
+        animationSpec = if (motion) tween(GlassGeometry.FILL_MILLIS, easing = FastOutSlowInEasing) else snap(),
+        label = "glassFill",
+    )
+    return value
 }
 
 private fun glassPath(w: Float, h: Float): Path {
@@ -132,7 +175,7 @@ private fun glassPath(w: Float, h: Float): Path {
     }
 }
 
-private fun DrawScope.drawGlass(liquid: Color?, fill: Float, outline: Color, glassTint: Color) {
+private fun DrawScope.drawGlass(liquid: Color?, fill: Float, outline: Color, glassTint: Color, marks: List<Float>) {
     val w = size.width
     val h = size.height
     val stroke = (w * 0.045f).coerceAtLeast(1.5f)
@@ -178,6 +221,11 @@ private fun DrawScope.drawGlass(liquid: Color?, fill: Float, outline: Color, gla
                     drawCircle(Foam, radius = w / bumps * 0.62f, center = Offset(w * i / bumps, foamTop))
                 }
             }
+        }
+        // Engraved graduations on the right wall, clipped by the glass.
+        marks.forEach { mark ->
+            val y = h * GlassGeometry.markLevel(mark, head = known)
+            drawLine(outline.copy(alpha = 0.7f), Offset(w * 0.66f, y), Offset(w, y), strokeWidth = stroke * 0.5f)
         }
         // Reflection on the left wall.
         drawLine(

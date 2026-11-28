@@ -19,13 +19,18 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.unit.dp
 import dev.thotaupiqueur.brewos.ui.beer.BeerGlassOnDark
 import dev.thotaupiqueur.brewos.ui.components.Disclosure
+import dev.thotaupiqueur.brewos.ui.components.EditorialHeader
+import dev.thotaupiqueur.brewos.ui.components.FeatureSurface
+import dev.thotaupiqueur.brewos.ui.components.Hairline
+import dev.thotaupiqueur.brewos.ui.components.Overline
+import androidx.compose.ui.text.style.TextOverflow
+import dev.thotaupiqueur.brewos.ui.theme.TABULAR_NUMBERS
 import dev.thotaupiqueur.brewos.ui.theme.BadgeTone
 import dev.thotaupiqueur.brewos.ui.theme.BrewPalette
 import dev.thotaupiqueur.brewos.ui.theme.LocalDarkTheme
@@ -130,14 +135,12 @@ fun RecipeDetailScreen(
                 SupportingText(stringResource(R.string.analysis_no_catalog))
             }
 
-            if (detail.groups.isNotEmpty()) SectionHeader(stringResource(R.string.recipe_ingredients_title))
+            if (detail.groups.isNotEmpty()) EditorialHeader(stringResource(R.string.recipe_ingredients_title))
             detail.groups.forEach { group ->
-                Text(
+                Overline(
                     group.kind.pluralLabel,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
-                        .padding(start = Spacing.xl, top = Spacing.s)
+                        .padding(start = Spacing.l, top = Spacing.s)
                         .semantics { heading() },
                 )
                 SectionCard {
@@ -187,46 +190,35 @@ fun RecipeDetailScreen(
  */
 @Composable
 private fun RecipeHero(recipe: Recipe, vitals: RecipeVitals) {
-    Surface(
-        shape = MaterialTheme.shapes.large,
-        color = BrewPalette.MaltDeep,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Spacing.l, vertical = Spacing.s),
-    ) {
-        Column(
-            Modifier
-                .background(BrewPalette.maltGradient)
-                .padding(Spacing.l),
-            verticalArrangement = Arrangement.spacedBy(Spacing.m),
-        ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.l), verticalAlignment = Alignment.CenterVertically) {
-                BeerGlassOnDark(vitals.color, height = 132.dp, description = glassDescription(vitals))
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+    FeatureSurface {
+        val tags = listOfNotNull(
+            recipe.styleLabel.ifBlank { null },
+            if (recipe.isBuiltIn) stringResource(R.string.recipe_built_in) else null,
+            if (recipe.isFavorite) stringResource(R.string.favorite) else null,
+        )
+        if (tags.isNotEmpty()) Overline(tags.joinToString(" · "), color = BrewPalette.CopperLight, caps = false)
+        // The glass on the left: the engraved hop of the backdrop hangs on the right.
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.l), verticalAlignment = Alignment.CenterVertically) {
+            BeerGlassOnDark(vitals.color, height = 132.dp, description = glassDescription(vitals))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                Text(
+                    recipe.name,
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = BrewPalette.Foam,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                vitals.volume?.let {
                     Text(
-                        recipe.styleLabel.ifBlank { recipe.name },
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = BrewPalette.Foam,
+                        "${stringResource(R.string.vital_volume)} : $it",
+                        style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = TABULAR_NUMBERS),
+                        color = BrewPalette.FoamMuted,
                     )
-                    val tags = listOfNotNull(
-                        if (recipe.isBuiltIn) stringResource(R.string.recipe_built_in) else null,
-                        if (recipe.isFavorite) stringResource(R.string.favorite) else null,
-                    )
-                    if (tags.isNotEmpty()) {
-                        Text(tags.joinToString(" · "), style = MaterialTheme.typography.labelLarge, color = BrewPalette.CopperLight)
-                    }
-                    vitals.volume?.let {
-                        Text(
-                            "${stringResource(R.string.vital_volume)} : $it",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = BrewPalette.FoamMuted,
-                        )
-                    }
                 }
             }
-            VitalsRow(vitalCells(vitals, withVolume = false), onDark = true)
-            Text(stringResource(R.string.vitals_footnote), style = MaterialTheme.typography.bodySmall, color = BrewPalette.FoamMuted)
         }
+        VitalsRow(vitalCells(vitals, withVolume = false), onDark = true)
+        Text(stringResource(R.string.vitals_footnote), style = MaterialTheme.typography.bodySmall, color = BrewPalette.FoamMuted)
     }
 }
 
@@ -234,17 +226,13 @@ private fun RecipeHero(recipe: Recipe, vitals: RecipeVitals) {
 private fun AnalysisCard(analysis: RecipeAnalysis, onOpen: () -> Unit) {
     val errors = analysis.count(ValidationSeverity.ERROR)
     val warnings = analysis.count(ValidationSeverity.WARNING)
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = MaterialTheme.shapes.medium,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Spacing.l, vertical = Spacing.xs),
-    ) {
+    Column(Modifier.padding(vertical = Spacing.xs)) {
+        Hairline()
         Row(
             Modifier
+                .fillMaxWidth()
                 .clickable(role = Role.Button, onClick = onOpen)
-                .padding(Spacing.l),
+                .padding(horizontal = Spacing.l, vertical = Spacing.m),
             horizontalArrangement = Arrangement.spacedBy(Spacing.m),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -268,6 +256,7 @@ private fun AnalysisCard(analysis: RecipeAnalysis, onOpen: () -> Unit) {
                 )
             }
         }
+        Hairline()
     }
 }
 

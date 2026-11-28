@@ -6,7 +6,11 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.unit.dp
+import dev.thotaupiqueur.brewos.ui.beer.BeerGlass
+import dev.thotaupiqueur.brewos.ui.home.sessionFill
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -108,6 +112,7 @@ fun SessionScreen(
     var confirmDeletion by rememberSaveable { mutableStateOf(false) }
     ScreenScaffold(session.recipe.name, actions.back, errorMessage = errorMessage, onDismissError = onDismissError) {
         ScrollingColumn {
+            SessionProgress(session)
             SupportingText(
                 "Brassin du ${session.startedAt.display()} · étape : ${session.status.label}" +
                     "\nMatériel : ${session.equipment?.name ?: "non précisé"}",
@@ -165,6 +170,25 @@ fun SessionScreen(
             },
             onDismiss = { confirmDeletion = false },
         )
+    }
+}
+
+/**
+ * Where the brew stands: an empty-coloured glass graduated at each stage boundary, poured to the
+ * share of stages passed, and the stage rail. The brew screen computes no colour, so none is drawn.
+ */
+@Composable
+private fun SessionProgress(session: BrewSession) {
+    val stage = "Étape ${session.status.ordinal + 1} sur 4 : ${session.status.label}"
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Spacing.l, vertical = Spacing.s),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.l),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BeerGlass(null, fill = sessionFill(session), height = 76.dp, description = stage, marks = STAGE_MARKS)
+        BrewStageRail(session, Modifier.weight(1f))
     }
 }
 
@@ -309,6 +333,7 @@ private fun Fermentation(session: BrewSession, formatter: QuantityFormatter, act
     fun readable(text: String) = text.isBlank() || NumberInput.parse(text) != null
 
     SectionHeader("Suivi de la fermentation")
+    FermentationChart(fermentationSeries(session), formatter)
     session.fermentation.forEach { entry ->
         SupportingText(
             listOfNotNull(

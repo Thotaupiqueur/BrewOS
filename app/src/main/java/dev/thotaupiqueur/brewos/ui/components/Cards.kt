@@ -33,16 +33,18 @@ import dev.thotaupiqueur.brewos.ui.theme.LocalDarkTheme
 import dev.thotaupiqueur.brewos.ui.theme.Spacing
 import dev.thotaupiqueur.brewos.ui.theme.badgeColors
 
-/** A rounded group of related content, set on a container slightly apart from the background. */
+/**
+ * A group of related content, opened by a hairline rule rather than boxed in a card: screens read
+ * as one sheet whose sections follow each other, like a printed spec sheet.
+ */
 @Composable
 fun SectionCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = MaterialTheme.shapes.medium,
-        modifier = modifier
+    Column(
+        modifier
             .fillMaxWidth()
-            .padding(horizontal = Spacing.l, vertical = Spacing.s),
+            .padding(vertical = Spacing.xs),
     ) {
+        Hairline()
         Column(Modifier.padding(vertical = Spacing.s), content = content)
     }
 }

@@ -457,30 +457,30 @@ Recherche menée le 2026-11-28 (deux recherches web approfondies, lecture du dé
 
 ## Refonte visuelle, Phase 1 : accueil, navigation, profil, cartes de recette
 
-Demande de l'utilisateur (`docs/prompt.md`, 2026-11-28) : interface moins textuelle et moins « réglages Android », accueil personnel, profil directement accessible, cartes et fiches de recette visuelles avec une représentation de la bière. Mise en œuvre **sans validation intermédiaire**, à la demande ; les entrées A-050 à A-053 sont **à valider**. Aucun changement de schéma Room, de format de sauvegarde ni de calcul.
+Demande de l'utilisateur (`docs/prompt.md`, 2026-11-28) : interface moins textuelle et moins « réglages Android », accueil personnel, profil directement accessible, cartes et fiches de recette visuelles avec une représentation de la bière. Mise en œuvre **sans validation intermédiaire**, à la demande ; les entrées A-050 à A-053 ont été **validées** le 2026-11-28. Aucun changement de schéma Room, de format de sauvegarde ni de calcul.
 
-### A-050 · Navigation en quatre onglets (2026-11-28) · à valider · révise A-026 et A-035
+### A-050 · Navigation en quatre onglets (2026-11-28) · validé · révise A-026 et A-035
 - **Onglets :** Accueil (départ), Recettes, Brassage, Profil. L'icône de profil de l'accueil ouvre aussi l'onglet Profil.
 - **Catalogue :** n'est plus un onglet. Il s'ouvre depuis la liste des recettes (icône de la barre du haut) et depuis un raccourci de l'accueil, avec un bouton retour. Raison : il sert surtout pendant la conception d'une recette.
 - **Réglages :** secondaires, derrière l'icône d'engrenage du Profil. Ils ne gardent qu'Affichage (unités, apparence, sons) et Données (échange, sauvegarde). Le profil, la progression, le matériel et les eaux sont sur l'écran Profil ; matériel et eaux restent aussi dans l'onglet Brassage. Titre « Réglages » (au lieu de « Profil et réglages »).
 - **Communauté :** pas d'onglet. Rien ne la justifie techniquement aujourd'hui (aucun compte, aucun serveur, A-017, A-022) ; c'est l'objet de la Phase 3, à étudier avant toute construction.
 - Chaînes `tab_catalog`, `tab_settings`, `brewing_setup_section` et `recipe_ingredient_count`, devenues inutiles, retirées de `strings.xml`.
 
-### A-051 · Valeurs clés d'une recette et origine affichée (2026-11-28) · à valider
+### A-051 · Valeurs clés d'une recette et origine affichée (2026-11-28) · validé
 - `recipeVitals` (`:app`, testé) donne alcool, amertume, couleur et volume conditionné à partir de **`RecipeEstimator`**, le même que « Calculs et brassage », avec les réglages de la recette ou les défauts d'A-046. Aucune formule nouvelle.
 - **Alcool :** l'estimation si elle est calculable ; sinon l'alcool **entre les densités visées** saisies (même formule × 131,25, A-029), marqué « visé ». Yuzu Haze affiche donc « 5,5 à 5,8 % · visé » (DI 1.055, DF 1.011 à 1.013).
 - **Amertume et couleur :** estimations seulement, la recette n'ayant pas de cible pour elles. Sinon « — » et « à compléter » ; TalkBack lit « non calculé ».
 - Chaque valeur porte son origine écrite (« estimé » ou « visé ») ; la carte rappelle qu'aucune n'est une mesure. Les valeurs sans source (A-028) ne sont pas utilisées : la couleur d'une recette sans valeurs de lot sourcées reste inconnue.
 - Les estimations de toutes les recettes sont recalculées à l'affichage de la liste et de l'accueil (calculs instantanés, non mesurés sur une longue liste).
 
-### A-052 · Le verre BrewOS (2026-11-28) · à valider · complète A-019 et A-042
+### A-052 · Le verre BrewOS (2026-11-28) · validé · complète A-019 et A-042
 - `BeerGlass` (Canvas) : verre « nonic », liquide dégradé, tête de mousse, reflet. **La couleur du liquide vient uniquement de la couleur estimée (EBC, Morey)** rendue par `BeerColorRenderer` (table sans source, A-019 : rendu indicatif).
 - **Sans couleur calculée :** verre vide à contour pointillé, jamais une couleur par défaut ni celle du style de référence (A-026). Un brassin en cours sans couleur montre un liquide gris hachuré, sans mousse.
 - **Niveau de remplissage :** plein pour une recette dont la couleur est connue ; pour un brassin, part des étapes franchies (jour de brassage = premier tiers réparti entre ses étapes, fermentation = 1/3, conditionnement = 2/3, terminé = plein). Il ne représente ni un volume, ni un temps restant. Testé (`GlassGeometryTest`, `HomePresentationTest`).
-- **Palette fixe** `BrewPalette` (malt torréfié, cuivre, mousse, houblon) pour les surfaces vedettes (en-tête d'accueil, de fiche, de profil), identique en clair et en sombre ; texte clair dessus. Ce n'est jamais une couleur de bière. L'accent du thème reste l'ambre (A-026).
-- Statique : aucune animation ajoutée (Phase 2).
+- **Palette fixe** `BrewPalette` (malt torréfié, cuivre, mousse, houblon) pour les surfaces vedettes (en-tête d'accueil, de fiche, de profil), identique en clair et en sombre ; texte clair dessus. Ce n'est jamais une couleur de bière. L'accent du thème reste l'ambre (A-026). *Surfaces vedettes passées à l'ardoise par A-054.*
+- Statique : aucune animation ajoutée (Phase 2). *Révisé par A-056 : remplissage animé et graduations d'étape.*
 
-### A-053 · Accueil et profil (2026-11-28) · à valider
+### A-053 · Accueil et profil (2026-11-28) · validé
 - **Accueil :** salutation avec le nom et la brasserie ; accès au profil par l'avatar ; carte vedette du brassin le plus récemment modifié et non terminé (étape, « prochaine action » lue dans les données : premier minuteur en cours, première étape non faite, dernier relevé, conditionnement), ou à défaut la recette en préparation (la dernière modifiée) avec « Préparer le brassin » ; raccourcis Nouvelle recette, Brassins, Catalogue ; étagères « Récemment modifiées » et « Vos favoris » ; activité récente.
 - **BrewOS ne décide pas à la place du brasseur :** « Étapes du jour terminées » invite à passer à la fermentation quand il le décide ; aucune fin de fermentation n'est déduite (A-031).
 - **Activité :** reconstruite à partir des dates enregistrées (création ou modification de recette, brassin démarré, relevé, conditionnement, badge détenu avec sa première date). Aucun journal n'est ajouté. Une recette préchargée jamais modifiée n'y figure pas. Tout enregistrement d'une recette compte comme une modification : `RecipeStore.save` le date toujours (comportement existant).
@@ -489,3 +489,23 @@ Demande de l'utilisateur (`docs/prompt.md`, 2026-11-28) : interface moins textue
 - **Liste des recettes :** cartes avec verre, nom, style, mentions, et quatre valeurs clés ; le nombre d'ingrédients n'est plus affiché.
 - **Brassage :** brassins en cours puis terminés, en cartes avec verre et prochaine action ; matériel et eaux en dessous.
 - Textes nouveaux dans `strings.xml` ; ceux des écrans de brassage repris restent en Kotlin (écart d'A-035).
+
+## Refonte visuelle, Phase 2 : direction éditoriale et gravure (2026-11-28)
+
+Demande de l'utilisateur (`docs/prompt.md`, références dans `docs/Img/`) : identité moins « modèle Material », inspirée d'une étiquette gravée (Hopfest) et d'interfaces éditoriales à fort contraste, sans copier leurs codes e-commerce. Mise en œuvre **sans validation intermédiaire**, à la demande ; A-054 à A-056 ont été **validées** le 2026-11-28. Uniquement dans `:app` : aucun changement de `:core`, `:domain`, `:data`, de schéma Room, de format de sauvegarde ni de calcul.
+
+### A-054 · Surfaces, typographie et motifs gravés (2026-11-28) · validé · révise A-052 (palette)
+- **Surfaces vedettes en ardoise** (`BrewPalette.Cellar`, `CellarRaised`) au lieu du malt torréfié, avec cuivre et mousse pour le texte (contraste ≥ 4,5:1 testé, `BrewPaletteTest`). Composant commun `FeatureSurface` (accueil, fiche de recette ; profil sur la même palette).
+- **Motifs au trait** (`ui/art/Engraving.kt`) : houblon, orge, filets doubles, rayons « soleil » en fond des surfaces vedettes, à faible contraste (< 3:1, testé). Décoratifs, ignorés par TalkBack ; ils ne représentent jamais une donnée.
+- **Typographie :** titres `ExtraBold` resserrés, surtitres en petites capitales espacées (`overline`), chiffres clés tabulaires (`specFigure`). Le texte saisi par le brasseur (style, nom de brasserie) garde sa casse.
+- **Moins de cartes :** `SectionCard` devient une section ouverte par un filet (effet sur tous les écrans qui l'utilisent) ; listes de recettes et de brassins séparées par des filets ; raccourcis de l'accueil et compteurs du profil en bandeau à filets ; activité en frise.
+- **Filtres en pilules** (`PillFilterRow`) : pilule sombre pour le choix courant, mots simples pour les autres, état « sélectionné » exposé à TalkBack.
+
+### A-055 · Plaque technique des valeurs clés (2026-11-28) · validé · complète A-051
+- `VitalsRow` prend la forme d'une plaque d'étiquette (ALCOOL, AMERTUME, COULEUR entre filets). **Mêmes données et même origine affichée** qu'A-051 (« estimé », « visé », « — à compléter ») ; descriptions TalkBack inchangées.
+
+### A-056 · Progression du brassin, animations et courbe de fermentation (2026-11-28) · validé · révise A-052 (« statique »)
+- **Verre animé :** il se remplit jusqu'à sa valeur à l'affichage et suit ses changements (900 ms). **Graduations** gravées aux limites d'étape (1/3, 2/3), alignées sur le niveau du liquide (`GlassGeometry.markLevel`, testé). Le sens du remplissage ne change pas (A-052).
+- **Rail d'étapes** (`BrewStageRail`) : quatre étapes nommées, progression = même part que le verre (`sessionFill`), jamais un temps restant ; accueil, liste des brassins, en-tête de l'écran de brassin. Le verre de l'écran de brassin n'a pas de couleur (cet écran n'en calcule pas) : liquide gris hachuré, comme prévu par A-052.
+- **Courbe de fermentation** (`FermentationChart`, modèle `FermentationSeries` testé) : uniquement les relevés saisis, triés par date, sans lissage, interpolation ni extrapolation ; aucune fin de fermentation déduite (A-031). La densité initiale **mesurée** ouvre la courbe (point creux) ; la DF **prévue** au démarrage est une bande nommée « estimation, pas une mesure ». Rien n'est tracé sous deux points. Température en bandeau séparé (min., max.). Échelle avec marge de 10 % et étendue minimale (0,004 SG, 2 °C) pour ne pas grossir de petites variations. TalkBack lit la courbe en une phrase.
+- **Mouvement réduit :** toutes les animations (verre, rail, courbe, pilules) sont immédiates quand l'échelle d'animation du système vaut 0 (`rememberAnimationsEnabled`, déjà utilisé par `BeerFillIndicator`). Aucun son ni vibration ajouté.

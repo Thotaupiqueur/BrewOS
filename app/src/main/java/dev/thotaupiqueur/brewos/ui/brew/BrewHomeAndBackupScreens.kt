@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,6 +31,8 @@ import dev.thotaupiqueur.brewos.domain.brew.BrewSession
 import dev.thotaupiqueur.brewos.domain.brew.BrewStatus
 import dev.thotaupiqueur.brewos.ui.beer.BeerGlass
 import dev.thotaupiqueur.brewos.ui.components.ConfirmDialog
+import dev.thotaupiqueur.brewos.ui.components.Hairline
+import dev.thotaupiqueur.brewos.ui.components.Overline
 import dev.thotaupiqueur.brewos.ui.components.LinkRow
 import dev.thotaupiqueur.brewos.ui.components.ScreenScaffold
 import dev.thotaupiqueur.brewos.ui.components.SectionHeader
@@ -70,10 +71,16 @@ fun BrewHomeScreen(
             }
             val active = activeSessions(sessions)
             if (active.isNotEmpty()) SectionHeader(stringResource(R.string.brew_active))
-            active.forEach { SessionCard(it, vitals[it.id] ?: RecipeVitals.NONE) { onOpenSession(it.id) } }
+            active.forEachIndexed { index, session ->
+                if (index > 0) Hairline()
+                SessionCard(session, vitals[session.id] ?: RecipeVitals.NONE) { onOpenSession(session.id) }
+            }
             val finished = sessions.filter { it.status == BrewStatus.DONE }.sortedByDescending { it.updatedAt }
             if (finished.isNotEmpty()) SectionHeader(stringResource(R.string.brew_finished))
-            finished.forEach { SessionCard(it, vitals[it.id] ?: RecipeVitals.NONE) { onOpenSession(it.id) } }
+            finished.forEachIndexed { index, session ->
+                if (index > 0) Hairline()
+                SessionCard(session, vitals[session.id] ?: RecipeVitals.NONE) { onOpenSession(session.id) }
+            }
 
             SectionHeader(stringResource(R.string.brew_setup))
             LinkRow("Matériel", "Profils, volumes, pertes et rendement", onOpenEquipment)
@@ -82,43 +89,41 @@ fun BrewHomeScreen(
     }
 }
 
+/** A brew in the list: its glass graduated by stage, its name, its rail and next action. No card. */
 @Composable
 private fun SessionCard(session: BrewSession, vitals: RecipeVitals, onOpen: () -> Unit) {
     val stage = stringResource(R.string.home_stage_fill, session.status.ordinal + 1, session.status.label)
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = MaterialTheme.shapes.large,
-        modifier = Modifier
+    Row(
+        Modifier
             .fillMaxWidth()
-            .padding(horizontal = Spacing.l, vertical = Spacing.s),
+            .clickable(role = Role.Button, onClick = onOpen)
+            .padding(horizontal = Spacing.l, vertical = Spacing.m),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            Modifier
-                .clickable(role = Role.Button, onClick = onOpen)
-                .padding(Spacing.m),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.m),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            BeerGlass(
-                vitals.color,
-                fill = sessionFill(session),
-                height = 72.dp,
-                description = "${glassDescription(vitals)}. $stage",
-            )
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(session.recipe.name, style = MaterialTheme.typography.titleMedium)
+        BeerGlass(
+            vitals.color,
+            fill = sessionFill(session),
+            height = 80.dp,
+            description = "${glassDescription(vitals)}. $stage",
+            marks = STAGE_MARKS,
+        )
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            Overline(session.startedAt.display())
+            Text(session.recipe.name, style = MaterialTheme.typography.titleLarge)
+            if (session.status != BrewStatus.DONE) {
+                BrewStageRail(session)
                 Text(
-                    "${session.status.label} · ${session.startedAt.display()}",
+                    nextActionText(nextAction(session)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            } else {
+                Text(
+                    session.status.label,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (session.status != BrewStatus.DONE) {
-                    Text(
-                        nextActionText(nextAction(session)),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
             }
         }
     }

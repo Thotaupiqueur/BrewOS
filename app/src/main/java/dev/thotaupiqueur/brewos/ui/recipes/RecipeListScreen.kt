@@ -1,18 +1,12 @@
 package dev.thotaupiqueur.brewos.ui.recipes
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -30,10 +24,11 @@ import dev.thotaupiqueur.brewos.R
 import dev.thotaupiqueur.brewos.core.formatting.QuantityFormatter
 import dev.thotaupiqueur.brewos.domain.recipe.Recipe
 import dev.thotaupiqueur.brewos.ui.components.ConfirmDialog
+import dev.thotaupiqueur.brewos.ui.components.Hairline
 import dev.thotaupiqueur.brewos.ui.components.IconAction
 import dev.thotaupiqueur.brewos.ui.components.MessageContent
+import dev.thotaupiqueur.brewos.ui.components.PillFilterRow
 import dev.thotaupiqueur.brewos.ui.components.ScreenScaffold
-import dev.thotaupiqueur.brewos.ui.theme.Spacing
 
 class RecipeListActions(
     val open: (String) -> Unit,
@@ -44,7 +39,6 @@ class RecipeListActions(
     val openCatalog: () -> Unit,
 )
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun RecipeListScreen(
     recipes: List<Recipe>,
@@ -80,16 +74,7 @@ fun RecipeListScreen(
             )
         },
     ) {
-        FlowRow(
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = Spacing.l),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.s),
-        ) {
-            RecipeFilter.entries.forEach {
-                FilterChip(selected = filter == it, onClick = { filter = it }, label = { Text(it.label) })
-            }
-        }
+        PillFilterRow(RecipeFilter.entries.map { it to it.label }, filter, onSelect = { filter = it })
         if (rows.isEmpty()) {
             MessageContent(
                 stringResource(
@@ -99,8 +84,9 @@ fun RecipeListScreen(
             )
         } else {
             // The bottom space keeps the last row reachable above the floating button.
-            LazyColumn(contentPadding = PaddingValues(top = Spacing.xs, bottom = 96.dp)) {
-                items(rows, key = { it.id }) { row ->
+            LazyColumn(contentPadding = PaddingValues(top = 4.dp, bottom = 96.dp)) {
+                itemsIndexed(rows, key = { _, row -> row.id }) { index, row ->
+                    if (index > 0) Hairline()
                     RecipeCard(
                         row = row,
                         vitals = vitals[row.id] ?: RecipeVitals.NONE,

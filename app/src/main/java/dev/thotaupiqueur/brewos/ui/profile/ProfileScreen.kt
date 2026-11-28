@@ -30,7 +30,13 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.VerticalDivider
+import dev.thotaupiqueur.brewos.ui.theme.overline
 import dev.thotaupiqueur.brewos.R
+import dev.thotaupiqueur.brewos.ui.art.engravedBackdrop
 import dev.thotaupiqueur.brewos.domain.progress.ProgressReport
 import dev.thotaupiqueur.brewos.domain.profile.UserProfile
 import dev.thotaupiqueur.brewos.ui.art.BadgeEmblem
@@ -163,14 +169,15 @@ fun ProfileScreen(
 private fun Identity(profile: UserProfile, onEdit: () -> Unit) {
     Surface(
         shape = MaterialTheme.shapes.extraLarge,
-        color = BrewPalette.MaltDeep,
+        color = BrewPalette.Cellar,
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = Spacing.l, vertical = Spacing.s),
     ) {
         Column(
             Modifier
-                .background(BrewPalette.maltGradient)
+                .background(BrewPalette.cellarGradient)
+                .engravedBackdrop(BrewPalette.CellarLine)
                 .padding(Spacing.xl),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Spacing.s),
@@ -195,40 +202,45 @@ private fun Identity(profile: UserProfile, onEdit: () -> Unit) {
     }
 }
 
+/** The brewer's counters, set in one ruled strip like the spec plate of a label. */
 @Composable
 private fun StatsRow(stats: ProfileStats) {
-    Row(
+    val rule = MaterialTheme.colorScheme.outlineVariant
+    Column(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = Spacing.l, vertical = Spacing.s),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.s),
     ) {
-        StatTile(stats.ownRecipes, stringResource(R.string.profile_stat_recipes), Modifier.weight(1f))
-        StatTile(stats.brews, stringResource(R.string.profile_stat_brews), Modifier.weight(1f))
-        StatTile(stats.readings, stringResource(R.string.profile_stat_readings), Modifier.weight(1f))
+        HorizontalDivider(thickness = 1.dp, color = rule)
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min),
+        ) {
+            StatTile(stats.ownRecipes, stringResource(R.string.profile_stat_recipes), Modifier.weight(1f))
+            VerticalDivider(thickness = 1.dp, color = rule, modifier = Modifier.padding(vertical = Spacing.m))
+            StatTile(stats.brews, stringResource(R.string.profile_stat_brews), Modifier.weight(1f))
+            VerticalDivider(thickness = 1.dp, color = rule, modifier = Modifier.padding(vertical = Spacing.m))
+            StatTile(stats.readings, stringResource(R.string.profile_stat_readings), Modifier.weight(1f))
+        }
+        // No closing rule: the rank section below opens with its own hairline.
     }
 }
 
 @Composable
 private fun StatTile(value: Int, label: String, modifier: Modifier) {
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = MaterialTheme.shapes.large,
-        modifier = modifier,
+    Column(
+        modifier
+            .semantics(mergeDescendants = true) {}
+            .padding(vertical = Spacing.m, horizontal = Spacing.s),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Column(
-            Modifier
-                .semantics(mergeDescendants = true) {}
-                .padding(vertical = Spacing.m, horizontal = Spacing.s),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                value.toString(),
-                style = MaterialTheme.typography.headlineMedium.copy(fontFeatureSettings = TABULAR_NUMBERS),
-                color = MaterialTheme.colorScheme.primary,
-            )
-            Text(label, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
-        }
+        Text(
+            value.toString(),
+            style = MaterialTheme.typography.headlineMedium.copy(fontFeatureSettings = TABULAR_NUMBERS),
+            color = MaterialTheme.colorScheme.primary,
+        )
+        Text(label.uppercase(), style = MaterialTheme.typography.overline, textAlign = TextAlign.Center)
     }
 }
 

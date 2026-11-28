@@ -319,3 +319,28 @@ Pour une seule classe : `-Pandroid.testInstrumentationRunnerArguments.class=dev.
 Pendant la suite complète, l'émulateur a redémarré une fois (après la fin des tests).
 
 **Non vérifié :** APK release (aucune dépendance ni réglage de build modifié) ; thème sombre ; brassin en cours à l'écran (verre partiellement rempli, prochaine action : couvert par les tests locaux) ; couleur estimée réelle d'un verre (aucune recette de l'émulateur n'a de valeurs de lot sourcées) ; TalkBack, grandes polices, paysage ; tests instrumentés de `:data` (non touché) ; téléphone physique.
+
+## Résultats de la refonte visuelle, Phase 2 (2026-11-28)
+
+| Vérification | Résultat |
+| --- | --- |
+| `assembleDebug assembleRelease assembleDebugAndroidTest :core:test :domain:test :data:testDebugUnitTest :app:testDebugUnitTest lintDebug :core:lint :domain:lint` | Réussi |
+| Tests `:core` / `:domain` / `:data` / `:app` locaux | 143 / 91 / 152 / 225 (nouveaux : `BrewProgressTest`, `FermentationSeriesTest`, `BrewPaletteTest`) |
+| Lint `:app` | 0 erreur ; 2 avertissements `ModifierParameter` introduits puis corrigés ; restent les 5 avertissements connus |
+| Tests instrumentés `:app`, suite complète, émulateur API 37 (`ANDROID_SERIAL=emulator-5554`) | 47 sur 48 ; échec dans le nouveau `EditorialComponentsTest` (légende du graphique masquée à TalkBack) corrigé, classe relancée : 4 sur 4 |
+| APK debug sur l'émulateur, thème clair, données neuves | Accueil, liste, fiche, profil vus. Corrigé après capture : verre de la fiche sous le houblon gravé, double filet sous les compteurs du profil |
+
+**Non vérifié :** la courbe de fermentation et le rail avec un vrai brassin à l'écran (aucun brassin sur l'émulateur ; couverts par les tests locaux et instrumentés de composants) ; thème sombre ; animation désactivée sur appareil ; TalkBack, grandes polices, paysage ; APK release lancé ; téléphone physique (non utilisé : `connectedDebugAndroidTest` désinstalle l'app). Après les deux dernières retouches (fiche, profil), seuls les tests locaux, le lint et `RecipeFlowTest`, `SettingsFlowTest`, `HomeFlowTest` ont été relancés (réussis), pas la suite instrumentée complète.
+
+### Vérification finale de la Phase 2, avant commit (2026-11-28)
+
+Après la validation d'A-050 à A-056 et le passage du chiffre clé sur une ligne (`VitalsRow` : taille automatique de 22 à 14 sp, « 5,5 à 5,8 % » tient sur une ligne dans l'en-tête de l'accueil et de la fiche, vu sur l'émulateur).
+
+| Vérification | Résultat |
+| --- | --- |
+| `clean assembleDebug assembleRelease assembleDebugAndroidTest :core:test :domain:test :data:testDebugUnitTest :app:testDebugUnitTest lintDebug :core:lint :domain:lint` (avec `--rerun-tasks`) | Réussi |
+| Tests `:core` / `:domain` / `:data` / `:app` locaux | 143 / 91 / 152 / 225, aucun échec |
+| Lint `:app` | 0 erreur, 5 avertissements connus (versions AGP et BOM, dossier `mipmap-anydpi-v26`) |
+| Tests instrumentés **complets**, émulateur API 37 (`ANDROID_SERIAL=emulator-5554`) | `:data` 23 sur 23 ; `:app` 48 sur 48 |
+
+**Non vérifié :** téléphone physique, thème sombre, animations désactivées, TalkBack, grandes polices, paysage, APK release lancé ; brassin réel avec relevés à l'écran.
