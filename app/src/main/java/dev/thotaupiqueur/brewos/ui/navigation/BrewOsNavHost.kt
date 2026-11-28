@@ -1,80 +1,148 @@
 package dev.thotaupiqueur.brewos.ui.navigation
 
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import dev.thotaupiqueur.brewos.R
+import dev.thotaupiqueur.brewos.catalog.CatalogStore
+import dev.thotaupiqueur.brewos.core.formatting.QuantityFormatter
 import dev.thotaupiqueur.brewos.profile.ProfileState
 import dev.thotaupiqueur.brewos.profile.ProfileStore
+import dev.thotaupiqueur.brewos.recipes.RecipeStore
 import dev.thotaupiqueur.brewos.ui.settings.AppearanceScreen
 import dev.thotaupiqueur.brewos.ui.settings.ProfileEditScreen
 import dev.thotaupiqueur.brewos.ui.settings.ProfileEditViewModel
 import dev.thotaupiqueur.brewos.ui.settings.SettingsScreen
 import dev.thotaupiqueur.brewos.ui.settings.UnitsScreen
 
-/**
- * Only delivered features have a destination. The profile and its settings are the only ones so far,
- * so they are the start screen; a navigation bar will appear with the first other section.
- */
-private object Routes {
-    const val SETTINGS = "settings"
-    const val PROFILE = "settings/profile"
-    const val UNITS = "settings/units"
-    const val APPEARANCE = "settings/appearance"
-}
-
-private fun NavController.open(route: String) = navigate(route) { launchSingleTop = true }
-
-/** Closing a given destination is idempotent: a double tap cannot also remove the screen below. */
-private fun NavController.close(route: String) {
-    popBackStack(route, inclusive = true)
+private enum class Tab(val route: String, @StringRes val label: Int, @DrawableRes val icon: Int) {
+    RECIPES(Routes.RECIPES, R.string.tab_recipes, R.drawable.ic_recipes),
+    CATALOG(Routes.CATALOG, R.string.tab_catalog, R.drawable.ic_catalog),
+    SETTINGS(Routes.SETTINGS, R.string.tab_settings, R.drawable.ic_settings),
 }
 
 @Composable
-fun BrewOsNavHost(store: ProfileStore, state: ProfileState.Ready) {
+fun BrewOsNavHost(
+    profileStore: ProfileStore,
+    state: ProfileState.Ready,
+    recipeStore: RecipeStore,
+    catalogStore: CatalogStore,
+) {
     val navController = rememberNavController()
+    val currentEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = currentEntry?.destination?.route
+    // The destinations are built once: they read the latest values through these.
+    val profileState by rememberUpdatedState(state)
+    val formatter = { QuantityFormatter(profileState.profile.units) }
+
+    Scaffold(
+        // Each screen handles the system bars itself; only the tab bar takes room here.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        bottomBar = {
+            // Shown on the three sections only, so that a form cannot be left by a tab.
+            if (Tab.entries.any { it.route == currentRoute }) TabBar(navController, currentRoute)
+        },
+    ) { padding ->
+        val bottom = PaddingValues(bottom = padding.calculateBottomPadding())
+        NavHost(
+            navController = navController,
+            startDestination = Routes.RECIPES,
+            modifier = Modifier
+                .padding(bottom)
+                .consumeWindowInsets(bottom),
+        ) {
+            recipeDestinations(navController, recipeStore, catalogStore, formatter)
+            catalogDestinations(navController, catalogStore, recipeStore, formatter)
+            settingsDestinations(navController, profileStore) { profileState }
+        }
+    }
+}
+
+@Composable
+private fun TabBar(navController: NavController, currentRoute: String?) {
+    NavigationBar {
+        Tab.entries.forEach { tab ->
+            NavigationBarItem(
+                selected = currentRoute == tab.route,
+                onClick = {
+                    navController.navigate(tab.route) {
+                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                },
+                icon = { Icon(painterResource(tab.icon), contentDescription = null) },
+                label = { Text(stringResource(tab.label)) },
+            )
+        }
+    }
+}
+
+private fun NavGraphBuilder.settingsDestinations(
+    navController: NavController,
+    store: ProfileStore,
+    state: () -> ProfileState.Ready,
+) {
     val dismissError = store::dismissSaveError
 
-    NavHost(navController = navController, startDestination = Routes.SETTINGS) {
-        composable(Routes.SETTINGS) {
-            SettingsScreen(
-                profile = state.profile,
-                saveFailed = state.saveFailed,
-                onDismissError = dismissError,
-                // A tap during a transition is ignored.
-                onOpenProfile = dropUnlessResumed { navController.open(Routes.PROFILE) },
-                onOpenUnits = dropUnlessResumed { navController.open(Routes.UNITS) },
-                onOpenAppearance = dropUnlessResumed { navController.open(Routes.APPEARANCE) },
-            )
-        }
-        composable(Routes.PROFILE) {
-            ProfileEditScreen(
-                viewModel = viewModel { ProfileEditViewModel(store) },
-                saveFailed = state.saveFailed,
-                onDismissError = dismissError,
-                onClose = { navController.close(Routes.PROFILE) },
-            )
-        }
-        composable(Routes.UNITS) {
-            UnitsScreen(
-                units = state.profile.units,
-                onUnitsChange = { change -> store.update { it.copy(units = change(it.units)) } },
-                saveFailed = state.saveFailed,
-                onDismissError = dismissError,
-                onBack = { navController.close(Routes.UNITS) },
-            )
-        }
-        composable(Routes.APPEARANCE) {
-            AppearanceScreen(
-                appearance = state.profile.appearance,
-                onAppearanceChange = { choice -> store.update { it.copy(appearance = choice) } },
-                saveFailed = state.saveFailed,
-                onDismissError = dismissError,
-                onBack = { navController.close(Routes.APPEARANCE) },
-            )
-        }
+    composable(Routes.SETTINGS) {
+        SettingsScreen(
+            profile = state().profile,
+            saveFailed = state().saveFailed,
+            onDismissError = dismissError,
+            // A tap during a transition is ignored.
+            onOpenProfile = dropUnlessResumed { navController.open(Routes.PROFILE) },
+            onOpenUnits = dropUnlessResumed { navController.open(Routes.UNITS) },
+            onOpenAppearance = dropUnlessResumed { navController.open(Routes.APPEARANCE) },
+        )
+    }
+    composable(Routes.PROFILE) {
+        ProfileEditScreen(
+            viewModel = viewModel { ProfileEditViewModel(store) },
+            saveFailed = state().saveFailed,
+            onDismissError = dismissError,
+            onClose = { navController.close(Routes.PROFILE) },
+        )
+    }
+    composable(Routes.UNITS) {
+        UnitsScreen(
+            units = state().profile.units,
+            onUnitsChange = { change -> store.update { it.copy(units = change(it.units)) } },
+            saveFailed = state().saveFailed,
+            onDismissError = dismissError,
+            onBack = { navController.close(Routes.UNITS) },
+        )
+    }
+    composable(Routes.APPEARANCE) {
+        AppearanceScreen(
+            appearance = state().profile.appearance,
+            onAppearanceChange = { choice -> store.update { it.copy(appearance = choice) } },
+            saveFailed = state().saveFailed,
+            onDismissError = dismissError,
+            onBack = { navController.close(Routes.APPEARANCE) },
+        )
     }
 }

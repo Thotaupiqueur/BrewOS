@@ -10,9 +10,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val profileStore = (application as BrewOsApplication).container.profileStore
+        val container = (application as BrewOsApplication).container
         setContent {
-            BrewOsApp(profileStore)
+            BrewOsApp(container.profileStore, container.recipeStore, container.catalogStore)
         }
     }
 }

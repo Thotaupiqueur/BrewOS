@@ -167,3 +167,45 @@ Sélecteur de photos du système, sans permission. Image redressée selon l'EXIF
 ### Points ouverts après la Phase 3
 - La sauvegarde Android est tranchée (A-022). Les fiches du catalogue et `CatalogStore` sont en Phase 4.
 - **`LaunchScreen` :** conservé et réutilisé pour le chargement et l'erreur de chargement.
+
+## Phase 4 : recettes, catalogue et recherche
+
+Les entrées A-023 à A-027 sont **à valider**.
+
+### A-023 · Recettes et base v2 (2026-11-28) · à valider
+- Schéma **v2** : tables `recipe`, `recipe_ingredient` (suppression en cascade) et `applied_seed`, ajoutées par `AutoMigration(1, 2)`. Le schéma v1 n'est pas modifié. La migration est testée sur appareil avec un profil écrit en v1.
+- Yuzu Haze est insérée par `seedOnce` : insertion et mémorisation dans **la même transaction** (iOS les séparait, avec `UserDefaults`). Une recette supprimée n'est pas recréée ; une recette existante n'est pas écrasée.
+- Valeurs de Yuzu Haze : celles de `CONTEXTE_PROJET.md` §2.3 et de la référence iOS. La dose de levure, les doses de yuzu, les acides alpha et la durée d'empâtage restent vides. Textes passés au vouvoiement, mentions de « phase 3 » retirées.
+- Une valeur enregistrée inconnue (type, étape, unité, difficulté) provoque une erreur de lecture avec « Réessayer ». iOS la remplaçait par « additif », « grammes » ou « empâtage ».
+- Les identifiants de lignes sont uniques dans toute la base ; un conflit annule l'écriture entière.
+- Un favori ne change pas la date de modification (iOS la changeait). La date de dernière consultation d'iOS n'est pas reprise : aucun écran ne l'utilise.
+
+### A-024 · Analyseur de recette (2026-11-28) · à valider
+- Règles portées d'iOS. Aucun calcul de densité, d'amertume, de couleur ni d'alcool. Températures et densités suivent les unités choisies.
+- **Écart principal :** si une céréale (hors balles de riz) n'a pas de masse, la répartition est « non calculable » avec **toutes** les masses manquantes, et les règles de composition ne sont pas évaluées. iOS calculait les parts sur les seules lignes remplies.
+- Une référence à une entrée d'un autre type (houblon pointant vers un malt) est signalée comme introuvable.
+- **Règles empiriques, sans source, à confirmer :** malts spéciaux au-delà de 20 % ; risque de colmatage à partir de 25 % de blé ou d'avoine sans balles de riz. Les messages les disent « non normatives ».
+- Les phrases d'explication brassicole des constats (enzymes des malts de base, colmatage, effet de la température au whirlpool) viennent d'iOS et **ne citent aucune source**.
+- La répartition « par litre » utilise le volume conditionné, comme iOS.
+
+### A-025 · Catalogue : cache et synchronisation facultative (2026-11-28) · à valider
+- `OfflineFirstCatalogRepository` (`:data`) et `CatalogStore` (`:app`). Le chargement ne fait **aucune requête**.
+- Aucune adresse n'est fournie. La synchronisation n'a lieu que sur appui, avec une adresse `https` saisie par l'utilisateur. La permission `INTERNET` a été ajoutée pour elle seule.
+- Interprétation retenue du « repli hors ligne strict » : un téléchargement n'est utilisé que s'il (1) passe la lecture et la validation strictes, (2) porte une version `AAAA-MM-JJ.N` **strictement plus récente**, (3) conserve **tous les identifiants** du catalogue embarqué. Sinon le catalogue embarqué est utilisé, et l'écran dit pourquoi si une copie existe. Un échec de synchronisation laisse le catalogue courant (embarqué, ou dernier téléchargement valide) ; « Revenir au catalogue de l'application » supprime la copie.
+- Après une mise à jour de l'application, une copie devenue moins récente que l'embarqué est ignorée.
+- Limites : 2 Mio, délais de 15 s, UTF-8 strict. Copie et adresse dans `files/catalog/`, exclues de la sauvegarde (A-022).
+- **La validation ne prouve pas l'exactitude des valeurs**, ni l'authenticité du fichier (pas de signature). Un catalogue tiers peut déclarer n'importe quelle fiabilité : l'écran signale qu'il s'agit d'un téléchargement.
+
+### A-026 · Navigation et saisie (2026-11-28) · à valider · complète A-018
+- Barre à trois onglets : Recettes (départ), Catalogue (recherche globale, catégories, styles, synchronisation), Réglages. La barre n'apparaît que sur ces trois écrans. Pas d'accueil.
+- L'analyse a son propre écran, ouvert depuis le détail.
+- **Saisie en unités de base** (L, °C, min, h, SG ; g, kg, mL, L), comme la limite ADR-021 d'iOS ; l'écran le dit.
+- Les nombres préremplis gardent toutes leurs décimales (iOS arrondissait à 3). Un nombre entier attendu n'est pas arrondi en silence : il est refusé. Les bornes de saisie sont celles d'iOS ; ce sont des garde-fous de frappe.
+- Un acide alpha saisi est effacé si l'on change d'entrée du catalogue.
+- Le brouillon survit à la rotation, **pas à la fermeture du processus par le système**.
+- Couleur d'accent : toujours ambre. Les recettes n'ont pas de couleur calculée, et la couleur d'un style de référence ne serait pas celle de la bière (révise la dernière phrase d'A-019 sur le branchement avec les recettes).
+
+### A-027 · Fiches et mentions de fiabilité (2026-11-28) · à valider
+- Fiches, styles BJCP et libellés sont dans `:app` ; la recherche globale est dans `:domain` et reçoit les libellés français. Plages mises en forme par `QuantityFormatter` ; une borne reste « ≥ » ou « ≤ ».
+- Chaque écran du catalogue et chaque fiche affichent « Valeurs indicatives à recouper avec les fiches techniques », avec la limite de relevé (extraits de recherche web, copies de revendeurs) pour le catalogue embarqué. La provenance est écrite en toutes lettres.
+- Aucune valeur du catalogue n'a été recontrôlée en ligne pendant la Phase 4 ; `catalog.json` est inchangé.

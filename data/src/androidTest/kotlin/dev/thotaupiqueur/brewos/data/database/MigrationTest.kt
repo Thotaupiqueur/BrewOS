@@ -1,0 +1,62 @@
+package dev.thotaupiqueur.brewos.data.database
+
+import androidx.room3.testing.MigrationTestHelper
+import androidx.sqlite.driver.AndroidSQLiteDriver
+import androidx.sqlite.execSQL
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import dev.thotaupiqueur.brewos.core.units.TemperatureUnit
+import dev.thotaupiqueur.brewos.data.BrewOsStorage
+import dev.thotaupiqueur.brewos.domain.recipe.BuiltInRecipes
+import java.time.Instant
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** A database written by version 1 (profile only) must keep its profile and accept recipes. */
+@RunWith(AndroidJUnit4::class)
+class MigrationTest {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val file = instrumentation.targetContext.getDatabasePath(DATABASE)
+        .also { instrumentation.targetContext.deleteDatabase(DATABASE) }
+
+    @get:Rule
+    val helper = MigrationTestHelper(
+        instrumentation = instrumentation,
+        file = file,
+        driver = AndroidSQLiteDriver(),
+        databaseClass = BrewOsDatabase::class,
+    )
+
+    @Test
+    fun fromVersion1TheProfileIsKeptAndRecipesWork(): Unit = runBlocking {
+        file.parentFile?.mkdirs()
+        helper.createDatabase(1).use { connection ->
+            connection.execSQL(
+                "INSERT INTO user_profile (id, display_name, created_at_epoch_millis, avatar_jpeg, " +
+                    "volume_unit, mass_unit, temperature_unit, gravity_unit, color_unit, pressure_unit, " +
+                    "appearance) VALUES " +
+                    "(1, 'Ancien profil', 1000, NULL, 'LITERS', 'METRIC', 'FAHRENHEIT', " +
+                    "'SPECIFIC_GRAVITY', 'EBC', 'BAR', 'DARK')",
+            )
+        }
+
+        helper.runMigrationsAndValidate(2).close()
+
+        BrewOsStorage(instrumentation.targetContext, DATABASE).use { storage ->
+            val profile = storage.userProfiles.loadOrCreate()
+            assertEquals("Ancien profil", profile.displayName)
+            assertEquals(TemperatureUnit.FAHRENHEIT, profile.units.temperature)
+            assertEquals(emptyList<Any>(), storage.recipes.recipes())
+            val yuzu = BuiltInRecipes.yuzuHaze(Instant.ofEpochMilli(5_000))
+            storage.recipes.seedOnce(BuiltInRecipes.YUZU_HAZE_SEED_KEY, yuzu)
+            assertEquals(listOf(yuzu), storage.recipes.recipes())
+        }
+    }
+
+    private companion object {
+        const val DATABASE = "migration-test.db"
+    }
+}

@@ -3,24 +3,14 @@ package dev.thotaupiqueur.brewos
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
-import androidx.test.platform.app.InstrumentationRegistry
 import dev.thotaupiqueur.brewos.core.units.TemperatureUnit
-import dev.thotaupiqueur.brewos.data.BrewOsStorage
 import dev.thotaupiqueur.brewos.domain.profile.AppearancePreference
-import dev.thotaupiqueur.brewos.profile.ProfileStore
-import dev.thotaupiqueur.brewos.ui.BrewOsApp
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -32,31 +22,17 @@ class SettingsFlowTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private val context = InstrumentationRegistry.getInstrumentation().targetContext
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private lateinit var storage: BrewOsStorage
+    private val app by lazy { AppUnderTest(composeRule, "settings-flow-test") }
 
     @Before
     fun start() {
-        context.deleteDatabase(DATABASE)
-        storage = BrewOsStorage(context, DATABASE)
-        val store = ProfileStore(storage.userProfiles, scope)
-        composeRule.setContent { BrewOsApp(store) }
-        waitForText("Profil et réglages")
+        app.start()
+        composeRule.onNodeWithText("Réglages").performClick()
+        app.waitForText("Profil et réglages")
     }
 
     @After
-    fun stop() {
-        scope.cancel()
-        storage.close()
-        context.deleteDatabase(DATABASE)
-    }
-
-    private fun waitForText(text: String) = composeRule.waitUntil(TIMEOUT_MILLIS) {
-        composeRule.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty()
-    }
-
-    private fun storedProfile() = runBlocking { storage.userProfiles.loadOrCreate() }
+    fun stop() = app.stop()
 
     private fun back() = composeRule.onNodeWithContentDescription("Retour").performClick()
 
@@ -66,13 +42,13 @@ class SettingsFlowTest {
         composeRule.onNodeWithText("Fahrenheit (°F)").performScrollTo().performClick()
 
         composeRule.onNodeWithText("Fahrenheit (°F)").assertIsSelected()
-        waitForText("151,7 °F")
-        assertEquals(TemperatureUnit.FAHRENHEIT, storedProfile().units.temperature)
+        app.waitForText("151,7 °F")
+        assertEquals(TemperatureUnit.FAHRENHEIT, app.storedProfile().units.temperature)
 
         composeRule.onNodeWithText("Revenir aux unités métriques").performScrollTo().performClick()
-        waitForText("66,5 °C")
+        app.waitForText("66,5 °C")
         composeRule.onNodeWithText("Revenir aux unités métriques").assertIsNotEnabled()
-        assertEquals(TemperatureUnit.CELSIUS, storedProfile().units.temperature)
+        assertEquals(TemperatureUnit.CELSIUS, app.storedProfile().units.temperature)
 
         back()
         composeRule.onNodeWithText("Profil et réglages").assertIsDisplayed()
@@ -85,7 +61,7 @@ class SettingsFlowTest {
 
         composeRule.onNodeWithText("Sombre").assertIsSelected()
         composeRule.waitForIdle()
-        assertEquals(AppearancePreference.DARK, storedProfile().appearance)
+        assertEquals(AppearancePreference.DARK, app.storedProfile().appearance)
     }
 
     @Test
@@ -99,13 +75,8 @@ class SettingsFlowTest {
         composeRule.onNodeWithText("Nom ou pseudonyme").performTextReplacement("Thomas")
         composeRule.onNodeWithText("Enregistrer").performClick()
 
-        waitForText("Profil et réglages")
+        app.waitForText("Profil et réglages")
         composeRule.onNodeWithText("Thomas").assertIsDisplayed()
-        assertEquals("Thomas", storedProfile().displayName)
-    }
-
-    private companion object {
-        const val DATABASE = "settings-flow-test.db"
-        const val TIMEOUT_MILLIS = 5_000L
+        assertEquals("Thomas", app.storedProfile().displayName)
     }
 }

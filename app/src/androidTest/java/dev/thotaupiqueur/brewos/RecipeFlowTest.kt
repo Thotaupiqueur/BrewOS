@@ -1,0 +1,128 @@
+package dev.thotaupiqueur.brewos
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import dev.thotaupiqueur.brewos.domain.recipe.IngredientKind
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+
+class RecipeFlowTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val app by lazy { AppUnderTest(composeRule, "recipe-flow-test") }
+
+    @Before
+    fun start() = app.start()
+
+    @After
+    fun stop() = app.stop()
+
+    private fun field(label: String) = composeRule.onNode(hasSetTextAction() and hasText(label))
+
+    private fun click(text: String) = composeRule.onNodeWithText(text).performClick()
+
+    private fun newRecipe() = composeRule.onNodeWithContentDescription("Nouvelle recette").performClick()
+
+    private fun scrollAndClick(text: String) = composeRule.onNodeWithText(text).performScrollTo().performClick()
+
+    @Test
+    fun theYuzuHazeShowsItsDetailAndItsAnalysis() {
+        click("Yuzu Haze")
+        app.waitForText("Erreurs : 0 · Avertissements : 0", substring = true)
+        composeRule.onNodeWithText("Hazy Pale Ale au yuzu. Recette de référence, modifiable.").assertIsDisplayed()
+
+        click("Analyse de la recette")
+        app.waitForText("Répartition des céréales")
+        composeRule.onNodeWithText("67,2 %").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("0,305 kg/L").performScrollTo().assertIsDisplayed()
+        scrollAndClick("Comment c'est calculé")
+        composeRule.onNodeWithText("Formule").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun anIngredientOpensItsCatalogueSheet() {
+        click("Yuzu Haze")
+        app.waitForText("Pilsner")
+        scrollAndClick("Pilsner")
+
+        app.waitForText("Premium Pilsner Malt")
+        composeRule.onNodeWithText("≥ 80,5 %").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Valeurs indicatives à recouper", substring = true).assertExists()
+    }
+
+    @Test
+    fun creatingARecipeWithAnIngredientStoresIt() {
+        newRecipe()
+        composeRule.onNodeWithText("Enregistrer").assertIsNotEnabled()
+        field("Nom").performTextInput("Ma blonde")
+        scrollAndClick("Ajouter un ingrédient")
+
+        field("Nom").performTextInput("Mon malt")
+        click("Valider")
+        composeRule.onNodeWithText("Mon malt").performScrollTo().assertIsDisplayed()
+        click("Enregistrer")
+
+        app.waitForText("Ma blonde")
+        val saved = app.storedRecipes().first { it.name == "Ma blonde" }
+        assertEquals(IngredientKind.MALT, saved.ingredients.single().kind)
+        assertNull("An amount left blank stays undefined.", saved.ingredients.single().amount)
+        assertNull(saved.packagedVolumeLiters)
+    }
+
+    @Test
+    fun leavingAChangedFormAsksFirst() {
+        newRecipe()
+        field("Nom").performTextInput("Brouillon")
+        composeRule.onNodeWithContentDescription("Retour").performClick()
+
+        composeRule.onNodeWithText("Abandonner les modifications ?").assertIsDisplayed()
+        click("Continuer à modifier")
+        composeRule.onNodeWithText("Brouillon").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Retour").performClick()
+        click("Abandonner")
+
+        app.waitForText("Yuzu Haze")
+        assertEquals(1, app.storedRecipes().size)
+    }
+
+    @Test
+    fun duplicatingAndDeletingFromTheList() {
+        composeRule.onNodeWithContentDescription("Actions pour Yuzu Haze").performClick()
+        click("Dupliquer")
+        app.waitForText("Yuzu Haze (copie)")
+
+        composeRule.onNodeWithContentDescription("Actions pour Yuzu Haze (copie)").performClick()
+        click("Supprimer")
+        composeRule.onNodeWithText("Supprimer cette recette ?").assertIsDisplayed()
+        click("Supprimer")
+
+        composeRule.waitUntil(10_000) { app.storedRecipes().size == 1 }
+        assertTrue(app.storedRecipes().single().isBuiltIn)
+    }
+
+    @Test
+    fun deletingFromTheDetailGoesBackToTheList() {
+        click("Yuzu Haze")
+        app.waitForText("Analyse de la recette")
+        composeRule.onNodeWithContentDescription("Autres actions").performClick()
+        click("Supprimer")
+        click("Supprimer")
+
+        app.waitForText("Aucune recette. Créez votre première recette.")
+        assertTrue(app.storedRecipes().isEmpty())
+    }
+}

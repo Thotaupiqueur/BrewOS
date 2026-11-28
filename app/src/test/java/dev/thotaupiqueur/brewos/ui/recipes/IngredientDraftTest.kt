@@ -1,0 +1,111 @@
+package dev.thotaupiqueur.brewos.ui.recipes
+
+import dev.thotaupiqueur.brewos.core.formatting.QuantityFormatter
+import dev.thotaupiqueur.brewos.domain.recipe.AmountUnit
+import dev.thotaupiqueur.brewos.domain.recipe.BuiltInRecipes
+import dev.thotaupiqueur.brewos.domain.recipe.IngredientKind
+import dev.thotaupiqueur.brewos.domain.recipe.IngredientStage
+import dev.thotaupiqueur.brewos.ui.TestCatalog
+import java.time.Instant
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class IngredientDraftTest {
+    private val catalog = TestCatalog.catalog
+    private fun draft(kind: IngredientKind = IngredientKind.HOP) = IngredientDraft.new("line", kind)
+
+    private fun IngredientDraft.selecting(id: String) = withCatalogSelection(id, catalogChoices(catalog, kind))
+
+    @Test
+    fun selectingACatalogueEntryFillsTheNameButNeverATechnicalValue() {
+        val draft = draft().selecting("hop.citra")
+
+        assertEquals("Citra", draft.name)
+        assertEquals("", draft.alpha)
+        assertNull(draft.toIngredient()!!.alphaAcidPercent)
+        assertEquals("Plage du fabricant : 11 à 13 %", draft.alphaHint(catalog, QuantityFormatter()))
+    }
+
+    @Test
+    fun anAlphaTypedForAnotherHopIsNotCarriedOver() {
+        val draft = draft().selecting("hop.citra").copy(alpha = "12").selecting("hop.mosaic")
+
+        assertEquals("", draft.alpha)
+    }
+
+    @Test
+    fun changingTheKindResetsTheSelectionUnitAndStage() {
+        val malt = draft(IngredientKind.MALT)
+        assertEquals(AmountUnit.KILOGRAMS, malt.unit)
+        assertEquals(IngredientStage.MASH, malt.stage)
+
+        val hop = malt.selecting("malt.generic.munich-light").withKind(IngredientKind.HOP)
+
+        assertNull(hop.catalogId)
+        assertEquals("", hop.name)
+        assertEquals(AmountUnit.GRAMS, hop.unit)
+        assertEquals(IngredientStage.BOIL, hop.stage)
+        assertEquals(
+            listOf(IngredientStage.FIRST_WORT, IngredientStage.BOIL, IngredientStage.WHIRLPOOL, IngredientStage.DRY_HOP),
+            hop.stageChoices,
+        )
+    }
+
+    @Test
+    fun theStageDecidesWhichFieldsAreShownAndClearsTheOthers() {
+        val boil = draft().withStage(IngredientStage.BOIL)
+        assertTrue(boil.showsTiming && boil.showsAlpha)
+        assertFalse(boil.showsTemperature || boil.showsDuration)
+
+        val whirlpool = boil.withStage(IngredientStage.WHIRLPOOL).copy(timing = "20", temperature = "78")
+        assertTrue(whirlpool.showsTemperature)
+
+        val dryHop = whirlpool.withStage(IngredientStage.DRY_HOP)
+        assertTrue(dryHop.showsDuration)
+        assertFalse(dryHop.showsAlpha || dryHop.showsTiming)
+        assertEquals("", dryHop.temperature)
+        assertEquals("", dryHop.timing)
+    }
+
+    @Test
+    fun validation() {
+        assertTrue("Le nom est obligatoire." in draft().errors())
+        val named = draft().copy(name = "Mon houblon")
+
+        assertTrue(named.copy(amount = "abc").errors().any { it.contains("n'est pas un nombre") })
+        assertNull("An amount, when entered, is strictly positive.", named.copy(amount = "0").toIngredient())
+        assertNull(named.copy(amount = "10,8", alpha = "80").toIngredient())
+        assertNull(named.copy(timing = "20,5").toIngredient())
+        assertEquals(10.8, named.copy(amount = "10,8", alpha = "12").toIngredient()!!.amount!!, 0.0)
+        assertNull(named.toIngredient()!!.amount)
+    }
+
+    @Test
+    fun theLineHoldsWhatWasTyped() {
+        val line = draft().selecting("hop.mosaic").withStage(IngredientStage.WHIRLPOOL)
+            .copy(amount = "15", timing = "20", temperature = "78", note = "  essai  ")
+            .toIngredient()!!
+
+        assertEquals("hop.mosaic", line.catalogId)
+        assertEquals("Mosaic", line.name)
+        assertEquals(AmountUnit.GRAMS, line.unit)
+        assertEquals(20, line.timingMinutes)
+        assertEquals(78.0, line.temperatureC!!, 0.0)
+        assertEquals("essai", line.note)
+    }
+
+    @Test
+    fun aCustomIngredientHasNoCatalogueIdentifier() {
+        assertNull(draft(IngredientKind.ADDITIVE).copy(name = "Coriandre").toIngredient()!!.catalogId)
+    }
+
+    @Test
+    fun editingEveryYuzuHazeLineWithoutAChangeAltersNothing() {
+        BuiltInRecipes.yuzuHaze(Instant.EPOCH).ingredients.forEach { line ->
+            assertEquals(line, IngredientDraft.of(line).toIngredient())
+        }
+    }
+}

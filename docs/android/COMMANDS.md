@@ -111,3 +111,24 @@ La commande de vérification complète ci-dessus, avec `--rerun-tasks`, puis les
 ## Contrôle de l'exclusion de sauvegarde (A-022)
 
 Sur l'émulateur : activer `adb shell bmgr enable true`, choisir `com.android.localtransport/.LocalTransport`, placer un témoin dans `files/` et un témoin de contrôle dans `shared_prefs/`, mettre l'application en arrière-plan (**sans arrêt forcé**, sinon la réponse est « Backup is not allowed »), puis `bmgr backupnow`, `pm clear`, `bmgr restore 1 <paquet>`. Le mode transfert s'active avec `settings put secure backup_local_transport_parameters 'is_device_transfer=true'`. Remettre ensuite le transport d'origine.
+
+## Résultats à la fin de la Phase 4 (2026-11-28)
+
+La commande de vérification complète (avec `clean` et `--rerun-tasks`), puis les tests sur appareil : réussi.
+
+| Vérification | Résultat |
+| --- | --- |
+| Tests `:core` | 81 sur 81 |
+| Tests `:domain` | 36 sur 36 |
+| Tests locaux `:data` | 93 sur 93 |
+| Tests locaux `:app` | 87 sur 87 |
+| Tests instrumentés `:data`, émulateur API 37 | 14 sur 14 |
+| Tests instrumentés `:app`, émulateur API 37 | 22 sur 22 |
+| Lint `:core`, `:domain`, `:data` | Aucun problème |
+| Lint `:app` | 0 erreur, 5 avertissements (les mêmes qu'à la Phase 3) |
+| APK release, mise à niveau depuis l'APK release de la Phase 3 | Préférence °F conservée, Yuzu Haze ajoutée |
+| APK release, parcours | Détail et analyse, eau d'Anglet, refus d'un fichier HTTPS qui n'est pas un catalogue (`https://example.com/`), recette créée conservée après arrêt forcé, éditeur, thème sombre ; aucun plantage relevé |
+
+**Non vérifié :** synchronisation réussie avec un vrai serveur (le succès n'est couvert que par les tests locaux, avec un téléchargement simulé) ; API 26 à 36 ; téléphone physique ; TalkBack, grandes polices, paysage ; ouverture d'une source dans le navigateur ; reprise après fermeture du processus par le système ; listes longues (le catalogue est petit).
+
+Après un changement de schéma Room, le premier `connectedDebugAndroidTest` peut ne pas encore embarquer le nouveau fichier de schéma : relancer la commande.
