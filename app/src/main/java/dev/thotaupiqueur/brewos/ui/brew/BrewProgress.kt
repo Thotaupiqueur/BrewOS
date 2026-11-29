@@ -38,20 +38,16 @@ import dev.thotaupiqueur.brewos.domain.brew.BrewSession
 import dev.thotaupiqueur.brewos.domain.brew.BrewStatus
 import dev.thotaupiqueur.brewos.ui.components.rememberAnimationsEnabled
 import dev.thotaupiqueur.brewos.ui.home.sessionFill
-import dev.thotaupiqueur.brewos.ui.theme.BrewPalette
 
 enum class StageState { DONE, CURRENT, UPCOMING }
 
 data class StageNode(val status: BrewStatus, val state: StageState)
 
 /**
- * The four stages of a brew as a rail. [progress] is the same share as the glass (see
+ * The four stages of a brew as a rail. [progress] is the share of the brew already passed (see
  * [sessionFill]): it shows the stages passed and the steps done on brew day, never a time left.
  */
 data class StageRail(val nodes: List<StageNode>, val progress: Float)
-
-/** Fill levels where fermentation and conditioning begin: graduations of a brew's glass. */
-val STAGE_MARKS: List<Float> = listOf(1f / 3f, 2f / 3f)
 
 fun stageRail(session: BrewSession): StageRail {
     val current = session.status
@@ -68,18 +64,18 @@ fun stageRail(session: BrewSession): StageRail {
 }
 
 /**
- * The stage rail: four nodes on a fine line, the part behind the brewer drawn in copper, every
+ * The stage rail: four nodes on a fine line, the part behind the brewer drawn in the accent, every
  * stage named under its node. The progress pours along the line when animations are allowed.
  */
 @Composable
-fun BrewStageRail(session: BrewSession, modifier: Modifier = Modifier, onDark: Boolean = false) {
+fun BrewStageRail(session: BrewSession, modifier: Modifier = Modifier) {
     val rail = stageRail(session)
-    val track = if (onDark) BrewPalette.CellarLine else MaterialTheme.colorScheme.outlineVariant
-    val progressColor = if (onDark) BrewPalette.CopperLight else MaterialTheme.colorScheme.primary
-    val strong = if (onDark) BrewPalette.Foam else MaterialTheme.colorScheme.onSurface
-    val soft = if (onDark) BrewPalette.FoamMuted else MaterialTheme.colorScheme.onSurfaceVariant
-    // Inside of a stage not reached: the surface under the rail, so that the track does not cross it.
-    val hole = if (onDark) BrewPalette.Cellar else MaterialTheme.colorScheme.background
+    val track = MaterialTheme.colorScheme.outlineVariant
+    val progressColor = MaterialTheme.colorScheme.primary
+    val strong = MaterialTheme.colorScheme.onSurface
+    val soft = MaterialTheme.colorScheme.onSurfaceVariant
+    // Inside of a stage not reached: it hides the track under the node.
+    val hole = MaterialTheme.colorScheme.surface
     val description = stringResource(R.string.home_stage_fill, session.status.ordinal + 1, session.status.label)
 
     val motion = rememberAnimationsEnabled()

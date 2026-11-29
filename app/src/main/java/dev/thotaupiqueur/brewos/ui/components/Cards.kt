@@ -1,6 +1,10 @@
 package dev.thotaupiqueur.brewos.ui.components
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateContentSize
+import androidx.compose.material3.Icon
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -33,19 +37,58 @@ import dev.thotaupiqueur.brewos.ui.theme.LocalDarkTheme
 import dev.thotaupiqueur.brewos.ui.theme.Spacing
 import dev.thotaupiqueur.brewos.ui.theme.badgeColors
 
-/**
- * A group of related content, opened by a hairline rule rather than boxed in a card: screens read
- * as one sheet whose sections follow each other, like a printed spec sheet.
- */
+/** A group of related content: the one card of BrewOS, flat with a fine edge. */
 @Composable
 fun SectionCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        modifier
+    val scheme = MaterialTheme.colorScheme
+    Surface(
+        // A card is always lighter than the page: white on stone, a raised slate on slate.
+        color = if (LocalDarkTheme.current) scheme.surfaceContainerLow else scheme.surfaceContainerLowest,
+        shape = MaterialTheme.shapes.medium,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = Spacing.xs),
+            .padding(horizontal = Spacing.l, vertical = Spacing.xs),
     ) {
-        Hairline()
         Column(Modifier.padding(vertical = Spacing.s), content = content)
+    }
+}
+
+/**
+ * One line of a card: an icon or a swatch, a title and what it is for. With [onClick], the whole
+ * line is the touch target. It is read as one sentence.
+ */
+@Composable
+fun CardRow(
+    title: String,
+    supporting: String? = null,
+    @DrawableRes icon: Int? = null,
+    leading: (@Composable () -> Unit)? = null,
+    onClick: (() -> Unit)? = null,
+) {
+    val clickable = if (onClick == null) {
+        Modifier.semantics(mergeDescendants = true) {}
+    } else {
+        Modifier.clickable(role = Role.Button, onClick = onClick)
+    }
+    Row(
+        clickable
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .padding(horizontal = Spacing.l, vertical = Spacing.s),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.l),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (icon != null) {
+            Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        }
+        leading?.invoke()
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            supporting?.let {
+                Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
     }
 }
 

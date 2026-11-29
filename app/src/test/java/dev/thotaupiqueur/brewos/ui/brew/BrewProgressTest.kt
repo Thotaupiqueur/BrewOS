@@ -4,12 +4,10 @@ import dev.thotaupiqueur.brewos.domain.brew.BrewSession
 import dev.thotaupiqueur.brewos.domain.brew.BrewStatus
 import dev.thotaupiqueur.brewos.domain.brew.BrewStep
 import dev.thotaupiqueur.brewos.domain.recipe.Recipe
-import dev.thotaupiqueur.brewos.ui.beer.GlassGeometry
 import dev.thotaupiqueur.brewos.ui.home.sessionFill
-import java.time.Instant
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Instant
 
 class BrewProgressTest {
     private val t0 = Instant.ofEpochSecond(1_800_000_000)
@@ -38,7 +36,7 @@ class BrewProgressTest {
     }
 
     @Test
-    fun theRailProgressIsTheShareOfTheGlassNeverATime() {
+    fun theRailProgressIsTheShareOfTheStagesNeverATime() {
         val steps = listOf(
             BrewStep("a", "Empâtage", "", completedAt = t0),
             BrewStep("b", "Ébullition", ""),
@@ -50,21 +48,10 @@ class BrewProgressTest {
         assertEquals(1f / 6f, stageRail(session(BrewStatus.BREWING, steps)).progress, 1e-6f)
     }
 
-    /** Each stage after brew day begins exactly at a graduation of the glass and at a node of the rail. */
+    /** Each stage after brew day begins at a node of the rail, a third further than the last. */
     @Test
-    fun theGraduationsAreTheStageBoundaries() {
-        assertEquals(listOf(1f / 3f, 2f / 3f), STAGE_MARKS)
-        assertEquals(STAGE_MARKS[0], sessionFill(session(BrewStatus.FERMENTING)), 1e-6f)
-        assertEquals(STAGE_MARKS[1], sessionFill(session(BrewStatus.CONDITIONING)), 1e-6f)
-    }
-
-    @Test
-    fun aGraduationSitsWhereTheLiquidStandsAtThatFill() {
-        STAGE_MARKS.forEach { mark ->
-            assertEquals(GlassGeometry.levels(mark, head = true).liquidTop, GlassGeometry.markLevel(mark, head = true), 0f)
-        }
-        val heights = STAGE_MARKS.map { GlassGeometry.markLevel(it, head = false) }
-        assertTrue("A later stage is higher in the glass.", heights[1] < heights[0])
-        assertEquals(GlassGeometry.markLevel(1f, true), GlassGeometry.markLevel(4f, true), 0f)
+    fun theStagesAfterBrewDayStartAtTheNodesOfTheRail() {
+        assertEquals(1f / 3f, stageRail(session(BrewStatus.FERMENTING)).progress, 1e-6f)
+        assertEquals(2f / 3f, stageRail(session(BrewStatus.CONDITIONING)).progress, 1e-6f)
     }
 }

@@ -2,8 +2,12 @@ package dev.thotaupiqueur.brewos.ui.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
@@ -15,17 +19,17 @@ import androidx.navigation.compose.composable
 import dev.thotaupiqueur.brewos.R
 import dev.thotaupiqueur.brewos.brew.BrewingState
 import dev.thotaupiqueur.brewos.brew.BrewingStore
-import dev.thotaupiqueur.brewos.domain.brew.BrewingData
-import dev.thotaupiqueur.brewos.ui.recipes.RecipeVitals
-import dev.thotaupiqueur.brewos.ui.recipes.recipeVitals
 import dev.thotaupiqueur.brewos.catalog.CatalogState
 import dev.thotaupiqueur.brewos.catalog.CatalogStore
 import dev.thotaupiqueur.brewos.core.formatting.QuantityFormatter
+import dev.thotaupiqueur.brewos.domain.brew.BrewingData
 import dev.thotaupiqueur.brewos.domain.catalog.Catalog
+import dev.thotaupiqueur.brewos.domain.exchange.ExchangeRepository
 import dev.thotaupiqueur.brewos.domain.recipe.Recipe
 import dev.thotaupiqueur.brewos.recipes.RecipeError
 import dev.thotaupiqueur.brewos.recipes.RecipeStore
 import dev.thotaupiqueur.brewos.recipes.RecipesState
+import dev.thotaupiqueur.brewos.share.shareRecipe
 import dev.thotaupiqueur.brewos.ui.components.LoadingContent
 import dev.thotaupiqueur.brewos.ui.components.MessageContent
 import dev.thotaupiqueur.brewos.ui.components.ScreenScaffold
@@ -36,8 +40,10 @@ import dev.thotaupiqueur.brewos.ui.recipes.RecipeEditorScreen
 import dev.thotaupiqueur.brewos.ui.recipes.RecipeEditorViewModel
 import dev.thotaupiqueur.brewos.ui.recipes.RecipeListActions
 import dev.thotaupiqueur.brewos.ui.recipes.RecipeListScreen
+import dev.thotaupiqueur.brewos.ui.recipes.RecipeVitals
 import dev.thotaupiqueur.brewos.ui.recipes.recipeAnalysis
 import dev.thotaupiqueur.brewos.ui.recipes.recipeDetail
+import dev.thotaupiqueur.brewos.ui.recipes.recipeVitals
 import kotlinx.coroutines.launch
 
 /** Shows the recipes once they are read, and their loading or failure before. */
@@ -125,6 +131,7 @@ internal fun NavGraphBuilder.recipeDestinations(
     recipes: RecipeStore,
     catalog: CatalogStore,
     brewing: BrewingStore,
+    exchanges: ExchangeRepository,
     formatter: () -> QuantityFormatter,
 ) {
     composable(Routes.RECIPES) {
@@ -151,6 +158,8 @@ internal fun NavGraphBuilder.recipeDestinations(
         val id = entry.recipeId
         val scope = rememberCoroutineScope()
         val back: () -> Unit = { navController.close(Routes.RECIPE) }
+        val context = LocalContext.current
+        var shareFailed by rememberSaveable { mutableStateOf(false) }
         RecipeGate(recipes, id, back) { recipe, state ->
             val available = catalog.availableCatalog()
             val units = formatter()
@@ -167,8 +176,11 @@ internal fun NavGraphBuilder.recipeDestinations(
                 detail = detail,
                 vitals = vitals,
                 analysis = analysis,
-                errorMessage = errorText(state.error),
-                onDismissError = recipes::dismissError,
+                errorMessage = if (shareFailed) stringResource(R.string.share_failed) else errorText(state.error),
+                onDismissError = {
+                    shareFailed = false
+                    recipes.dismissError()
+                },
                 actions = RecipeDetailActions(
                     back = back,
                     edit = dropUnlessResumed { navController.open(Routes.editRecipe(id)) },
@@ -186,6 +198,9 @@ internal fun NavGraphBuilder.recipeDestinations(
                     openAnalysis = dropUnlessResumed { navController.open(Routes.analysis(id)) },
                     openCalculations = dropUnlessResumed { navController.open(Routes.calculations(id)) },
                     openCatalogEntry = { navController.open(Routes.entry(it.category, it.id)) },
+                    share = dropUnlessResumed {
+                        scope.launch { shareFailed = !shareRecipe(context, exchanges, recipe) }
+                    },
                     export = dropUnlessResumed { navController.open(Routes.exchange(id)) },
                 ),
             )

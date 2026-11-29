@@ -22,8 +22,8 @@ private val AmberLight = Color(0xFF9A5B14)
 private val AmberDark = Color(0xFFE0A04A)
 
 /**
- * Neutral surfaces with a slight malt warmth: the accent, taken from the beer, stays the only
- * strong colour. The lightest and darkest containers are bounded by the contrast of the amber.
+ * Neutral surfaces: warm stone in the light theme, dark slate in the dark one. The accent stays the
+ * only strong colour. The darkest light container is bounded by the contrast of the amber.
  */
 private class Neutrals(
     val background: Color,
@@ -41,29 +41,29 @@ private class Neutrals(
 }
 
 private val LightNeutrals = Neutrals(
-    background = Color(0xFFFBF6EA),
-    containerLowest = Color(0xFFFFFDF8),
-    containerLow = Color(0xFFF8F1E2),
-    container = Color(0xFFF6EEDE),
-    containerHigh = Color(0xFFF4ECDB),
-    containerHighest = Color(0xFFF2EAD9),
-    onSurface = Color(0xFF1E1A16),
-    onSurfaceVariant = Color(0xFF4D453C),
-    outline = Color(0xFF7A6F63),
-    outlineVariant = Color(0xFFD8CFC4),
+    background = Color(0xFFF7F5F2),
+    containerLowest = Color(0xFFFFFFFF),
+    containerLow = Color(0xFFFCFBF9),
+    container = Color(0xFFF3F1ED),
+    containerHigh = Color(0xFFF0EEE9),
+    containerHighest = Color(0xFFEEEBE6),
+    onSurface = Color(0xFF1C1B19),
+    onSurfaceVariant = Color(0xFF4F4B45),
+    outline = Color(0xFF79736B),
+    outlineVariant = Color(0xFFDDD8D0),
 )
 
 private val DarkNeutrals = Neutrals(
-    background = Color(0xFF14110E),
-    containerLowest = Color(0xFF0D0B09),
-    containerLow = Color(0xFF1C1814),
-    container = Color(0xFF211C17),
-    containerHigh = Color(0xFF2A241E),
-    containerHighest = Color(0xFF332C25),
-    onSurface = Color(0xFFF3EDE6),
-    onSurfaceVariant = Color(0xFFCFC4B8),
-    outline = Color(0xFF978B7E),
-    outlineVariant = Color(0xFF463E35),
+    background = Color(0xFF111519),
+    containerLowest = Color(0xFF0C0F12),
+    containerLow = Color(0xFF181D23),
+    container = Color(0xFF1C222A),
+    containerHigh = Color(0xFF242B34),
+    containerHighest = Color(0xFF2C343F),
+    onSurface = Color(0xFFE8EAED),
+    onSurfaceVariant = Color(0xFFBCC4CD),
+    outline = Color(0xFF87919C),
+    outlineVariant = Color(0xFF333C47),
 )
 
 /** Kind of reliability badge. A caution is told apart by its words too, never by colour alone. */

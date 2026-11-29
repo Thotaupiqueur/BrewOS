@@ -11,6 +11,8 @@ internal object Routes {
     const val HOME = "home"
     const val ME = "me"
 
+    const val IMPORT = "import"
+
     const val RECIPES = "recipes"
     const val RECIPE = "recipes/view/{id}"
     const val ANALYSIS = "recipes/analysis/{id}"

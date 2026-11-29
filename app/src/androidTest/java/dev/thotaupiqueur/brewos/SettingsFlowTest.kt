@@ -52,7 +52,7 @@ class SettingsFlowTest {
         composeRule.onNodeWithText("Brasseur").assertIsDisplayed()
         composeRule.onNodeWithText("Niveau 1 · Apprenti brasseur").assertIsDisplayed()
         composeRule.onNodeWithText("Aucun badge pour l'instant.").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("0 profil(s) de matériel").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("0 profil(s) de matériel", substring = true).performScrollTo().assertIsDisplayed()
     }
 
     /** Only the built-in recipe is stored: it is not the brewer's work, so nothing is earned yet. */

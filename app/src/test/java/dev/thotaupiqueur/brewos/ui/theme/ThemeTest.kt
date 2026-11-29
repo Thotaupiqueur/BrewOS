@@ -118,18 +118,26 @@ class ThemeTest {
     }
 
     @Test
-    fun surfacesAreWarmNeutrals() {
-        for (dark in listOf(false, true)) {
-            val background = brewOsColorScheme(null, dark).background
-            assertTrue("dark=$dark: $background", background.red > background.blue)
-        }
+    fun lightSurfacesAreWarmStoneAndDarkOnesSlate() {
+        val stone = brewOsColorScheme(null, dark = false).background
+        val slate = brewOsColorScheme(null, dark = true).background
+        assertTrue("$stone", stone.red > stone.blue)
+        assertTrue("$slate", slate.blue > slate.red)
     }
 
     @Test
-    fun cardsAndControlsAreRounded() {
-        assertEquals(RoundedCornerShape(10.dp), BrewOsShapes.small)
-        assertEquals(RoundedCornerShape(16.dp), BrewOsShapes.medium)
-        assertEquals(RoundedCornerShape(24.dp), BrewOsShapes.large)
+    fun cardsFieldsAndButtonsShareOneCorner() {
+        assertEquals(RoundedCornerShape(12.dp), BrewOsShapes.small)
+        assertEquals(BrewOsShapes.small, BrewOsShapes.medium)
+    }
+
+    @Test
+    fun textUsesTheSystemFace() {
+        with(BrewOsTypography) {
+            listOf(displayLarge, headlineLarge, titleLarge, bodyLarge, labelLarge).forEach {
+                assertEquals(Typography().bodyLarge.fontFamily, it.fontFamily)
+            }
+        }
     }
 
     @Test

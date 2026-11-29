@@ -365,3 +365,44 @@ APK debug sur l'émulateur : accueil sans recette, avec recette et avec brassin 
 **ANR observé sur l'émulateur :** une fois « BrewOS ne répond pas » au démarrage, avec le brassin en cours. La trace montre le fil principal actif dans la première composition de l'accueil, l'essentiel de son temps dans le noyau ; le compositeur graphique, `system_server` et SystemUI étaient saturés de même, et au repos l'application ne redessinait rien. Après redémarrage, le Pixel Launcher a eu le même message ; ensuite, la navigation entre les onglets s'est faite sans ANR. La lenteur est attribuée à l'émulateur, **sans mesure sur un appareil réel**.
 
 **Non vérifié :** téléphone physique (non utilisé par ces vérifications), donc temps de démarrage réel ; TalkBack ; grandes polices (listes verticales du guide) ; paysage ; verre avec une couleur calculée ; thème sombre de la fiche ; APK release lancé ; API 26 à 36.
+
+## Résultats : système de design, étape 1 (A-061, 2026-11-29)
+
+| Vérification | Résultat |
+| --- | --- |
+| `clean assembleDebug assembleRelease assembleDebugAndroidTest :core:test :domain:test testDebugUnitTest lintDebug :core:lint :domain:lint --rerun-tasks` | Réussi |
+| Tests locaux `:core` / `:domain` / `:data` / `:app` | 143 / 91 / 152 / 229, aucun échec |
+| Lint `:app` | 0 erreur, 5 avertissements connus |
+| Tests instrumentés `:data` / `:app`, `ANDROID_SERIAL=emulator-5554` | 23 sur 23 / 53 sur 53 (`DesignSystemTest` nouveau) |
+| APK debug sur l'émulateur | Clair : accueil, liste, brassage, réglages, calculs ; sombre : liste et calculs. Corrigé après capture : cartes plus foncées que le fond en sombre |
+
+**Émulateur « unauthorized » :** après chargement de l'instantané par défaut, `adb` a refusé l'appareil, même après `adb kill-server`. Un démarrage à froid (`-no-snapshot-load`), sans effacer les données, a réglé le problème.
+
+**Non vérifié :** APK release lancé (compilé seulement) ; téléphone physique ; TalkBack, grandes polices, paysage.
+
+## Essayer la réception d'un fichier sur l'émulateur
+
+Copier un fichier de recette, relever son numéro, puis l'ouvrir avec un accès en lecture. Pour tester le menu de partage, remplacer `VIEW` par `SEND` et ajouter `--eu android.intent.extra.STREAM <adresse>`.
+
+```powershell
+adb -s emulator-5554 push recette.json /sdcard/Download/recette.json
+adb -s emulator-5554 shell "content query --uri content://media/external/file --projection _id --where ""_display_name='recette.json'"""
+adb -s emulator-5554 shell am start -a android.intent.action.VIEW -d content://media/external/file/<numéro> -t application/json --grant-read-uri-permission -n dev.thotaupiqueur.brewos/.MainActivity
+```
+
+## Résultats : système de design, étapes 2 à 5 (A-062 à A-064, 2026-11-29)
+
+| Vérification | Résultat |
+| --- | --- |
+| `clean assembleDebug assembleRelease assembleDebugAndroidTest :core:test :domain:test testDebugUnitTest lintDebug :core:lint :domain:lint --rerun-tasks`, après les dernières modifications | Réussi |
+| Tests locaux `:core` / `:domain` / `:data` / `:app` | 143 / 91 / 152 / 242, aucun échec (nouveaux : `SharedImportStoreTest`, `RecipeFilesTest`, `DisplayableTest`) |
+| Lint `:app` | 0 erreur, 5 avertissements connus |
+| Tests instrumentés complets `:data` / `:app`, `ANDROID_SERIAL=emulator-5554`, après les dernières modifications | 23 sur 23 / 62 sur 62 (nouveau : `SharedRecipeFlowTest`, 8 tests) |
+| APK release signé avec la clé de debug, émulateur API 37 | Démarrage ; fichier ouvert à froid (`VIEW`) et reçu à chaud (`SEND`) par une adresse `content://media` ; ajout, « Voir la recette », annulation ; menu de partage Android ouvert avec le fichier, BrewOS exclu ; mémoire des plantages vide |
+| Écrans vus sur l'APK release | Sombre : accueil, aperçu d'import. Clair : fiche, liste, profil, progression, accueil et liste avec un brassin en cours, écran du brassin |
+
+Premier passage instrumenté : 1 échec dans `SettingsFlowTest` (le compte de matériel partage désormais son texte avec l'explication de la ligne) ; test adapté, puis suites complètes réussies.
+
+La première installation release a porté sur une version antérieure à un dernier nettoyage (retrait de la part de remplissage inutilisée) ; la version finale a été réinstallée : démarrage et aperçu d'un fichier reçu, sans plantage.
+
+**Non vérifié :** envoi réel vers une autre application et ouverture depuis une application tierce (messagerie, gestionnaire de fichiers) ; fichier annoncé sous un autre type que `application/json` ; courbe de fermentation avec des relevés réels à l'écran ; pastille avec une couleur calculée (couverte par les tests) ; thème sombre de la fiche, de la liste, du profil et des brassins ; TalkBack, grandes polices, paysage ; téléphone physique ; API 26 à 36.

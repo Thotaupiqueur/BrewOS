@@ -3,7 +3,6 @@ package dev.thotaupiqueur.brewos.ui.settings
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -19,6 +18,7 @@ import dev.thotaupiqueur.brewos.core.units.UnitPreferences
 import dev.thotaupiqueur.brewos.core.units.VolumeUnit
 import dev.thotaupiqueur.brewos.ui.components.MeasureRow
 import dev.thotaupiqueur.brewos.ui.components.RadioGroup
+import dev.thotaupiqueur.brewos.ui.components.SecondaryButton
 import dev.thotaupiqueur.brewos.ui.components.SectionHeader
 import dev.thotaupiqueur.brewos.ui.components.SettingsScaffold
 import dev.thotaupiqueur.brewos.ui.components.SupportingText
@@ -53,7 +53,7 @@ fun UnitsScreen(
         }
         SupportingText(stringResource(R.string.preview_footer))
 
-        OutlinedButton(
+        SecondaryButton(
             onClick = { onUnitsChange { UnitPreferences.METRIC } },
             enabled = units != UnitPreferences.METRIC,
             modifier = Modifier.padding(horizontal = Spacing.l),

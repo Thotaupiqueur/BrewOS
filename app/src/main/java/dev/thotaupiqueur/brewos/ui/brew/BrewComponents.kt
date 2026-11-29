@@ -8,10 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -24,6 +22,8 @@ import androidx.compose.ui.semantics.semantics
 import dev.thotaupiqueur.brewos.core.calculation.Explanation
 import dev.thotaupiqueur.brewos.core.provenance.DataSource
 import dev.thotaupiqueur.brewos.core.provenance.Reliability
+import dev.thotaupiqueur.brewos.ui.components.PrimaryButton
+import dev.thotaupiqueur.brewos.ui.components.SecondaryButton
 import dev.thotaupiqueur.brewos.ui.components.SectionCard
 import dev.thotaupiqueur.brewos.ui.theme.Spacing
 import dev.thotaupiqueur.brewos.ui.theme.measurement
@@ -58,26 +58,26 @@ internal fun ScrollingColumn(content: @Composable ColumnScope.() -> Unit) {
 
 @Composable
 internal fun PrimaryAction(label: String, enabled: Boolean = true, onClick: () -> Unit) {
-    Button(
-        onClick = onClick,
-        enabled = enabled,
-        shape = MaterialTheme.shapes.small,
-        modifier = Modifier
+    PrimaryButton(
+        label,
+        onClick,
+        Modifier
             .fillMaxWidth()
             .padding(horizontal = Spacing.l, vertical = Spacing.xs),
-    ) { Text(label) }
+        enabled,
+    )
 }
 
 @Composable
 internal fun SecondaryAction(label: String, enabled: Boolean = true, onClick: () -> Unit) {
-    OutlinedButton(
-        onClick = onClick,
-        enabled = enabled,
-        shape = MaterialTheme.shapes.small,
-        modifier = Modifier
+    SecondaryButton(
+        label,
+        onClick,
+        Modifier
             .fillMaxWidth()
             .padding(horizontal = Spacing.l, vertical = Spacing.xs),
-    ) { Text(label) }
+        enabled,
+    )
 }
 
 @Composable

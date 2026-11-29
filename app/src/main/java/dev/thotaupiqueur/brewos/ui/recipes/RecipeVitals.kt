@@ -30,7 +30,7 @@ data class Vital(val text: String, val basis: VitalBasis)
 
 /**
  * What a recipe card shows first. A null value is not computed: the card says so and never shows
- * a default. The colour is the only input of the glass.
+ * a default. The colour is the only input of the swatch.
  */
 data class RecipeVitals(
     val alcohol: Vital?,

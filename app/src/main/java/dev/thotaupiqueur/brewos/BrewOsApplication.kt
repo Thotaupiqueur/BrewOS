@@ -12,6 +12,7 @@ import dev.thotaupiqueur.brewos.data.catalog.OfflineFirstCatalogRepository
 import dev.thotaupiqueur.brewos.data.water.HubEauWaterQualitySource
 import dev.thotaupiqueur.brewos.profile.ProfileStore
 import dev.thotaupiqueur.brewos.recipes.RecipeStore
+import dev.thotaupiqueur.brewos.share.sharedImportStore
 import dev.thotaupiqueur.brewos.sound.SoundEffect
 import dev.thotaupiqueur.brewos.sound.SoundEffects
 import kotlinx.coroutines.CoroutineScope
@@ -49,6 +50,10 @@ class AppContainer(context: Context) {
         profileStore.reload()
         recipeStore.reload()
         brewingStore.reload()
+    }
+
+    val sharedImport = sharedImportStore(storage.exchanges, profileStore, recipeStore, catalogStore, brewingStore, scope) {
+        Log.e("BrewOS", "Shared file failed", it)
     }
 }
 

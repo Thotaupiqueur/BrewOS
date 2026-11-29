@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -45,7 +44,7 @@ fun PhotoSection(picture: AvatarDraft, name: String) {
     ) {
         AvatarView(picture.avatar, name, size = 72.dp)
         Column {
-            OutlinedButton(
+            SecondaryButton(
                 onClick = { photoPicker.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) },
             ) {
                 Text(stringResource(R.string.choose_photo))
@@ -56,7 +55,7 @@ fun PhotoSection(picture: AvatarDraft, name: String) {
                 }
             }
         }
-        if (picture.isImporting) BeerFillIndicator(stringResource(R.string.loading), size = 32.dp)
+        if (picture.isImporting) LoadingIndicator(stringResource(R.string.loading), size = 32.dp)
     }
     if (picture.failed) {
         Text(

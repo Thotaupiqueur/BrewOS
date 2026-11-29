@@ -37,9 +37,9 @@ fun activeSessions(sessions: List<BrewSession>): List<BrewSession> =
     sessions.filter { it.status != BrewStatus.DONE }.sortedByDescending { it.updatedAt }
 
 /**
- * Share of the brew behind the brewer, for the glass that fills: the brew day counts for a third,
+ * Share of the brew behind the brewer, for the stage rail: the brew day counts for a third,
  * shared between its steps; fermentation and conditioning each start a new third; a finished brew
- * is a full glass. It shows stages passed, never a quantity of beer nor how long is left.
+ * is complete. It shows stages passed, never a quantity of beer nor how long is left.
  */
 fun sessionFill(session: BrewSession): Float = when (session.status) {
     BrewStatus.BREWING -> {

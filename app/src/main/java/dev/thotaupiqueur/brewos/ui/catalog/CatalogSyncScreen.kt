@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,11 +22,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import dev.thotaupiqueur.brewos.R
-import dev.thotaupiqueur.brewos.ui.components.BeerFillIndicator
 import dev.thotaupiqueur.brewos.catalog.CatalogState
 import dev.thotaupiqueur.brewos.catalog.SyncStatus
+import dev.thotaupiqueur.brewos.ui.components.LoadingIndicator
 import dev.thotaupiqueur.brewos.ui.components.Notice
+import dev.thotaupiqueur.brewos.ui.components.PrimaryButton
 import dev.thotaupiqueur.brewos.ui.components.ScreenScaffold
+import dev.thotaupiqueur.brewos.ui.components.SecondaryButton
 import dev.thotaupiqueur.brewos.ui.components.SupportingText
 import dev.thotaupiqueur.brewos.ui.theme.Spacing
 
@@ -65,7 +65,7 @@ fun CatalogSyncScreen(
                     .fillMaxWidth()
                     .padding(horizontal = Spacing.l),
             )
-            Button(
+            PrimaryButton(
                 onClick = { onSynchronize(url) },
                 enabled = !running && url.isNotBlank(),
                 modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s),
@@ -73,7 +73,7 @@ fun CatalogSyncScreen(
                 Text(stringResource(R.string.sync_now))
             }
             if (running) {
-                BeerFillIndicator(
+                LoadingIndicator(
                     stringResource(R.string.sync_running),
                     Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s),
                     size = 40.dp,
@@ -91,7 +91,7 @@ fun CatalogSyncScreen(
                 SupportingText(message, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             }
             if (state.loaded.hasDownload) {
-                OutlinedButton(
+                SecondaryButton(
                     onClick = onRemoveDownload,
                     enabled = !running,
                     modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s),

@@ -398,7 +398,7 @@ internal fun NavGraphBuilder.brewDestinations(
                 val report = Progression.report(
                     Progression.stats(ready.recipes, brewing.data), brewing.data.progress.badges, today,
                 )
-                ProgressScreen(report, brewing.data, today, onProgress = { store.updateProgress(it) }, onBack = back)
+                ProgressScreen(report, brewing.data, onProgress = { store.updateProgress(it) }, onBack = back)
             }
         }
     }

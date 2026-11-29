@@ -33,7 +33,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.thotaupiqueur.brewos.core.formatting.QuantityFormatter
-import dev.thotaupiqueur.brewos.ui.components.Overline
 import dev.thotaupiqueur.brewos.ui.components.rememberAnimationsEnabled
 import dev.thotaupiqueur.brewos.ui.recipes.NumberInput
 import dev.thotaupiqueur.brewos.ui.theme.Spacing
@@ -85,7 +84,7 @@ fun FermentationChart(series: FermentationSeries, formatter: QuantityFormatter, 
         verticalArrangement = Arrangement.spacedBy(Spacing.xs),
     ) {
         Column(Modifier.clearAndSetSemantics { contentDescription = summary }) {
-            Overline("Densité relevée (SG)")
+            Text("Densité relevée (SG)", style = MaterialTheme.typography.labelLarge)
             Row {
                 AxisLabels(sg(gravityScale.max), sg(gravityScale.min), 168.dp)
                 Canvas(
@@ -196,7 +195,7 @@ private fun TemperatureStrip(series: FermentationSeries, formatter: QuantityForm
             .clearAndSetSemantics { contentDescription = summary },
         verticalArrangement = Arrangement.spacedBy(Spacing.xs),
     ) {
-        Overline("Température relevée", color = soft)
+        Text("Température relevée", style = MaterialTheme.typography.labelLarge, color = soft)
         Canvas(
             Modifier
                 .fillMaxWidth()

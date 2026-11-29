@@ -1,4 +1,4 @@
 <resources>
     <!-- Splash screen only: the interface colours are defined in Compose. -->
-    <color name="splash_background">#3A1D0E</color>
+    <color name="splash_background">#111519</color>
 </resources>

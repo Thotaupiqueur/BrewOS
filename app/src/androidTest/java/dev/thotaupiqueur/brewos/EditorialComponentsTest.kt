@@ -1,16 +1,9 @@
 package dev.thotaupiqueur.brewos
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsNotSelected
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import dev.thotaupiqueur.brewos.core.formatting.QuantityFormatter
 import dev.thotaupiqueur.brewos.domain.brew.BrewSession
 import dev.thotaupiqueur.brewos.domain.brew.BrewStatus
@@ -19,7 +12,6 @@ import dev.thotaupiqueur.brewos.domain.recipe.Recipe
 import dev.thotaupiqueur.brewos.ui.brew.BrewStageRail
 import dev.thotaupiqueur.brewos.ui.brew.FermentationChart
 import dev.thotaupiqueur.brewos.ui.brew.fermentationSeries
-import dev.thotaupiqueur.brewos.ui.components.PillFilterRow
 import dev.thotaupiqueur.brewos.ui.theme.BrewOsTheme
 import java.time.Instant
 import org.junit.Rule
@@ -39,20 +31,6 @@ class EditorialComponentsTest {
             FermentationEntry("e$i", t0.plusSeconds(86_400L * (i + 1)), gravity = g)
         },
     )
-
-    @Test
-    fun theChosenPillIsAnnouncedAsSelected() {
-        composeRule.setContent {
-            BrewOsTheme {
-                var chosen by remember { mutableStateOf("a") }
-                PillFilterRow(listOf("a" to "Toutes", "b" to "Favoris"), chosen, onSelect = { chosen = it })
-            }
-        }
-        composeRule.onNodeWithText("TOUTES").assertIsSelected()
-        composeRule.onNodeWithText("FAVORIS").assertIsNotSelected().performClick()
-        composeRule.onNodeWithText("FAVORIS").assertIsSelected()
-        composeRule.onNodeWithText("TOUTES").assertIsNotSelected()
-    }
 
     @Test
     fun theFermentationCurveIsReadInOneSentence() {

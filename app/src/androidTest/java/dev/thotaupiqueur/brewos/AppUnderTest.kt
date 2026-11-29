@@ -2,8 +2,8 @@ package dev.thotaupiqueur.brewos
 
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
+import androidx.compose.ui.test.performClick
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.thotaupiqueur.brewos.brew.BrewingServices
 import dev.thotaupiqueur.brewos.brew.BrewingStore
@@ -12,22 +12,27 @@ import dev.thotaupiqueur.brewos.data.BrewOsStorage
 import dev.thotaupiqueur.brewos.data.catalog.BundledCatalogRepository
 import dev.thotaupiqueur.brewos.data.catalog.OfflineFirstCatalogRepository
 import dev.thotaupiqueur.brewos.data.catalog.SupplementedCatalogRepository
+import dev.thotaupiqueur.brewos.domain.exchange.ExchangeModule
+import dev.thotaupiqueur.brewos.domain.exchange.ExportRequest
 import dev.thotaupiqueur.brewos.domain.water.WaterImport
 import dev.thotaupiqueur.brewos.domain.water.WaterQualitySource
 import dev.thotaupiqueur.brewos.domain.water.WaterSector
 import dev.thotaupiqueur.brewos.domain.water.WaterSourceException
 import dev.thotaupiqueur.brewos.profile.ProfileStore
 import dev.thotaupiqueur.brewos.recipes.RecipeStore
+import dev.thotaupiqueur.brewos.share.SharedImportStore
+import dev.thotaupiqueur.brewos.share.sharedImportStore
 import dev.thotaupiqueur.brewos.ui.BrewOsApp
-import java.io.File
-import java.io.IOException
-import java.net.URI
-import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
+import java.io.File
+import java.io.IOException
+import java.net.URI
+import java.time.Instant
+import java.time.LocalDate
 
 /**
  * The real screens, storage and bundled catalogue, in a database and a folder of their own. Only the
@@ -45,6 +50,7 @@ class AppUnderTest(
     private val catalogDirectory = File(context.cacheDir, "$name-catalog")
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private lateinit var storage: BrewOsStorage
+    private lateinit var sharedImport: SharedImportStore
 
     val requests = mutableListOf<URI>()
 
@@ -83,7 +89,10 @@ class AppUnderTest(
             recipeStore.reload()
             brewingStore.reload()
         }
-        composeRule.setContent { BrewOsApp(profileStore, recipeStore, catalogStore, brewing) }
+        sharedImport = sharedImportStore(
+            storage.exchanges, profileStore, recipeStore, catalogStore, brewingStore, scope,
+        )
+        composeRule.setContent { BrewOsApp(profileStore, recipeStore, catalogStore, brewing, sharedImport) }
         waitForText(if (firstLaunch) "Préparez votre profil de brassage" else "Yuzu Haze")
         if (!firstLaunch && onRecipes) openTab("Recettes")
     }
@@ -100,6 +109,14 @@ class AppUnderTest(
         context.deleteDatabase(database)
         catalogDirectory.deleteRecursively()
     }
+
+    /** The exchange file of every stored recipe. */
+    fun exportRecipes(): String = runBlocking {
+        storage.exchanges.export(ExportRequest(setOf(ExchangeModule.RECIPES)), Instant.now())
+    }
+
+    /** Receives a file, as when another application opens or shares it. */
+    fun receive(text: String) = composeRule.runOnIdle { sharedImport.open { text } }
 
     fun storedProfile() = runBlocking { storage.userProfiles.loadOrCreate() }
 

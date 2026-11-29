@@ -18,7 +18,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,9 +30,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import dev.thotaupiqueur.brewos.R
-import dev.thotaupiqueur.brewos.ui.SlateUnderStatusBar
-import dev.thotaupiqueur.brewos.ui.art.BrewScene
-import dev.thotaupiqueur.brewos.ui.theme.BrewPalette
 import dev.thotaupiqueur.brewos.ui.theme.Spacing
 
 /** Frame of a recipe or catalogue screen: title, optional back button and error banner. */
@@ -46,11 +42,8 @@ fun ScreenScaffold(
     floatingActionButton: @Composable () -> Unit = {},
     errorMessage: String? = null,
     onDismissError: () -> Unit = {},
-    /** A slate top bar that continues into the hero of the screen. */
-    slateTopBar: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    if (slateTopBar) SlateUnderStatusBar()
     Scaffold(
         topBar = {
             TopAppBar(
@@ -61,17 +54,6 @@ fun ScreenScaffold(
                     }
                 },
                 actions = { actions() },
-                colors = if (slateTopBar) {
-                    TopAppBarDefaults.topAppBarColors(
-                        containerColor = BrewPalette.CellarRaised,
-                        scrolledContainerColor = BrewPalette.CellarRaised,
-                        navigationIconContentColor = BrewPalette.Foam,
-                        titleContentColor = BrewPalette.Foam,
-                        actionIconContentColor = BrewPalette.Foam,
-                    )
-                } else {
-                    TopAppBarDefaults.topAppBarColors()
-                },
             )
         },
         floatingActionButton = floatingActionButton,
@@ -116,7 +98,7 @@ fun ErrorBanner(message: String, onDismiss: () -> Unit) {
 fun LoadingContent() {
     val description = stringResource(R.string.loading)
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        BeerFillIndicator(description)
+        LoadingIndicator(description)
     }
 }
 
@@ -126,8 +108,6 @@ fun MessageContent(
     message: String,
     actionLabel: String? = null,
     onAction: () -> Unit = {},
-    /** For an empty list, not for a failure: a brewing scene above the message. */
-    illustrated: Boolean = false,
 ) {
     Column(
         Modifier
@@ -136,7 +116,6 @@ fun MessageContent(
         verticalArrangement = Arrangement.spacedBy(Spacing.m, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (illustrated) BrewScene()
         Text(message, textAlign = TextAlign.Center)
         if (actionLabel != null) {
             TextButton(onClick = onAction) { Text(actionLabel) }

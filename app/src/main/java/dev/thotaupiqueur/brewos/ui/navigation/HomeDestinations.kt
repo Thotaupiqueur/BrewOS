@@ -2,11 +2,11 @@ package dev.thotaupiqueur.brewos.ui.navigation
 
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
-import dev.thotaupiqueur.brewos.R
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import dev.thotaupiqueur.brewos.R
 import dev.thotaupiqueur.brewos.brew.BrewingStore
 import dev.thotaupiqueur.brewos.catalog.CatalogStore
 import dev.thotaupiqueur.brewos.core.formatting.QuantityFormatter
@@ -28,7 +28,6 @@ import dev.thotaupiqueur.brewos.ui.home.activeSessions
 import dev.thotaupiqueur.brewos.ui.home.nextAction
 import dev.thotaupiqueur.brewos.ui.home.recentActivity
 import dev.thotaupiqueur.brewos.ui.home.recipeOnTheBench
-import dev.thotaupiqueur.brewos.ui.home.sessionFill
 import dev.thotaupiqueur.brewos.ui.profile.ProfileActions
 import dev.thotaupiqueur.brewos.ui.profile.ProfileScreen
 import dev.thotaupiqueur.brewos.ui.profile.ProfileStats
@@ -56,7 +55,7 @@ internal fun homeContent(
     val active = activeSessions(brewing.sessions)
     val brew = active.firstOrNull()?.let {
         // The colour of a brew is that of its recipe copy; the equipment does not change it.
-        HomeBrew(it, recipeVitals(it.recipe, catalog, null, formatter), sessionFill(it), nextAction(it))
+        HomeBrew(it, recipeVitals(it.recipe, catalog, null, formatter), nextAction(it))
     }
     val bench = recipeOnTheBench(recipes, excluding = brew?.session?.recipe?.id)?.let(::withVitals)
     val featured = setOfNotNull(bench?.recipe?.id)

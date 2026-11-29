@@ -8,9 +8,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.ui.unit.dp
-import dev.thotaupiqueur.brewos.ui.beer.BeerGlass
-import dev.thotaupiqueur.brewos.ui.home.sessionFill
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -31,11 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
-import dev.thotaupiqueur.brewos.sound.LocalSounds
-import dev.thotaupiqueur.brewos.sound.SoundEffect
-import dev.thotaupiqueur.brewos.ui.theme.BadgeTone
-import dev.thotaupiqueur.brewos.ui.theme.LocalDarkTheme
-import dev.thotaupiqueur.brewos.ui.theme.badgeColors
+import androidx.compose.ui.unit.dp
 import dev.thotaupiqueur.brewos.core.calculation.ForcedCarbonationCalculator
 import dev.thotaupiqueur.brewos.core.calculation.ForcedCarbonationInput
 import dev.thotaupiqueur.brewos.core.calculation.PrimingCalculator
@@ -55,22 +48,28 @@ import dev.thotaupiqueur.brewos.domain.brew.MeasurementKind
 import dev.thotaupiqueur.brewos.domain.brew.PackagingMethod
 import dev.thotaupiqueur.brewos.domain.brew.RecalibrationProposal
 import dev.thotaupiqueur.brewos.domain.recipe.Estimate
+import dev.thotaupiqueur.brewos.sound.LocalSounds
+import dev.thotaupiqueur.brewos.sound.SoundEffect
 import dev.thotaupiqueur.brewos.ui.components.ConfirmDialog
 import dev.thotaupiqueur.brewos.ui.components.MeasureRow
 import dev.thotaupiqueur.brewos.ui.components.ScreenScaffold
+import dev.thotaupiqueur.brewos.ui.components.SectionCard
 import dev.thotaupiqueur.brewos.ui.components.SectionHeader
 import dev.thotaupiqueur.brewos.ui.components.SelectField
 import dev.thotaupiqueur.brewos.ui.components.SupportingText
 import dev.thotaupiqueur.brewos.ui.recipes.FormField
 import dev.thotaupiqueur.brewos.ui.recipes.NumberInput
+import dev.thotaupiqueur.brewos.ui.theme.BadgeTone
+import dev.thotaupiqueur.brewos.ui.theme.LocalDarkTheme
 import dev.thotaupiqueur.brewos.ui.theme.Spacing
+import dev.thotaupiqueur.brewos.ui.theme.badgeColors
 import dev.thotaupiqueur.brewos.ui.theme.measurement
+import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.UUID
-import kotlinx.coroutines.delay
 
 private val DATE_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm", Locale.FRANCE)
 
@@ -173,22 +172,11 @@ fun SessionScreen(
     }
 }
 
-/**
- * Where the brew stands: an empty-coloured glass graduated at each stage boundary, poured to the
- * share of stages passed, and the stage rail. The brew screen computes no colour, so none is drawn.
- */
+/** Where the brew stands: the four stages, and the share of them already passed. */
 @Composable
 private fun SessionProgress(session: BrewSession) {
-    val stage = "Étape ${session.status.ordinal + 1} sur 4 : ${session.status.label}"
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Spacing.l, vertical = Spacing.s),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.l),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        BeerGlass(null, fill = sessionFill(session), height = 76.dp, description = stage, marks = STAGE_MARKS)
-        BrewStageRail(session, Modifier.weight(1f))
+    SectionCard {
+        BrewStageRail(session, Modifier.padding(horizontal = Spacing.s, vertical = Spacing.xs))
     }
 }
 

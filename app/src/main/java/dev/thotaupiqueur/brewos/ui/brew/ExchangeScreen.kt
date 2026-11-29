@@ -31,7 +31,7 @@ import dev.thotaupiqueur.brewos.brew.ExchangeViewModel
 import dev.thotaupiqueur.brewos.brew.PendingImport
 import dev.thotaupiqueur.brewos.domain.exchange.ExchangeModule
 import dev.thotaupiqueur.brewos.domain.recipe.Recipe
-import dev.thotaupiqueur.brewos.ui.components.BeerFillIndicator
+import dev.thotaupiqueur.brewos.ui.components.LoadingIndicator
 import dev.thotaupiqueur.brewos.ui.components.ScreenScaffold
 import dev.thotaupiqueur.brewos.ui.components.SectionCard
 import dev.thotaupiqueur.brewos.ui.components.SectionHeader
@@ -126,7 +126,7 @@ fun ExchangeScreen(viewModel: ExchangeViewModel, recipes: List<Recipe>, onBack: 
                 open.launch(arrayOf("*/*"))
             }
             if (state.busy) {
-                BeerFillIndicator(stringResource(R.string.loading), Modifier.padding(horizontal = Spacing.l), size = 40.dp)
+                LoadingIndicator(stringResource(R.string.loading), Modifier.padding(horizontal = Spacing.l), size = 40.dp)
             }
             state.message?.let {
                 SupportingText(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite })

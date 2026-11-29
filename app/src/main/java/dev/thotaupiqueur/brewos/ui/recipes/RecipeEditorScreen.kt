@@ -14,8 +14,6 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.ui.graphics.Color
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Tab
@@ -28,6 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -43,6 +42,7 @@ import dev.thotaupiqueur.brewos.domain.recipe.RecipeDifficulty
 import dev.thotaupiqueur.brewos.domain.recipe.RecipeIngredient
 import dev.thotaupiqueur.brewos.ui.components.ConfirmDialog
 import dev.thotaupiqueur.brewos.ui.components.ScreenScaffold
+import dev.thotaupiqueur.brewos.ui.components.SecondaryButton
 import dev.thotaupiqueur.brewos.ui.components.SectionCard
 import dev.thotaupiqueur.brewos.ui.components.SectionHeader
 import dev.thotaupiqueur.brewos.ui.components.SelectField
@@ -244,7 +244,7 @@ private fun IngredientSection(section: EditorSection, viewModel: RecipeEditorVie
             }
         }
     }
-    OutlinedButton(
+    SecondaryButton(
         onClick = { viewModel.startIngredient(null, section.newIngredientKind ?: IngredientKind.MALT) },
         modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s),
     ) {

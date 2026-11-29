@@ -13,10 +13,12 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
@@ -32,8 +34,10 @@ import dev.thotaupiqueur.brewos.core.formatting.QuantityFormatter
 import dev.thotaupiqueur.brewos.profile.ProfileState
 import dev.thotaupiqueur.brewos.profile.ProfileStore
 import dev.thotaupiqueur.brewos.recipes.RecipeStore
-import dev.thotaupiqueur.brewos.ui.components.BrewTab
-import dev.thotaupiqueur.brewos.ui.components.BrewTabBar
+import dev.thotaupiqueur.brewos.share.SharedImportState
+import dev.thotaupiqueur.brewos.share.SharedImportStore
+import dev.thotaupiqueur.brewos.ui.components.BottomBar
+import dev.thotaupiqueur.brewos.ui.components.BottomTab
 import dev.thotaupiqueur.brewos.ui.settings.AppearanceScreen
 import dev.thotaupiqueur.brewos.ui.settings.ProfileEditScreen
 import dev.thotaupiqueur.brewos.ui.settings.ProfileEditViewModel
@@ -58,6 +62,7 @@ fun BrewOsNavHost(
     recipeStore: RecipeStore,
     catalogStore: CatalogStore,
     brewing: BrewingServices,
+    sharedImport: SharedImportStore,
 ) {
     val navController = rememberNavController()
     val currentEntry by navController.currentBackStackEntryAsState()
@@ -65,6 +70,14 @@ fun BrewOsNavHost(
     // The destinations are built once: they read the latest values through these.
     val profileState by rememberUpdatedState(state)
     val formatter = { QuantityFormatter(profileState.profile.units) }
+
+    // A received recipe file opens its preview above the current screen, which is kept.
+    val importState by sharedImport.state.collectAsStateWithLifecycle()
+    val importing = importState != SharedImportState.Idle
+    LaunchedEffect(importing, currentRoute) {
+        // The route is null until the graph is set.
+        if (importing && currentRoute != null && currentRoute != Routes.IMPORT) navController.open(Routes.IMPORT)
+    }
 
     Scaffold(
         // Each screen handles the system bars itself; only the tab bar takes room here.
@@ -88,7 +101,8 @@ fun BrewOsNavHost(
                 .consumeWindowInsets(bottom),
         ) {
             homeDestinations(navController, profileStore, { profileState }, recipeStore, catalogStore, brewing.store, formatter)
-            recipeDestinations(navController, recipeStore, catalogStore, brewing.store, formatter)
+            recipeDestinations(navController, recipeStore, catalogStore, brewing.store, brewing.exchanges, formatter)
+            importDestination(navController, sharedImport, catalogStore, brewing.store, formatter)
             brewDestinations(navController, brewing, recipeStore, catalogStore, formatter)
             catalogDestinations(navController, catalogStore, recipeStore, formatter)
             settingsDestinations(navController, profileStore) { profileState }
@@ -98,8 +112,8 @@ fun BrewOsNavHost(
 
 @Composable
 private fun TabBar(navController: NavController, currentRoute: String?) {
-    BrewTabBar(
-        tabs = Tab.entries.map { BrewTab(it, stringResource(it.label), it.icon) },
+    BottomBar(
+        tabs = Tab.entries.map { BottomTab(it, stringResource(it.label), it.icon) },
         selected = Tab.entries.firstOrNull { it.route == currentRoute },
         onSelect = { navController.openTab(it.route) },
     )

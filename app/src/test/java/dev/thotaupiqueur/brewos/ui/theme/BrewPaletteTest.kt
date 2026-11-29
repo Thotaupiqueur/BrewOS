@@ -24,27 +24,12 @@ class BrewPaletteTest {
         assertTrue(contrastRatio(BrewPalette.CellarLine, BrewPalette.Cellar) < 3f)
     }
 
-    /** The chosen pill filter: light text on slate in the light theme, slate on foam in the dark one. */
-    @Test
-    fun theChosenPillIsReadableInBothThemes() {
-        assertTrue(contrastRatio(BrewPalette.Foam, BrewPalette.Cellar) >= MIN_TEXT_CONTRAST)
-    }
-
     /** The parchment label blocks keep their own inks in both themes. */
     @Test
     fun theInksAreReadableOnParchment() {
         listOf(BrewPalette.Ink, BrewPalette.InkMuted, BrewPalette.CopperInk).forEach { ink ->
             val ratio = contrastRatio(ink, BrewPalette.Parchment)
             assertTrue("$ink: $ratio", ratio >= MIN_TEXT_CONTRAST)
-        }
-    }
-
-    /** The ticket button and the chosen tab: slate words on copper and on foam. */
-    @Test
-    fun theTicketButtonAndTheChosenTabAreReadable() {
-        listOf(BrewPalette.CopperLight, BrewPalette.Foam).forEach { fill ->
-            val ratio = contrastRatio(BrewPalette.Ink, fill)
-            assertTrue("$fill: $ratio", ratio >= MIN_TEXT_CONTRAST)
         }
     }
 

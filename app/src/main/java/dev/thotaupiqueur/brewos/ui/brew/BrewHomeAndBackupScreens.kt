@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,44 +21,38 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import dev.thotaupiqueur.brewos.ui.art.BrewScene
 import androidx.compose.ui.unit.dp
-import dev.thotaupiqueur.brewos.ui.components.BeerFillIndicator
-import dev.thotaupiqueur.brewos.ui.theme.Spacing
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.thotaupiqueur.brewos.R
 import dev.thotaupiqueur.brewos.brew.BackupViewModel
 import dev.thotaupiqueur.brewos.domain.brew.BrewSession
 import dev.thotaupiqueur.brewos.domain.brew.BrewStatus
-import dev.thotaupiqueur.brewos.ui.beer.BeerGlass
+import dev.thotaupiqueur.brewos.ui.components.BeerSwatch
+import dev.thotaupiqueur.brewos.ui.components.CardRow
 import dev.thotaupiqueur.brewos.ui.components.ConfirmDialog
-import dev.thotaupiqueur.brewos.ui.components.Hairline
-import dev.thotaupiqueur.brewos.ui.components.Overline
-import dev.thotaupiqueur.brewos.ui.components.LinkRow
+import dev.thotaupiqueur.brewos.ui.components.LoadingIndicator
 import dev.thotaupiqueur.brewos.ui.components.ScreenScaffold
+import dev.thotaupiqueur.brewos.ui.components.SectionCard
 import dev.thotaupiqueur.brewos.ui.components.SectionHeader
 import dev.thotaupiqueur.brewos.ui.components.SupportingText
 import dev.thotaupiqueur.brewos.ui.home.activeSessions
 import dev.thotaupiqueur.brewos.ui.home.nextAction
 import dev.thotaupiqueur.brewos.ui.home.nextActionText
-import dev.thotaupiqueur.brewos.ui.home.sessionFill
 import dev.thotaupiqueur.brewos.ui.recipes.RecipeVitals
-import dev.thotaupiqueur.brewos.ui.recipes.glassDescription
-import java.io.ByteArrayOutputStream
-import java.io.IOException
-import java.time.LocalDate
+import dev.thotaupiqueur.brewos.ui.recipes.swatchDescription
+import dev.thotaupiqueur.brewos.ui.theme.Spacing
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.time.LocalDate
 
-/**
- * Brews in progress first, as glasses that fill stage after stage, then finished ones; the
- * brewery set-up (equipment, waters) below.
- */
+/** Brews in progress first, with their stages, then finished ones; the brewery set-up below. */
 @Composable
 fun BrewHomeScreen(
     sessions: List<BrewSession>,
-    /** Key values of each brew's recipe copy, by brew identifier: only the colour is drawn. */
+    /** Key values of each brew's recipe copy, by brew identifier: only the colour is shown. */
     vitals: Map<String, RecipeVitals>,
     onOpenSession: (String) -> Unit,
     onOpenEquipment: () -> Unit,
@@ -66,51 +61,54 @@ fun BrewHomeScreen(
     ScreenScaffold(stringResource(R.string.tab_brew)) {
         ScrollingColumn {
             if (sessions.isEmpty()) {
-                BrewScene(Modifier.align(Alignment.CenterHorizontally).padding(top = Spacing.l))
                 SupportingText(stringResource(R.string.brew_empty))
             }
             val active = activeSessions(sessions)
             if (active.isNotEmpty()) SectionHeader(stringResource(R.string.brew_active))
-            active.forEachIndexed { index, session ->
-                if (index > 0) Hairline()
+            active.forEach { session ->
                 SessionCard(session, vitals[session.id] ?: RecipeVitals.NONE) { onOpenSession(session.id) }
             }
             val finished = sessions.filter { it.status == BrewStatus.DONE }.sortedByDescending { it.updatedAt }
             if (finished.isNotEmpty()) SectionHeader(stringResource(R.string.brew_finished))
-            finished.forEachIndexed { index, session ->
-                if (index > 0) Hairline()
+            finished.forEach { session ->
                 SessionCard(session, vitals[session.id] ?: RecipeVitals.NONE) { onOpenSession(session.id) }
             }
 
             SectionHeader(stringResource(R.string.brew_setup))
-            LinkRow("Matériel", "Profils, volumes, pertes et rendement", onOpenEquipment)
-            LinkRow("Eaux", "Analyses par commune ou saisies", onOpenWater)
+            SectionCard {
+                CardRow("Matériel", "Profils, volumes, pertes et rendement", onClick = onOpenEquipment)
+                HorizontalDivider()
+                CardRow("Eaux", "Analyses par commune ou saisies", onClick = onOpenWater)
+            }
         }
     }
 }
 
-/** A brew in the list: its glass graduated by stage, its name, its rail and next action. No card. */
+/** A brew in the list: its swatch and name, then its stages and next action while it runs. */
 @Composable
 private fun SessionCard(session: BrewSession, vitals: RecipeVitals, onOpen: () -> Unit) {
-    val stage = stringResource(R.string.home_stage_fill, session.status.ordinal + 1, session.status.label)
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onOpen)
-            .padding(horizontal = Spacing.l, vertical = Spacing.m),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.m),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        BeerGlass(
-            vitals.color,
-            fill = sessionFill(session),
-            height = 80.dp,
-            description = "${glassDescription(vitals)}. $stage",
-            marks = STAGE_MARKS,
-        )
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            Overline(session.startedAt.display())
-            Text(session.recipe.name, style = MaterialTheme.typography.titleLarge)
+    SectionCard {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clickable(role = Role.Button, onClick = onOpen)
+                .padding(horizontal = Spacing.l, vertical = Spacing.s),
+            verticalArrangement = Arrangement.spacedBy(Spacing.s),
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                BeerSwatch(vitals.color, swatchDescription(vitals))
+                Column(Modifier.weight(1f)) {
+                    Text(session.recipe.name, style = MaterialTheme.typography.titleLarge)
+                    Text(
+                        session.startedAt.display(),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
             if (session.status != BrewStatus.DONE) {
                 BrewStageRail(session)
                 Text(
@@ -204,7 +202,7 @@ fun BackupScreen(viewModel: BackupViewModel, onBack: () -> Unit) {
                 open.launch(arrayOf("*/*"))
             }
             if (state.busy) {
-                BeerFillIndicator("Restauration en cours", Modifier.padding(horizontal = Spacing.l), size = 40.dp)
+                LoadingIndicator("Restauration en cours", Modifier.padding(horizontal = Spacing.l), size = 40.dp)
                 SupportingText("Restauration en cours…")
             }
             state.message?.let { SupportingText(it) }

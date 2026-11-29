@@ -1,26 +1,20 @@
 package dev.thotaupiqueur.brewos.ui.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -44,16 +38,14 @@ import dev.thotaupiqueur.brewos.ui.art.EngravedHop
 import dev.thotaupiqueur.brewos.ui.recipes.VitalCellModel
 import dev.thotaupiqueur.brewos.ui.recipes.cellDescription
 import dev.thotaupiqueur.brewos.ui.theme.BrewPalette
-import dev.thotaupiqueur.brewos.ui.theme.LabelShapes
 import dev.thotaupiqueur.brewos.ui.theme.LocalDarkTheme
 import dev.thotaupiqueur.brewos.ui.theme.Spacing
 import dev.thotaupiqueur.brewos.ui.theme.overline
 import dev.thotaupiqueur.brewos.ui.theme.posterFigure
-import dev.thotaupiqueur.brewos.ui.theme.ticket
 
 /*
  * The building blocks of a brewery label: inks that go with a surface, a double-ruled frame, a spec
- * grid, a ticket button and a section title framed by engraved hops.
+ * grid and a section title framed by engraved hops.
  */
 
 /** The inks that stay readable on one kind of surface. */
@@ -165,35 +157,6 @@ private fun SpecCell(cell: VitalCellModel, ink: LabelInk, modifier: Modifier) {
             color = ink.soft,
             textAlign = TextAlign.Center,
         )
-    }
-}
-
-/**
- * The main action, shaped as a ticket with cut corners. Its words keep their own case: they are
- * read as typed. On a light surface, a slate edge parts it from the paper.
- */
-@Composable
-fun TicketButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    onDark: Boolean = false,
-    content: @Composable RowScope.() -> Unit,
-) {
-    Button(
-        onClick = onClick,
-        shape = LabelShapes.ticket,
-        colors = ButtonDefaults.buttonColors(containerColor = BrewPalette.CopperLight, contentColor = BrewPalette.Ink),
-        border = if (onDark) null else BorderStroke(2.dp, BrewPalette.Ink),
-        contentPadding = PaddingValues(horizontal = Spacing.xl, vertical = Spacing.m),
-        modifier = modifier.heightIn(min = 56.dp),
-        content = content,
-    )
-}
-
-@Composable
-fun TicketButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, onDark: Boolean = false) {
-    TicketButton(onClick, modifier, onDark) {
-        Text(label, style = MaterialTheme.typography.ticket, textAlign = TextAlign.Center)
     }
 }
 

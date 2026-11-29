@@ -14,4 +14,13 @@ class LevelTitleTest {
         // Every badge held: the highest level.
         assertEquals(R.string.level_master, levelTitle(1 + Badge.entries.size))
     }
+
+    /** The bar says what is held, never more: it is the share of badges held. */
+    @Test
+    fun theLevelBarIsTheShareOfBadgesHeld() {
+        assertEquals(0f, levelProgress(held = 0, total = 9), 0f)
+        assertEquals(1f / 3, levelProgress(held = 3, total = 9), 1e-6f)
+        assertEquals(1f, levelProgress(held = 9, total = 9), 0f)
+        assertEquals(0f, levelProgress(held = 0, total = 0), 0f)
+    }
 }
