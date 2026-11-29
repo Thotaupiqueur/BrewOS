@@ -47,18 +47,3 @@ const val TABULAR_NUMBERS = "tnum"
 /** Style of any measured or computed value. */
 val Typography.measurement: TextStyle
     get() = bodyLarge.copy(fontWeight = FontWeight.SemiBold, fontFeatureSettings = TABULAR_NUMBERS)
-
-// Unused by the application: only the former label files still compile against these four styles,
-// until their removal is authorised.
-
-val Typography.overline: TextStyle
-    get() = labelLarge
-
-val Typography.specFigure: TextStyle
-    get() = titleLarge.copy(fontFeatureSettings = TABULAR_NUMBERS)
-
-val Typography.posterFigure: TextStyle
-    get() = headlineSmall.copy(fontFeatureSettings = TABULAR_NUMBERS)
-
-val Typography.ticket: TextStyle
-    get() = titleMedium

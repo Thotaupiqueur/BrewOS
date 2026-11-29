@@ -346,8 +346,6 @@
     <string name="tab_profile">Profil</string>
 
     <string name="recipe_detail_title">Détails</string>
-    <string name="spec_malts">Malts</string>
-    <string name="spec_hops">Houblons</string>
     <string name="vital_alcohol">Alcool</string>
     <string name="vital_bitterness">Amertume</string>
     <string name="vital_color">Couleur</string>

@@ -61,7 +61,7 @@ fun vitalCells(vitals: RecipeVitals, withVolume: Boolean = true): List<VitalCell
 }
 
 @Composable
-internal fun cellDescription(cell: VitalCellModel): String = when {
+private fun cellDescription(cell: VitalCellModel): String = when {
     cell.value == null -> stringResource(R.string.vital_description_missing, cell.label)
     cell.basis == null -> "${cell.label} : ${cell.value}"
     else -> stringResource(R.string.vital_description, cell.label, cell.value, cell.basis)
