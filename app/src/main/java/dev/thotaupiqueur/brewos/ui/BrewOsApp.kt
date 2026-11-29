@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.thotaupiqueur.brewos.brew.BrewingServices
 import dev.thotaupiqueur.brewos.catalog.CatalogStore
@@ -36,10 +37,11 @@ fun BrewOsApp(
     val state by profileStore.state.collectAsStateWithLifecycle()
     val appearance = (state as? ProfileState.Ready)?.profile?.appearance ?: AppearancePreference.SYSTEM
     val darkTheme = appearance.isDark(isSystemInDarkTheme())
-    SystemBarsEffect(darkTheme)
+    val slateBars = remember { SlateBars() }
+    SystemBarsEffect(darkTheme, slateBars)
 
     BrewOsTheme(darkTheme = darkTheme) {
-        CompositionLocalProvider(LocalSounds provides sounds) {
+        CompositionLocalProvider(LocalSounds provides sounds, LocalSlateBars provides slateBars) {
         Surface {
             when (val current = state) {
                 ProfileState.Loading -> LaunchScreen()
@@ -55,12 +57,21 @@ fun BrewOsApp(
     }
 }
 
-/** Keeps the system bar icons readable when the chosen appearance differs from the system one. */
+/**
+ * Keeps the system bar icons readable when the chosen appearance differs from the system one, and
+ * turns them light over a slate surface.
+ */
 @Composable
-private fun SystemBarsEffect(darkTheme: Boolean) {
+private fun SystemBarsEffect(darkTheme: Boolean, slate: SlateBars) {
     val activity = LocalActivity.current as? ComponentActivity ?: return
+    val statusOnSlate = slate.statusBar
+    val navigationOnSlate = slate.navigationBar
     SideEffect {
-        val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { darkTheme }
-        activity.enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+        fun style(onSlate: Boolean) = if (onSlate) {
+            SystemBarStyle.dark(Color.TRANSPARENT)
+        } else {
+            SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { darkTheme }
+        }
+        activity.enableEdgeToEdge(statusBarStyle = style(statusOnSlate), navigationBarStyle = style(navigationOnSlate))
     }
 }

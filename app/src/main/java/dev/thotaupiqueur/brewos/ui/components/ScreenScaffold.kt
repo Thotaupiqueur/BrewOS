@@ -18,6 +18,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,7 +31,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import dev.thotaupiqueur.brewos.R
+import dev.thotaupiqueur.brewos.ui.SlateUnderStatusBar
 import dev.thotaupiqueur.brewos.ui.art.BrewScene
+import dev.thotaupiqueur.brewos.ui.theme.BrewPalette
 import dev.thotaupiqueur.brewos.ui.theme.Spacing
 
 /** Frame of a recipe or catalogue screen: title, optional back button and error banner. */
@@ -43,8 +46,11 @@ fun ScreenScaffold(
     floatingActionButton: @Composable () -> Unit = {},
     errorMessage: String? = null,
     onDismissError: () -> Unit = {},
+    /** A slate top bar that continues into the hero of the screen. */
+    slateTopBar: Boolean = false,
     content: @Composable () -> Unit,
 ) {
+    if (slateTopBar) SlateUnderStatusBar()
     Scaffold(
         topBar = {
             TopAppBar(
@@ -55,6 +61,17 @@ fun ScreenScaffold(
                     }
                 },
                 actions = { actions() },
+                colors = if (slateTopBar) {
+                    TopAppBarDefaults.topAppBarColors(
+                        containerColor = BrewPalette.CellarRaised,
+                        scrolledContainerColor = BrewPalette.CellarRaised,
+                        navigationIconContentColor = BrewPalette.Foam,
+                        titleContentColor = BrewPalette.Foam,
+                        actionIconContentColor = BrewPalette.Foam,
+                    )
+                } else {
+                    TopAppBarDefaults.topAppBarColors()
+                },
             )
         },
         floatingActionButton = floatingActionButton,

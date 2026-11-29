@@ -29,4 +29,37 @@ class BrewPaletteTest {
     fun theChosenPillIsReadableInBothThemes() {
         assertTrue(contrastRatio(BrewPalette.Foam, BrewPalette.Cellar) >= MIN_TEXT_CONTRAST)
     }
+
+    /** The parchment label blocks keep their own inks in both themes. */
+    @Test
+    fun theInksAreReadableOnParchment() {
+        listOf(BrewPalette.Ink, BrewPalette.InkMuted, BrewPalette.CopperInk).forEach { ink ->
+            val ratio = contrastRatio(ink, BrewPalette.Parchment)
+            assertTrue("$ink: $ratio", ratio >= MIN_TEXT_CONTRAST)
+        }
+    }
+
+    /** The ticket button and the chosen tab: slate words on copper and on foam. */
+    @Test
+    fun theTicketButtonAndTheChosenTabAreReadable() {
+        listOf(BrewPalette.CopperLight, BrewPalette.Foam).forEach { fill ->
+            val ratio = contrastRatio(BrewPalette.Ink, fill)
+            assertTrue("$fill: $ratio", ratio >= MIN_TEXT_CONTRAST)
+        }
+    }
+
+    /** Framing engravings are meant to be seen: at least the contrast of a graphical object. */
+    @Test
+    fun theFramingEngravingsAreClearlyVisible() {
+        listOf(
+            BrewPalette.EngravingOnDark to BrewPalette.Cellar,
+            BrewPalette.EngravingOnDark to BrewPalette.CellarRaised,
+            BrewPalette.EngravingOnLight to BrewPalette.Parchment,
+            BrewPalette.EngravingOnLight to brewOsColorScheme(null, dark = false).background,
+            BrewPalette.EngravingOnDark to brewOsColorScheme(null, dark = true).background,
+        ).forEach { (line, behind) ->
+            val ratio = contrastRatio(line, behind)
+            assertTrue("$line on $behind: $ratio", ratio >= 3f)
+        }
+    }
 }

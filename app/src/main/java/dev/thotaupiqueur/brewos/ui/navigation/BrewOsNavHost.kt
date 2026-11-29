@@ -11,16 +11,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -37,6 +32,8 @@ import dev.thotaupiqueur.brewos.core.formatting.QuantityFormatter
 import dev.thotaupiqueur.brewos.profile.ProfileState
 import dev.thotaupiqueur.brewos.profile.ProfileStore
 import dev.thotaupiqueur.brewos.recipes.RecipeStore
+import dev.thotaupiqueur.brewos.ui.components.BrewTab
+import dev.thotaupiqueur.brewos.ui.components.BrewTabBar
 import dev.thotaupiqueur.brewos.ui.settings.AppearanceScreen
 import dev.thotaupiqueur.brewos.ui.settings.ProfileEditScreen
 import dev.thotaupiqueur.brewos.ui.settings.ProfileEditViewModel
@@ -101,16 +98,11 @@ fun BrewOsNavHost(
 
 @Composable
 private fun TabBar(navController: NavController, currentRoute: String?) {
-    NavigationBar {
-        Tab.entries.forEach { tab ->
-            NavigationBarItem(
-                selected = currentRoute == tab.route,
-                onClick = { navController.openTab(tab.route) },
-                icon = { Icon(painterResource(tab.icon), contentDescription = null) },
-                label = { Text(stringResource(tab.label)) },
-            )
-        }
-    }
+    BrewTabBar(
+        tabs = Tab.entries.map { BrewTab(it, stringResource(it.label), it.icon) },
+        selected = Tab.entries.firstOrNull { it.route == currentRoute },
+        onSelect = { navController.openTab(it.route) },
+    )
 }
 
 private fun NavGraphBuilder.settingsDestinations(

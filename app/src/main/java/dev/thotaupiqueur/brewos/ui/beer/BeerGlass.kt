@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import dev.thotaupiqueur.brewos.core.units.BeerColor
 import dev.thotaupiqueur.brewos.ui.components.rememberAnimationsEnabled
 import dev.thotaupiqueur.brewos.ui.theme.BeerColorRenderer
+import dev.thotaupiqueur.brewos.ui.theme.BrewPalette
 
 /** Heights in fractions of the glass box, measured from its top: 0 is the rim line, 1 the bottom. */
 data class GlassLevels(
@@ -112,6 +113,18 @@ fun BeerGlassOnDark(
     marks: List<Float> = emptyList(),
 ) {
     GlassCanvas(color, modifier, fill, height, description, marks, Color(0xCCFFF4E2), Color(0x14FFFFFF))
+}
+
+/** Same drawing on parchment, light in both themes, where the outline must stay dark. */
+@Composable
+fun BeerGlassOnParchment(
+    color: BeerColor?,
+    modifier: Modifier = Modifier,
+    fill: Float = if (color == null) 0f else 1f,
+    height: Dp = 84.dp,
+    description: String? = null,
+) {
+    GlassCanvas(color, modifier, fill, height, description, emptyList(), BrewPalette.Ink, Color(0x14162136))
 }
 
 @Composable

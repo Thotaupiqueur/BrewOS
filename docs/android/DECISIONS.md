@@ -509,3 +509,35 @@ Demande de l'utilisateur (`docs/prompt.md`, références dans `docs/Img/`) : ide
 - **Rail d'étapes** (`BrewStageRail`) : quatre étapes nommées, progression = même part que le verre (`sessionFill`), jamais un temps restant ; accueil, liste des brassins, en-tête de l'écran de brassin. Le verre de l'écran de brassin n'a pas de couleur (cet écran n'en calcule pas) : liquide gris hachuré, comme prévu par A-052.
 - **Courbe de fermentation** (`FermentationChart`, modèle `FermentationSeries` testé) : uniquement les relevés saisis, triés par date, sans lissage, interpolation ni extrapolation ; aucune fin de fermentation déduite (A-031). La densité initiale **mesurée** ouvre la courbe (point creux) ; la DF **prévue** au démarrage est une bande nommée « estimation, pas une mesure ». Rien n'est tracé sous deux points. Température en bandeau séparé (min., max.). Échelle avec marge de 10 % et étendue minimale (0,004 SG, 2 °C) pour ne pas grossir de petites variations. TalkBack lit la courbe en une phrase.
 - **Mouvement réduit :** toutes les animations (verre, rail, courbe, pilules) sont immédiates quand l'échelle d'animation du système vaut 0 (`rememberAnimationsEnabled`, déjà utilisé par `BeerFillIndicator`). Aucun son ni vibration ajouté.
+
+## Refonte visuelle, Phase 3 : composition d'affiche (2026-11-28)
+
+Demande de l'utilisateur (`docs/prompt.md`) : refonte nettement visible de l'accueil, de la fiche de recette, de la liste et du profil. Plan écran par écran **validé** le 2026-11-28, avec la police. Uniquement dans `:app`.
+
+### A-057 · Fondations : police, couleurs, éléments d'étiquette, barre d'onglets (2026-11-28) · validé · révise A-054
+- **Police Barlow Condensed** (SIL OFL 1.1) pour les titres, les chiffres clés, les micro-libellés, les onglets et le bouton principal ; le texte courant garde la police système. Fichiers `res/font/barlow_condensed_*.ttf` (Medium, SemiBold, Bold, ExtraBold), non modifiés, repris de `github.com/google/fonts`, dossier `ofl/barlowcondensed`, le 2026-11-28. Licence distribuée dans l'APK : `assets/licenses/barlow-condensed-OFL.txt`. L'application n'affiche pas encore cette licence dans un écran.
+- **Couleurs :** ardoise plus bleue, fond clair ivoire plus chaud, parchemin et ses encres, identiques dans les deux thèmes pour les blocs parchemin (contrastes testés).
+- **Deux encres de gravure :** les lignes de fond restent discrètes (A-054) ; les gravures d'encadrement sont franchement visibles (au moins 3:1, testé) et placées à côté du texte, jamais dessous.
+- **Éléments d'étiquette** (`LabelElements.kt`) : cadre à double filet, grille de valeurs 2×2 (mêmes origines affichées et mêmes descriptions TalkBack qu'A-055), bouton « ticket » à coins coupés, titre encadré de houblons. Les écrans les adoptent aux étapes suivantes.
+- **Barre d'onglets** (`BrewTabBar`) : bande ardoise aux épaules arrondies, onglet choisi en étiquette claire, exposé comme sélectionné. Chaque nom tient sur une ligne et rétrécit avec les grandes polices. Icônes de navigation système claires tant que la barre est affichée.
+
+### A-058 · Accueil et fiche de recette en composition d'affiche (2026-11-28) · plan validé · révise A-053 et A-054
+- **Bloc principal** (`HeroBlock`) : ardoise bord à bord, au moins 46 % de la hauteur disponible et plus si son contenu le demande ; double filet en bas. Le style en filigrane au contour est **dessiné**, sans texte accessible. Il remplace `FeatureSurface`.
+- **Accueil :** salutation, titre, malts et houblons à gauche du verre, grille 2×2 (alcool, amertume, couleur, volume), actions. Pendant un brassin : verre, rail et prochaine action ; la recette en préparation devient une bannière parchemin. Étagères en étiquettes parchemin.
+- **Fiche :** barre « Détails » ardoise ; bloc avec nom, malts, houblons et valeurs clés à gauche du verre ; puis résumé, analyse, calculs, grille 2×2 avec sa note de provenance, ingrédients encadrés. Les valeurs clés figurent donc deux fois, comme dans le plan validé. L'analyse passe avant les calculs.
+- **Aucun ingrédient tronqué :** les noms sont tous affichés. Chaque caractéristique du bloc est lue en une phrase.
+- **Grandes polices et écrans étroits :** verre au-dessus des caractéristiques, grille sur une colonne si deux ne tiennent plus, raccourcis empilés, et une phrase d'étape à la place des quatre noms du rail.
+- **Barres système** (`SlateBars`) : les surfaces ardoise sont comptées, et un seul endroit choisit la couleur des icônes.
+
+### A-059 · Accueil « application d'abord » et fiche sans doublon (2026-11-28) · demandé par l'utilisateur · révise A-058
+Retour après essai sur téléphone (`docs/prompt.md`) : l'identité visuelle est retenue, mais l'accueil ressemblait à une affiche.
+- **En-tête compact :** `HeroBlock` n'a plus de hauteur minimale (la règle des 46 % est abandonnée) ; il prend la hauteur de son contenu. L'accueil n'a plus de filigrane, de grille de valeurs, de listes de malts et houblons ni de gravures autour du verre. La bannière « Recette en préparation », pendant un brassin, perd aussi sa grille.
+- **Un seul bouton principal :** « Reprendre le brassin », « Préparer le brassin » ou « Créer ma première recette ». « Ouvrir la recette » reste un lien discret à côté du verre.
+- **Guide en trois étapes** (Choisir une recette, Brasser étape par étape, Suivre la fermentation), affiché tant qu'aucun brassin n'est en cours et lu en une phrase par TalkBack.
+- **Trois entrées** (Nouvelle recette, Brassins, Catalogue) en lignes avec une phrase d'explication chacune, dans un cadre unique ; elles remplacent les trois blocs côte à côte.
+- **Fiche de recette :** le bloc ardoise garde mentions, nom, malts, houblons et verre. Alcool, amertume, couleur et volume ne figurent plus que dans la grille, avec les mêmes origines (« estimé », « visé », « à compléter »). L'ordre sous le bloc est inchangé. La description du verre cite toujours la couleur estimée à TalkBack.
+
+### A-060 · Liste des recettes et profil en étiquettes (2026-11-28) · demandé par l'utilisateur · révise A-053 et A-055
+- **Liste :** barre ardoise ; cartes alternativement ardoise et parchemin selon leur **position** (l'alternance ne dit rien de la recette et change avec le tri ou le filtre) ; verre à contour clair sur ardoise, foncé sur parchemin ; une phrase dit à quoi sert un appui ; « Nouvelle recette » en bouton ticket. Le lavis de couleur derrière le verre est supprimé. `VitalsRow` reçoit les encres de sa surface (`LabelInk`).
+- **Profil :** en-tête ardoise compact (photo, nom, brasserie, « Modifier le profil », réglages) ; trois compteurs en bandeau parchemin ; rang et badges inchangés ; « Ma brasserie » en bloc encadré, chaque ligne avec son compte et son usage.
+- Uniquement dans `:app` ; aucun changement de calcul, de données, de schéma ou de sauvegarde.

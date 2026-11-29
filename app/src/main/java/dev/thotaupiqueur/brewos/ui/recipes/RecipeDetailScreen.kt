@@ -8,57 +8,63 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.unit.dp
-import dev.thotaupiqueur.brewos.ui.beer.BeerGlassOnDark
-import dev.thotaupiqueur.brewos.ui.components.Disclosure
-import dev.thotaupiqueur.brewos.ui.components.EditorialHeader
-import dev.thotaupiqueur.brewos.ui.components.FeatureSurface
-import dev.thotaupiqueur.brewos.ui.components.Hairline
-import dev.thotaupiqueur.brewos.ui.components.Overline
-import androidx.compose.ui.text.style.TextOverflow
-import dev.thotaupiqueur.brewos.ui.theme.TABULAR_NUMBERS
-import dev.thotaupiqueur.brewos.ui.theme.BadgeTone
-import dev.thotaupiqueur.brewos.ui.theme.BrewPalette
-import dev.thotaupiqueur.brewos.ui.theme.LocalDarkTheme
-import dev.thotaupiqueur.brewos.ui.theme.badgeColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import dev.thotaupiqueur.brewos.R
 import dev.thotaupiqueur.brewos.core.validation.ValidationSeverity
 import dev.thotaupiqueur.brewos.domain.recipe.Recipe
+import dev.thotaupiqueur.brewos.ui.beer.BeerGlassOnDark
+import dev.thotaupiqueur.brewos.ui.components.Disclosure
+import dev.thotaupiqueur.brewos.ui.components.EngravedHeading
 import dev.thotaupiqueur.brewos.ui.components.FactRows
+import dev.thotaupiqueur.brewos.ui.components.FramedEmblem
+import dev.thotaupiqueur.brewos.ui.components.HERO_GLASS_HEIGHT
+import dev.thotaupiqueur.brewos.ui.components.Hairline
+import dev.thotaupiqueur.brewos.ui.components.HeroBlock
+import dev.thotaupiqueur.brewos.ui.components.HeroSplit
 import dev.thotaupiqueur.brewos.ui.components.IconAction
+import dev.thotaupiqueur.brewos.ui.components.IngredientSpecs
+import dev.thotaupiqueur.brewos.ui.components.LabelFrame
+import dev.thotaupiqueur.brewos.ui.components.LabelInk
+import dev.thotaupiqueur.brewos.ui.components.LabelSpecGrid
+import dev.thotaupiqueur.brewos.ui.components.Overline
 import dev.thotaupiqueur.brewos.ui.components.ReliabilityBadgeView
 import dev.thotaupiqueur.brewos.ui.components.ScreenScaffold
-import dev.thotaupiqueur.brewos.ui.components.SectionCard
 import dev.thotaupiqueur.brewos.ui.components.SectionHeader
 import dev.thotaupiqueur.brewos.ui.components.SupportingText
+import dev.thotaupiqueur.brewos.ui.components.TicketButton
 import dev.thotaupiqueur.brewos.ui.pluralLabel
 import dev.thotaupiqueur.brewos.ui.reliabilityBadge
+import dev.thotaupiqueur.brewos.ui.theme.BadgeTone
+import dev.thotaupiqueur.brewos.ui.theme.BrewPalette
+import dev.thotaupiqueur.brewos.ui.theme.LocalDarkTheme
 import dev.thotaupiqueur.brewos.ui.theme.Spacing
-import dev.thotaupiqueur.brewos.ui.theme.measurement
+import dev.thotaupiqueur.brewos.ui.theme.badgeColors
+import dev.thotaupiqueur.brewos.ui.theme.specFigure
+import dev.thotaupiqueur.brewos.ui.theme.ticket
 
 class RecipeDetailActions(
     val back: () -> Unit,
@@ -86,7 +92,9 @@ fun RecipeDetailScreen(
     var confirmDeletion by rememberSaveable { mutableStateOf(false) }
 
     ScreenScaffold(
-        title = recipe.name,
+        // The name opens the hero, in large letters: the bar only says where one is.
+        title = stringResource(R.string.recipe_detail_title),
+        slateTopBar = true,
         onBack = actions.back,
         errorMessage = errorMessage,
         onDismissError = onDismissError,
@@ -111,23 +119,9 @@ fun RecipeDetailScreen(
             if (recipe.summary.isNotEmpty()) {
                 Text(
                     recipe.summary,
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s),
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.m),
                 )
-            }
-
-            Button(
-                onClick = actions.openCalculations,
-                shape = MaterialTheme.shapes.medium,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 56.dp)
-                    .padding(horizontal = Spacing.l, vertical = Spacing.xs),
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(stringResource(R.string.calculations_title), style = MaterialTheme.typography.titleMedium)
-                    Text(stringResource(R.string.calculations_summary), style = MaterialTheme.typography.labelSmall)
-                }
             }
             if (analysis != null) {
                 AnalysisCard(analysis, actions.openAnalysis)
@@ -135,21 +129,32 @@ fun RecipeDetailScreen(
                 SupportingText(stringResource(R.string.analysis_no_catalog))
             }
 
-            if (detail.groups.isNotEmpty()) EditorialHeader(stringResource(R.string.recipe_ingredients_title))
-            detail.groups.forEach { group ->
-                Overline(
-                    group.kind.pluralLabel,
-                    modifier = Modifier
-                        .padding(start = Spacing.l, top = Spacing.s)
-                        .semantics { heading() },
-                )
-                SectionCard {
-                    group.rows.forEachIndexed { index, row ->
-                        if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        IngredientListItem(row, actions.openCatalogEntry)
-                    }
+            TicketButton(
+                onClick = actions.openCalculations,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = Spacing.l, vertical = Spacing.s),
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        stringResource(R.string.calculations_title),
+                        style = MaterialTheme.typography.ticket,
+                        textAlign = TextAlign.Center,
+                    )
+                    Text(
+                        stringResource(R.string.calculations_summary),
+                        style = MaterialTheme.typography.labelSmall,
+                        textAlign = TextAlign.Center,
+                    )
                 }
             }
+
+            SpecSheet(vitals)
+
+            if (detail.groups.isNotEmpty()) {
+                EngravedHeading(stringResource(R.string.recipe_ingredients_title), Modifier.padding(top = Spacing.l))
+            }
+            detail.groups.forEach { group -> IngredientLabel(group, actions.openCatalogEntry) }
 
             // The technical sheet stays one tap away: the head of the screen already says the essential.
             Disclosure(
@@ -185,40 +190,68 @@ fun RecipeDetailScreen(
 }
 
 /**
- * The head of a recipe: its glass in the computed colour on a roasted-malt surface, its style and
- * its key values. The values say whether they are estimated or targeted; none is a measurement.
+ * The head of a recipe, as the front of its label: style and mentions, name, then its malts and hops
+ * on the left of its glass. The key values are in the spec grid below, and only there.
  */
 @Composable
 private fun RecipeHero(recipe: Recipe, vitals: RecipeVitals) {
-    FeatureSurface {
+    HeroBlock(watermark = recipe.styleLabel.ifBlank { recipe.name }) {
         val tags = listOfNotNull(
             recipe.styleLabel.ifBlank { null },
             if (recipe.isBuiltIn) stringResource(R.string.recipe_built_in) else null,
             if (recipe.isFavorite) stringResource(R.string.favorite) else null,
         )
         if (tags.isNotEmpty()) Overline(tags.joinToString(" · "), color = BrewPalette.CopperLight, caps = false)
-        // The glass on the left: the engraved hop of the backdrop hangs on the right.
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.l), verticalAlignment = Alignment.CenterVertically) {
-            BeerGlassOnDark(vitals.color, height = 132.dp, description = glassDescription(vitals))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                Text(
-                    recipe.name,
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = BrewPalette.Foam,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                vitals.volume?.let {
-                    Text(
-                        "${stringResource(R.string.vital_volume)} : $it",
-                        style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = TABULAR_NUMBERS),
-                        color = BrewPalette.FoamMuted,
-                    )
-                }
-            }
+        Text(
+            recipe.name,
+            style = MaterialTheme.typography.displaySmall,
+            color = BrewPalette.Foam,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.semantics { heading() },
+        )
+        HeroSplit(
+            emblem = {
+                FramedEmblem { BeerGlassOnDark(vitals.color, height = HERO_GLASS_HEIGHT, description = glassDescription(vitals)) }
+            },
+        ) {
+            IngredientSpecs(recipe)
         }
-        VitalsRow(vitalCells(vitals, withVolume = false), onDark = true)
-        Text(stringResource(R.string.vitals_footnote), style = MaterialTheme.typography.bodySmall, color = BrewPalette.FoamMuted)
+    }
+}
+
+/** The key values as the spec grid of the label, with the volume and what their origins mean. */
+@Composable
+private fun SpecSheet(vitals: RecipeVitals) {
+    Column(
+        Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s),
+        verticalArrangement = Arrangement.spacedBy(Spacing.s),
+    ) {
+        LabelSpecGrid(vitalCells(vitals), LabelInk.onCanvas)
+        Text(
+            stringResource(R.string.vitals_footnote),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** The ingredients of one family, framed as a block of the label. */
+@Composable
+private fun IngredientLabel(group: IngredientGroup, onOpenCatalogEntry: (CatalogLink) -> Unit) {
+    val ink = LabelInk.onCanvas
+    LabelFrame(ink, Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s)) {
+        Overline(
+            group.kind.pluralLabel,
+            color = ink.accent,
+            modifier = Modifier
+                .padding(start = Spacing.m, top = Spacing.m, bottom = Spacing.xs)
+                .semantics { heading() },
+        )
+        group.rows.forEach { row ->
+            HorizontalDivider(color = ink.rule)
+            IngredientListItem(row, onOpenCatalogEntry)
+        }
     }
 }
 
@@ -311,12 +344,12 @@ private fun IngredientListItem(row: IngredientRow, onOpenCatalogEntry: (CatalogL
     Column(
         clickable
             .fillMaxWidth()
-            .padding(horizontal = Spacing.l, vertical = Spacing.s),
+            .padding(horizontal = Spacing.m, vertical = Spacing.s),
         verticalArrangement = Arrangement.spacedBy(Spacing.xs),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
             Text(row.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            Text(row.amount, style = MaterialTheme.typography.measurement)
+            Text(row.amount, style = MaterialTheme.typography.specFigure)
         }
         val secondary = MaterialTheme.colorScheme.onSurfaceVariant
         Text(row.details, style = MaterialTheme.typography.bodyMedium, color = secondary)

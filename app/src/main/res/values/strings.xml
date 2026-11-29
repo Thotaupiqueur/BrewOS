@@ -114,6 +114,7 @@
     <string name="recipe_delete_failed">Suppression impossible : la recette est conservée.</string>
     <string name="recipe_seed_failed">La recette préchargée n\'a pas pu être ajoutée.</string>
     <string name="recipe_new">Nouvelle recette</string>
+    <string name="recipes_hint">Touchez une recette pour la consulter et préparer son brassin.</string>
     <string name="recipe_sort">Trier</string>
     <string name="recipes_empty">Aucune recette. Créez votre première recette.</string>
     <string name="recipes_empty_filter">Aucune recette dans ce filtre.</string>
@@ -344,6 +345,9 @@
     <string name="tab_home">Accueil</string>
     <string name="tab_profile">Profil</string>
 
+    <string name="recipe_detail_title">Détails</string>
+    <string name="spec_malts">Malts</string>
+    <string name="spec_hops">Houblons</string>
     <string name="vital_alcohol">Alcool</string>
     <string name="vital_bitterness">Amertume</string>
     <string name="vital_color">Couleur</string>
@@ -379,6 +383,14 @@
     <string name="home_quick_new">Nouvelle recette</string>
     <string name="home_quick_brews">Brassins</string>
     <string name="home_quick_catalog">Catalogue</string>
+    <string name="home_quick_new_summary">Écrire une recette à vous.</string>
+    <string name="home_quick_brews_summary">Brassins, matériel et eaux.</string>
+    <string name="home_quick_catalog_summary">Ingrédients, styles et profils d\'eau.</string>
+    <string name="home_start_title">Lancez-vous</string>
+    <string name="home_guide_choose">Choisir une recette</string>
+    <string name="home_guide_brew">Brasser étape par étape</string>
+    <string name="home_guide_ferment">Suivre la fermentation</string>
+    <string name="home_guide_description">En trois étapes : %1$s, puis %2$s, puis %3$s.</string>
     <string name="home_other_active">%1$d autre(s) brassin(s) en cours dans l\'onglet Brassage.</string>
     <string name="home_started_on">Démarré le %1$s</string>
     <string name="home_stage_fill">Étape %1$d sur 4 : %2$s</string>
@@ -405,6 +417,8 @@
     <string name="profile_stat_brews">Brassins</string>
     <string name="profile_stat_readings">Relevés</string>
     <string name="profile_brewery">Ma brasserie</string>
+    <string name="profile_equipment_summary">Vos cuves et leurs réglages, pour les calculs.</string>
+    <string name="profile_water_summary">Les analyses de vos eaux de brassage.</string>
     <string name="profile_equipment_count">%1$d profil(s) de matériel</string>
     <string name="profile_water_count">%1$d eau(x) enregistrée(s)</string>
     <string name="profile_no_badge">Aucun badge pour l\'instant.</string>

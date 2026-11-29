@@ -1,5 +1,14 @@
 package dev.thotaupiqueur.brewos.ui.recipes
 
+import dev.thotaupiqueur.brewos.ui.theme.ticket
+import dev.thotaupiqueur.brewos.ui.theme.Spacing
+import dev.thotaupiqueur.brewos.ui.theme.LabelShapes
+import dev.thotaupiqueur.brewos.ui.theme.BrewPalette
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
@@ -24,11 +33,13 @@ import dev.thotaupiqueur.brewos.R
 import dev.thotaupiqueur.brewos.core.formatting.QuantityFormatter
 import dev.thotaupiqueur.brewos.domain.recipe.Recipe
 import dev.thotaupiqueur.brewos.ui.components.ConfirmDialog
-import dev.thotaupiqueur.brewos.ui.components.Hairline
 import dev.thotaupiqueur.brewos.ui.components.IconAction
 import dev.thotaupiqueur.brewos.ui.components.MessageContent
 import dev.thotaupiqueur.brewos.ui.components.PillFilterRow
 import dev.thotaupiqueur.brewos.ui.components.ScreenScaffold
+
+/** Key of the line above the cards; it cannot clash with a recipe identifier. */
+private const val HINT_KEY = "recipe-list-hint"
 
 class RecipeListActions(
     val open: (String) -> Unit,
@@ -58,6 +69,7 @@ fun RecipeListScreen(
 
     ScreenScaffold(
         title = stringResource(R.string.tab_recipes),
+        slateTopBar = true,
         errorMessage = errorMessage,
         onDismissError = onDismissError,
         actions = {
@@ -66,11 +78,16 @@ fun RecipeListScreen(
         },
         floatingActionButton = {
             val label = stringResource(R.string.recipe_new)
+            // The ticket of the label: cut corners, copper, and a slate edge that parts it from the cards.
             ExtendedFloatingActionButton(
                 onClick = actions.create,
+                shape = LabelShapes.ticket,
+                containerColor = BrewPalette.CopperLight,
+                contentColor = BrewPalette.Ink,
+                modifier = Modifier.border(2.dp, BrewPalette.Ink, LabelShapes.ticket),
                 // The button hides the semantics of its text: the icon carries the label.
                 icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = label) },
-                text = { Text(label) },
+                text = { Text(label, style = MaterialTheme.typography.ticket) },
             )
         },
     ) {
@@ -84,12 +101,23 @@ fun RecipeListScreen(
             )
         } else {
             // The bottom space keeps the last row reachable above the floating button.
-            LazyColumn(contentPadding = PaddingValues(top = 4.dp, bottom = 96.dp)) {
+            LazyColumn(
+                contentPadding = PaddingValues(top = Spacing.xs, bottom = 96.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.m),
+            ) {
+                item(key = HINT_KEY) {
+                    Text(
+                        stringResource(R.string.recipes_hint),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = Spacing.l),
+                    )
+                }
                 itemsIndexed(rows, key = { _, row -> row.id }) { index, row ->
-                    if (index > 0) Hairline()
                     RecipeCard(
                         row = row,
                         vitals = vitals[row.id] ?: RecipeVitals.NONE,
+                        tone = if (index % 2 == 0) RecipeCardTone.NAVY else RecipeCardTone.PARCHMENT,
                         onOpen = { actions.open(row.id) },
                         trailing = { RecipeRowMenu(row, actions, onAskDeletion = { pendingDeletion = row.id }) },
                     )
@@ -126,7 +154,11 @@ fun DeleteRecipeDialog(name: String, onConfirm: () -> Unit, onDismiss: () -> Uni
 private fun SortMenu(selected: RecipeSort, onSelect: (RecipeSort) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
-        TextButton(onClick = { open = true }) { Text(stringResource(R.string.recipe_sort)) }
+        // It sits on the slate bar.
+        TextButton(
+            onClick = { open = true },
+            colors = ButtonDefaults.textButtonColors(contentColor = BrewPalette.Foam),
+        ) { Text(stringResource(R.string.recipe_sort)) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             RecipeSort.entries.forEach {
                 DropdownMenuItem(

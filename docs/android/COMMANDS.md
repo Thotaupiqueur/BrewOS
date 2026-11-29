@@ -344,3 +344,24 @@ Après la validation d'A-050 à A-056 et le passage du chiffre clé sur une lign
 | Tests instrumentés **complets**, émulateur API 37 (`ANDROID_SERIAL=emulator-5554`) | `:data` 23 sur 23 ; `:app` 48 sur 48 |
 
 **Non vérifié :** téléphone physique, thème sombre, animations désactivées, TalkBack, grandes polices, paysage, APK release lancé ; brassin réel avec relevés à l'écran.
+
+## Émulateur bloqué pendant les tests
+
+`connectedDebugAndroidTest` peut afficher `BUILD SUCCESSFUL` **sans avoir lancé de test** quand les services de l'émulateur sont tombés (`cmd: Can't find service: package` dans la sortie, aucun fichier XML de résultats). Toujours compter les résultats dans `<module>/build/outputs/androidTest-results/connected/debug/*.xml`. Redémarrer alors l'émulateur seul (`adb -s emulator-5554 reboot`) et relancer avec `--rerun-tasks`.
+
+## Résultats : accueil simplifié, liste et profil (A-059, A-060, 2026-11-28)
+
+| Vérification | Résultat |
+| --- | --- |
+| `assembleDebug assembleRelease assembleDebugAndroidTest :core:test :domain:test testDebugUnitTest lintDebug :core:lint :domain:lint` | Réussi |
+| Tests locaux `:core` / `:domain` / `:data` / `:app` | 143 / 91 / 152 / 230, aucun échec |
+| Lint `:app` | 0 erreur, 5 avertissements connus (versions AGP et dépendance, dossier `mipmap-anydpi-v26`) |
+| Tests instrumentés **complets**, `ANDROID_SERIAL=emulator-5554`, dernier passage (`--rerun-tasks`) | `:data` 23 sur 23 ; `:app` 53 sur 53 |
+
+Premier passage instrumenté : 2 échecs dans `LabelElementsTest`, dont un à la fermeture de l'activité (« Activity never becomes requested state DESTROYED », comme en P6), l'autre sans message. L'émulateur a ensuite perdu ses services ; après redémarrage, la suite complète a réussi.
+
+APK debug sur l'émulateur : accueil sans recette, avec recette et avec brassin en cours ; liste (cartes des deux tons), fiche et profil. Thème clair ; thème sombre vu sur l'accueil, la liste et le profil. Densité 480 dpi (360 × 800 dp) : les trois entrées de l'accueil restent visibles sans défiler.
+
+**ANR observé sur l'émulateur :** une fois « BrewOS ne répond pas » au démarrage, avec le brassin en cours. La trace montre le fil principal actif dans la première composition de l'accueil, l'essentiel de son temps dans le noyau ; le compositeur graphique, `system_server` et SystemUI étaient saturés de même, et au repos l'application ne redessinait rien. Après redémarrage, le Pixel Launcher a eu le même message ; ensuite, la navigation entre les onglets s'est faite sans ANR. La lenteur est attribuée à l'émulateur, **sans mesure sur un appareil réel**.
+
+**Non vérifié :** téléphone physique (non utilisé par ces vérifications), donc temps de démarrage réel ; TalkBack ; grandes polices (listes verticales du guide) ; paysage ; verre avec une couleur calculée ; thème sombre de la fiche ; APK release lancé ; API 26 à 36.

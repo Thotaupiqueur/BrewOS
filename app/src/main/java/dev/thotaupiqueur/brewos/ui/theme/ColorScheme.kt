@@ -41,12 +41,12 @@ private class Neutrals(
 }
 
 private val LightNeutrals = Neutrals(
-    background = Color(0xFFFAF7F3),
-    containerLowest = Color(0xFFFFFFFF),
-    containerLow = Color(0xFFF8F4EF),
-    container = Color(0xFFF5F1EB),
-    containerHigh = Color(0xFFF3EEE8),
-    containerHighest = Color(0xFFF0EBE4),
+    background = Color(0xFFFBF6EA),
+    containerLowest = Color(0xFFFFFDF8),
+    containerLow = Color(0xFFF8F1E2),
+    container = Color(0xFFF6EEDE),
+    containerHigh = Color(0xFFF4ECDB),
+    containerHighest = Color(0xFFF2EAD9),
     onSurface = Color(0xFF1E1A16),
     onSurfaceVariant = Color(0xFF4D453C),
     outline = Color(0xFF7A6F63),

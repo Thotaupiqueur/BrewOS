@@ -19,11 +19,24 @@ object BrewPalette {
     val Hop = Color(0xFF9BBF5C)
 
     /** Deep slate of the feature surfaces: the high-contrast counterpart of the warm paper surfaces. */
-    val Cellar = Color(0xFF151C27)
-    val CellarRaised = Color(0xFF1F2836)
+    val Cellar = Color(0xFF162136)
+    val CellarRaised = Color(0xFF223049)
 
     /** Fine engraved lines drawn on the cellar surfaces; decorative only. */
     val CellarLine = Color(0xFF3C4A5E)
+
+    /** Warm parchment of the label blocks, the same in both themes, with its dark inks. */
+    val Parchment = Color(0xFFF0E1C2)
+    val Ink = Color(0xFF162136)
+    val InkMuted = Color(0xFF4A4640)
+    val CopperInk = Color(0xFF7C4310)
+
+    /**
+     * Engravings that frame a block on purpose: clearly visible, unlike [CellarLine]. They are drawn
+     * beside the text, never under it.
+     */
+    val EngravingOnDark = Color(0xFFC9A36C)
+    val EngravingOnLight = Color(0xFF8A6330)
 
     /** Background of a feature card: roasted malt, a little lighter at the top. */
     val maltGradient: Brush = Brush.verticalGradient(listOf(MaltRoast, MaltDeep))

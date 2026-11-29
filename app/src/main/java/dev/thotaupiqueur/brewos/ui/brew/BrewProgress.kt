@@ -5,10 +5,14 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,14 +23,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.thotaupiqueur.brewos.R
 import dev.thotaupiqueur.brewos.domain.brew.BrewSession
 import dev.thotaupiqueur.brewos.domain.brew.BrewStatus
@@ -114,18 +120,46 @@ fun BrewStageRail(session: BrewSession, modifier: Modifier = Modifier, onDark: B
                 }
             }
         }
-        Row(Modifier.fillMaxWidth()) {
-            rail.nodes.forEach { node ->
-                val now = node.state == StageState.CURRENT
-                Text(
-                    node.status.label,
-                    style = if (now) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelSmall,
-                    color = if (now) strong else soft,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
+        StageNames(rail, description, strong, soft)
+    }
+}
+
+/** Below this width per unit of font scale, four names side by side no longer fit whole. */
+private val STAGE_NAMES_MIN_WIDTH = 240.dp
+
+/**
+ * Every stage named under its node. With large fonts or a narrow screen, one sentence says the
+ * current stage instead, at its full size.
+ */
+@Composable
+private fun StageNames(rail: StageRail, sentence: String, strong: Color, soft: Color) {
+    val fontScale = LocalDensity.current.fontScale
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        if (maxWidth / fontScale < STAGE_NAMES_MIN_WIDTH) {
+            Text(
+                sentence,
+                style = MaterialTheme.typography.labelLarge,
+                color = strong,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        } else {
+            Row(Modifier.fillMaxWidth()) {
+                rail.nodes.forEach { node ->
+                    val now = node.state == StageState.CURRENT
+                    // One line: a long name shrinks a little to fit its column rather than breaking mid-word.
+                    val style = if (now) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelSmall
+                    BasicText(
+                        node.status.label,
+                        style = style.copy(color = if (now) strong else soft, textAlign = TextAlign.Center),
+                        maxLines = 1,
+                        softWrap = false,
+                        autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(horizontal = 1.dp),
+                    )
+                }
             }
         }
     }

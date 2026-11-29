@@ -1,26 +1,31 @@
 package dev.thotaupiqueur.brewos.ui.recipes
 
+import dev.thotaupiqueur.brewos.ui.beer.BeerGlassOnDark
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.draw.clip
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -29,17 +34,23 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.thotaupiqueur.brewos.R
-import dev.thotaupiqueur.brewos.ui.beer.BeerGlass
-import androidx.compose.ui.graphics.lerp
-import dev.thotaupiqueur.brewos.ui.theme.BeerColorRenderer
+import dev.thotaupiqueur.brewos.ui.beer.BeerGlassOnParchment
+import dev.thotaupiqueur.brewos.ui.components.LabelInk
+import dev.thotaupiqueur.brewos.ui.components.labelFrame
 import dev.thotaupiqueur.brewos.ui.theme.BrewPalette
 import dev.thotaupiqueur.brewos.ui.theme.Spacing
 import dev.thotaupiqueur.brewos.ui.theme.TABULAR_NUMBERS
 import dev.thotaupiqueur.brewos.ui.theme.overline
 import dev.thotaupiqueur.brewos.ui.theme.specFigure
 
+/** The glass of a recipe card. */
+private val CARD_GLASS_HEIGHT = 72.dp
+
 /** Smallest size of a key figure squeezed into its cell: still larger than body text. */
 private val MIN_FIGURE_SIZE = 14.sp
+
+private val TILE_WIDTH = 164.dp
+private val TILE_MAX_WIDTH = 260.dp
 
 /** One key value with its origin, or « à compléter » when it is not computed. */
 data class VitalCellModel(val label: String, val value: String?, val basis: String?)
@@ -60,7 +71,7 @@ fun vitalCells(vitals: RecipeVitals, withVolume: Boolean = true): List<VitalCell
 }
 
 @Composable
-private fun cellDescription(cell: VitalCellModel): String = when {
+internal fun cellDescription(cell: VitalCellModel): String = when {
     cell.value == null -> stringResource(R.string.vital_description_missing, cell.label)
     cell.basis == null -> "${cell.label} : ${cell.value}"
     else -> stringResource(R.string.vital_description, cell.label, cell.value, cell.basis)
@@ -72,13 +83,9 @@ private fun cellDescription(cell: VitalCellModel): String = when {
  * « à compléter », never a default.
  */
 @Composable
-fun VitalsRow(cells: List<VitalCellModel>, modifier: Modifier = Modifier, onDark: Boolean = false) {
-    val strong = if (onDark) BrewPalette.Foam else MaterialTheme.colorScheme.onSurface
-    val soft = if (onDark) BrewPalette.FoamMuted else MaterialTheme.colorScheme.onSurfaceVariant
-    val accent = if (onDark) BrewPalette.CopperLight else MaterialTheme.colorScheme.primary
-    val rule = if (onDark) BrewPalette.CellarLine else MaterialTheme.colorScheme.outlineVariant
+fun VitalsRow(cells: List<VitalCellModel>, ink: LabelInk, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth()) {
-        HorizontalDivider(thickness = 1.dp, color = rule)
+        HorizontalDivider(thickness = 1.dp, color = ink.rule)
         Row(
             Modifier
                 .fillMaxWidth()
@@ -87,7 +94,7 @@ fun VitalsRow(cells: List<VitalCellModel>, modifier: Modifier = Modifier, onDark
         ) {
             cells.forEachIndexed { index, cell ->
                 if (index > 0) {
-                    VerticalDivider(thickness = 1.dp, color = rule, modifier = Modifier.padding(horizontal = Spacing.s))
+                    VerticalDivider(thickness = 1.dp, color = ink.rule, modifier = Modifier.padding(horizontal = Spacing.s))
                 }
                 val description = cellDescription(cell)
                 Column(
@@ -96,12 +103,12 @@ fun VitalsRow(cells: List<VitalCellModel>, modifier: Modifier = Modifier, onDark
                         .clearAndSetSemantics { contentDescription = description },
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                    Text(cell.label.uppercase(), style = MaterialTheme.typography.overline, color = accent, maxLines = 1)
+                    Text(cell.label.uppercase(), style = MaterialTheme.typography.overline, color = ink.accent, maxLines = 1)
                     // One line: a range such as « 5,5 à 5,8 % » shrinks to fit its cell rather than wrapping.
                     val figure = MaterialTheme.typography.specFigure
                     BasicText(
                         cell.value ?: stringResource(R.string.vital_not_set),
-                        style = figure.copy(color = strong),
+                        style = figure.copy(color = ink.strong),
                         maxLines = 1,
                         softWrap = false,
                         autoSize = TextAutoSize.StepBased(
@@ -113,12 +120,12 @@ fun VitalsRow(cells: List<VitalCellModel>, modifier: Modifier = Modifier, onDark
                     Text(
                         cell.basis ?: if (cell.value == null) stringResource(R.string.vital_missing) else "",
                         style = MaterialTheme.typography.labelSmall,
-                        color = soft,
+                        color = ink.soft,
                     )
                 }
             }
         }
-        HorizontalDivider(thickness = 1.dp, color = rule)
+        HorizontalDivider(thickness = 1.dp, color = ink.rule)
     }
 }
 
@@ -127,46 +134,52 @@ fun glassDescription(vitals: RecipeVitals): String =
     vitals.colorText?.let { stringResource(R.string.glass_color_estimated, it) }
         ?: stringResource(R.string.glass_color_unknown)
 
-/** A soft wash of the beer colour behind its glass; neutral when the colour is not computed. */
-@Composable
-fun beerWash(vitals: RecipeVitals): Color {
-    val base = MaterialTheme.colorScheme.surfaceContainerHigh
-    val beer = vitals.color?.let(BeerColorRenderer::color) ?: return base
-    return lerp(base, beer, 0.22f)
-}
+/** The two faces a recipe card takes in turn down a list. */
+enum class RecipeCardTone { NAVY, PARCHMENT }
 
 /**
- * A recipe in a list: its glass on a wash of its colour, its name and style, and its spec plate.
- * No card: lists part their items with hairlines.
+ * A recipe in a list, as a label: its style and name beside its glass, then its spec plate. The
+ * glass takes the outline that suits its surface: light on navy, dark on parchment.
  */
 @Composable
 fun RecipeCard(
     row: RecipeRow,
     vitals: RecipeVitals,
+    tone: RecipeCardTone,
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
     trailing: @Composable () -> Unit = {},
 ) {
+    val navy = tone == RecipeCardTone.NAVY
+    val ink = if (navy) LabelInk.OnSlate else LabelInk.OnParchment
+    val shape = MaterialTheme.shapes.extraSmall
     Column(
         modifier
             .fillMaxWidth()
+            .padding(horizontal = Spacing.l)
+            .clip(shape)
+            .background(if (navy) BrewPalette.cellarGradient else SolidColor(BrewPalette.Parchment))
             .clickable(role = Role.Button, onClick = onOpen)
-            .padding(horizontal = Spacing.l, vertical = Spacing.m),
-        verticalArrangement = Arrangement.spacedBy(Spacing.m),
+            .padding(Spacing.xs)
+            .labelFrame(ink.rule)
+            .padding(start = Spacing.m, end = Spacing.s, top = Spacing.s, bottom = Spacing.s),
+        verticalArrangement = Arrangement.spacedBy(Spacing.s),
     ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(Spacing.m),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                Modifier
-                    .background(beerWash(vitals), MaterialTheme.shapes.large)
-                    .padding(horizontal = Spacing.m, vertical = Spacing.s),
-                contentAlignment = Alignment.Center,
-            ) {
-                BeerGlass(vitals.color, height = 64.dp, description = glassDescription(vitals))
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+            val description = glassDescription(vitals)
+            Box(Modifier.align(Alignment.CenterVertically)) {
+                if (navy) {
+                    BeerGlassOnDark(vitals.color, height = CARD_GLASS_HEIGHT, description = description)
+                } else {
+                    BeerGlassOnParchment(vitals.color, height = CARD_GLASS_HEIGHT, description = description)
+                }
             }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(
+                Modifier
+                    .weight(1f)
+                    .align(Alignment.CenterVertically),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
                 val tags = listOfNotNull(
                     row.styleLabel.ifBlank { null },
                     if (row.isBuiltIn) stringResource(R.string.recipe_built_in) else null,
@@ -176,69 +189,86 @@ fun RecipeCard(
                     Text(
                         tags.joinToString(" · "),
                         style = MaterialTheme.typography.overline,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = ink.accent,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
                 Text(
                     row.name,
-                    style = MaterialTheme.typography.titleLarge,
-                    maxLines = 2,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = ink.strong,
+                    maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                 )
                 vitals.volume?.let {
                     Text(
                         it,
                         style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = TABULAR_NUMBERS),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = ink.soft,
                     )
                 }
             }
-            trailing()
+            CompositionLocalProvider(LocalContentColor provides ink.strong) { trailing() }
         }
         // Full width under the glass, so that each value keeps room for its origin.
-        VitalsRow(vitalCells(vitals, withVolume = false))
+        VitalsRow(vitalCells(vitals, withVolume = false), ink)
     }
 }
 
-/** A compact recipe for a horizontal shelf: the glass on a wash of its colour, the words under it. */
+/**
+ * A compact recipe for a horizontal shelf, as a parchment label: the glass, the words, then the
+ * alcohol and, on its own line, where that value comes from. It widens with large fonts.
+ */
 @Composable
 fun RecipeTile(name: String, style: String, vitals: RecipeVitals, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+    val ink = LabelInk.OnParchment
+    val width = (TILE_WIDTH * LocalDensity.current.fontScale).coerceIn(TILE_WIDTH, TILE_MAX_WIDTH)
     Column(
         modifier
-            .width(148.dp)
-            .clickable(role = Role.Button, onClick = onOpen),
+            .width(width)
+            .background(BrewPalette.Parchment, MaterialTheme.shapes.extraSmall)
+            .clickable(role = Role.Button, onClick = onOpen)
+            .padding(Spacing.xs)
+            .labelFrame(ink.rule)
+            .padding(Spacing.s),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Box(
             Modifier
                 .fillMaxWidth()
-                .background(beerWash(vitals), MaterialTheme.shapes.large)
-                .padding(vertical = Spacing.l),
+                .padding(vertical = Spacing.s),
             contentAlignment = Alignment.Center,
         ) {
-            BeerGlass(vitals.color, height = 84.dp, description = glassDescription(vitals))
+            BeerGlassOnParchment(vitals.color, description = glassDescription(vitals))
         }
         Text(
             style.ifBlank { " " },
             style = MaterialTheme.typography.overline,
-            color = MaterialTheme.colorScheme.primary,
-            maxLines = 1,
+            color = ink.accent,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = Spacing.s),
         )
-        Text(name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        val alcohol = vitals.alcohol
-        val basis = alcohol?.let {
-            stringResource(if (it.basis == VitalBasis.ESTIMATED) R.string.vital_estimated else R.string.vital_target)
-        }
         Text(
-            if (alcohol != null) "${alcohol.text} · $basis" else stringResource(R.string.vital_description_missing, stringResource(R.string.vital_alcohol)),
-            style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = TABULAR_NUMBERS),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
+            name,
+            style = MaterialTheme.typography.titleLarge,
+            color = ink.strong,
+            maxLines = 3,
             overflow = TextOverflow.Ellipsis,
         )
+        val alcohol = vitals.alcohol
+        Text(
+            alcohol?.text
+                ?: stringResource(R.string.vital_description_missing, stringResource(R.string.vital_alcohol)),
+            style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = TABULAR_NUMBERS),
+            color = ink.strong,
+        )
+        alcohol?.let {
+            Text(
+                stringResource(if (it.basis == VitalBasis.ESTIMATED) R.string.vital_estimated else R.string.vital_target),
+                style = MaterialTheme.typography.labelSmall,
+                color = ink.soft,
+            )
+        }
     }
 }

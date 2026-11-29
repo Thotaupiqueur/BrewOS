@@ -30,8 +30,8 @@ import kotlin.math.sin
 
 /** A hop cone with its leaf, in fine lines. */
 @Composable
-fun EngravedHop(color: Color, modifier: Modifier = Modifier, size: Dp = 72.dp) {
-    Canvas(modifier.size(size, size * 1.25f).clearAndSetSemantics {}) { engravedHop(color) }
+fun EngravedHop(color: Color, modifier: Modifier = Modifier, size: Dp = 72.dp, weight: Float = 1f) {
+    Canvas(modifier.size(size, size * 1.25f).clearAndSetSemantics {}) { engravedHop(color, weight) }
 }
 
 /** An ear of barley, in fine lines. */
@@ -73,7 +73,7 @@ fun EngravedRule(color: Color, modifier: Modifier = Modifier) {
  * A large hop and fine sun rays drawn behind a feature surface, towards its top end corner, at a
  * low contrast so that text on top keeps its own.
  */
-fun Modifier.engravedBackdrop(line: Color): Modifier = drawBehind {
+fun Modifier.engravedBackdrop(line: Color, hop: Boolean = true): Modifier = drawBehind {
     val origin = Offset(size.width * 1.02f, -size.height * 0.08f)
     val reach = size.width * 0.75f
     val stroke = 1.dp.toPx() * 0.8f
@@ -91,6 +91,7 @@ fun Modifier.engravedBackdrop(line: Color): Modifier = drawBehind {
     }
     drawCircle(line, radius = reach * 0.4f, center = origin, style = Stroke(stroke))
     drawCircle(line, radius = reach * 0.36f, center = origin, style = Stroke(stroke))
+    if (!hop) return@drawBehind
     // A hop hanging in the corner.
     val hopWidth = size.width * 0.2f
     translateHop(Offset(size.width - hopWidth * 1.35f, size.height * 0.08f), Size(hopWidth, hopWidth * 1.25f), line)
@@ -100,16 +101,16 @@ private fun DrawScope.translateHop(at: Offset, box: Size, color: Color) {
     translate(at.x, at.y) { hopLines(box, color) }
 }
 
-private fun DrawScope.engravedHop(color: Color) = hopLines(size, color)
+private fun DrawScope.engravedHop(color: Color, weight: Float) = hopLines(size, color, weight)
 
 /**
  * A hop cone: overlapping bracts in rows, each one an outline with a midrib, a stem and a serrated
  * leaf with its veins. Strokes only.
  */
-private fun DrawScope.hopLines(box: Size, color: Color) {
+private fun DrawScope.hopLines(box: Size, color: Color, weight: Float = 1f) {
     val w = box.width
     val h = box.height
-    val stroke = (w * 0.018f).coerceAtLeast(1f)
+    val stroke = (w * 0.018f * weight).coerceAtLeast(1f)
     val style = Stroke(stroke, cap = StrokeCap.Round)
     val cx = w * 0.5f
     val top = h * 0.24f
